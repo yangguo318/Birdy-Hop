@@ -1,0 +1,67 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const GameEngine = require('../game/engine')
+const { circleIntersectsRect } = require('../game/collision')
+const { createObstacle } = require('../game/spawner')
+const { GAME_STATE } = require('../game/config')
+
+test('engine starts, pauses and resumes through valid states', () => {
+  const engine = new GameEngine({ random: () => 0.5 })
+  engine.setViewport(390, 220, 820)
+  assert.equal(engine.state, GAME_STATE.READY)
+  engine.start()
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+  engine.pause()
+  assert.equal(engine.state, GAME_STATE.PAUSED)
+  engine.resume()
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+})
+
+test('circle rectangle collision includes edge contact', () => {
+  const circle = { x: 10, y: 10, radius: 5 }
+  assert.equal(circleIntersectsRect(circle, { x: 15, y: 5, width: 10, height: 10 }), true)
+  assert.equal(circleIntersectsRect(circle, { x: 16, y: 5, width: 10, height: 10 }), false)
+})
+
+test('obstacle gaps stay within playable vertical margins', () => {
+  const bounds = { top: 200, bottom: 800 }
+  const config = {
+    gapHeight: 180,
+    verticalMargin: 72,
+    obstacleWidth: 62
+  }
+  const low = createObstacle(400, bounds, config, () => 0)
+  const high = createObstacle(400, bounds, config, () => 1)
+  assert.ok(low.gapY - low.gapHeight / 2 >= bounds.top + config.verticalMargin)
+  assert.ok(high.gapY + high.gapHeight / 2 <= bounds.bottom - config.verticalMargin)
+})
+
+test('score increments once after clearing an obstacle', () => {
+  let scoreEvents = 0
+  const engine = new GameEngine({ random: () => 0.5, onScore: () => { scoreEvents += 1 } })
+  engine.setViewport(390, 220, 820)
+  engine.start()
+  engine.bird.y = 520
+  engine.bird.velocityY = 0
+  engine.obstacles = [{ x: 20, gapY: 520, gapHeight: 500, width: 62, scored: false }]
+  engine.update(0.016)
+  assert.equal(engine.score, 1)
+  engine.update(0.016)
+  assert.equal(engine.score, 1)
+  assert.equal(scoreEvents, 1)
+})
+
+test('collision enters game over and persists best score in memory', () => {
+  let result = null
+  const engine = new GameEngine({ random: () => 0.5, bestScore: 3, onGameOver: (value) => { result = value } })
+  engine.setViewport(390, 220, 820)
+  engine.start()
+  engine.score = 5
+  engine.bird.y = 819
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.GAME_OVER)
+  assert.equal(engine.bestScore, 5)
+  assert.deepEqual(result, { score: 5, bestScore: 5 })
+})

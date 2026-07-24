@@ -1,0 +1,16 @@
+<view class="game-page">
+  <canvas
+    id="gameCanvas"
+    type="2d"
+    class="game-canvas"
+    bindtouchstart="onCanvasTouch"
+    catchtouchmove="blockTouchMove"
+  ></canvas>
+  <button
+    wx:if="{{shareVisible}}"
+    class="share-proxy"
+    style="{{shareStyle}}"
+    open-type="share"
+    aria-label="Share score"
+  ></button>
+</view>
