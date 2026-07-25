@@ -12,7 +12,7 @@ const CONFIG = Object.freeze({
   flapVelocity: -430,
   obstacleSpeed: 150,
   obstacleSpacing: 250,
-  obstacleWidth: 62,
+  obstacleWidth: 48,
   gapHeight: 180,
   minimumGapHeight: 148,
   verticalMargin: 72,

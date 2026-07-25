@@ -28,6 +28,7 @@ class GameEngine {
     this.state = GAME_STATE.READY
     this.score = 0
     this.elapsedSeconds = 0
+    this.lastScoreElapsed = -1
     this.bird = {
       x: this.width * 0.25,
       y: this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45,
@@ -79,6 +80,7 @@ class GameEngine {
       if (!obstacle.scored && obstacle.x + obstacle.width < this.bird.x) {
         obstacle.scored = true
         this.score += 1
+        this.lastScoreElapsed = this.elapsedSeconds
         this.onScore(this.score)
       }
     })

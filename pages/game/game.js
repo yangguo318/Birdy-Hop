@@ -41,7 +41,8 @@ Page({
       this.canvas = canvas
       this.initAudio()
       this.renderer = new Renderer(ctx, canvasInfo.width, canvasInfo.height, {
-        safeTop: windowInfo.statusBarHeight || 0
+        safeTop: windowInfo.statusBarHeight || 0,
+        canvas
       })
       const layout = this.renderer.getLayout()
       this.engine = new GameEngine({
