@@ -20,6 +20,7 @@ const COLORS = Object.freeze({
 const BRAND_FONT = 'Impact, "Arial Black", "Trebuchet MS", sans-serif'
 const DISPLAY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
 const BODY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
+const BIRD_SPRITE = Object.freeze({ frameWidth: 171, frameHeight: 143, frameCount: 3, flapDuration: 0.24 })
 
 function roundedRect(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2)
@@ -79,7 +80,7 @@ class Renderer {
     image.onerror = () => {
       this.birdSprite = null
     }
-    image.src = source || '/assets/bird.png'
+    image.src = source || '/assets/bird-flap.png'
   }
 
   createTexture(count) {
@@ -396,7 +397,7 @@ class Renderer {
     })
     engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout))
     this.drawBottomClouds(layout)
-    this.drawBird(engine.bird, engine.elapsedSeconds, engine.state, scale)
+    this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
     ctx.restore()
 
     ctx.save()
@@ -520,11 +521,12 @@ class Renderer {
     ctx.restore()
   }
 
-  drawBird(bird, elapsedSeconds, state, scale) {
+  drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale) {
     const ctx = this.ctx
     ctx.save()
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
+    const wingFrame = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed)
 
     if (state !== GAME_STATE.READY) {
       ctx.save()
@@ -542,26 +544,32 @@ class Renderer {
       ctx.restore()
     }
 
-    ctx.save()
-    ctx.fillStyle = 'rgba(23, 21, 18, 0.2)'
-    ctx.beginPath()
-    ctx.ellipse(3, 15, 29, 10, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+    if (!this.birdSprite) {
+      ctx.save()
+      ctx.fillStyle = 'rgba(23, 21, 18, 0.16)'
+      ctx.beginPath()
+      ctx.ellipse(3, 16, 29, 9, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
 
     ctx.rotate(bird.rotation)
     ctx.strokeStyle = COLORS.ink
     ctx.lineWidth = 3
     ctx.lineJoin = 'round'
 
-    const wingCycle = ((elapsedSeconds || 0) * 9) % 3
-    const wingFrame = Math.floor(wingCycle)
     if (this.birdSprite) {
-      const flapScaleY = [0.98, 1, 1.02][wingFrame]
-      ctx.save()
-      ctx.scale(1, flapScaleY)
-      ctx.drawImage(this.birdSprite, -47, -35, 82, 68)
-      ctx.restore()
+      ctx.drawImage(
+        this.birdSprite,
+        wingFrame * BIRD_SPRITE.frameWidth,
+        0,
+        BIRD_SPRITE.frameWidth,
+        BIRD_SPRITE.frameHeight,
+        -47,
+        -35,
+        82,
+        68
+      )
       this.drawBirdAlert(state, bird.rotation)
       ctx.restore()
       return
@@ -646,6 +654,13 @@ class Renderer {
 
     this.drawBirdAlert(state, bird.rotation)
     ctx.restore()
+  }
+
+  getBirdFlapFrame(elapsedSeconds, lastFlapElapsed) {
+    if (typeof lastFlapElapsed !== 'number' || lastFlapElapsed < 0) return 1
+    const elapsed = elapsedSeconds - lastFlapElapsed
+    if (elapsed < 0 || elapsed >= BIRD_SPRITE.flapDuration) return 1
+    return Math.min(BIRD_SPRITE.frameCount - 1, Math.floor(elapsed / (BIRD_SPRITE.flapDuration / BIRD_SPRITE.frameCount)))
   }
 
   drawBirdAlert(state, rotation) {

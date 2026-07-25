@@ -29,6 +29,7 @@ class GameEngine {
     this.score = 0
     this.elapsedSeconds = 0
     this.lastScoreElapsed = -1
+    this.lastFlapElapsed = -1
     this.bird = {
       x: this.width * 0.25,
       y: this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45,
@@ -43,6 +44,7 @@ class GameEngine {
     if (this.state !== GAME_STATE.READY) return
     this.state = GAME_STATE.PLAYING
     flap(this.bird, this.config.flapVelocity)
+    this.lastFlapElapsed = this.elapsedSeconds
   }
 
   tap() {
@@ -52,6 +54,7 @@ class GameEngine {
     }
     if (this.state === GAME_STATE.PLAYING) {
       flap(this.bird, this.config.flapVelocity)
+      this.lastFlapElapsed = this.elapsedSeconds
     }
   }
 

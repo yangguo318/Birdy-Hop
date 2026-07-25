@@ -3,6 +3,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
+const Renderer = require('../game/renderer')
 const { circleIntersectsRect } = require('../game/collision')
 const { createObstacle } = require('../game/spawner')
 const { GAME_STATE } = require('../game/config')
@@ -17,6 +18,24 @@ test('engine starts, pauses and resumes through valid states', () => {
   assert.equal(engine.state, GAME_STATE.PAUSED)
   engine.resume()
   assert.equal(engine.state, GAME_STATE.PLAYING)
+})
+
+test('tap records flap timing and renderer advances a three-frame wing animation', () => {
+  const engine = new GameEngine({ random: () => 0.5 })
+  engine.setViewport(390, 220, 820)
+  assert.equal(engine.lastFlapElapsed, -1)
+  engine.start()
+  assert.equal(engine.lastFlapElapsed, 0)
+
+  const renderer = new Renderer({}, 390, 820)
+  assert.equal(renderer.getBirdFlapFrame(0, engine.lastFlapElapsed), 0)
+  assert.equal(renderer.getBirdFlapFrame(0.1, engine.lastFlapElapsed), 1)
+  assert.equal(renderer.getBirdFlapFrame(0.2, engine.lastFlapElapsed), 2)
+  assert.equal(renderer.getBirdFlapFrame(0.3, engine.lastFlapElapsed), 1)
+
+  engine.elapsedSeconds = 0.5
+  engine.tap()
+  assert.equal(engine.lastFlapElapsed, 0.5)
 })
 
 test('circle rectangle collision includes edge contact', () => {
