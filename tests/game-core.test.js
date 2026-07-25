@@ -61,6 +61,21 @@ test('renderer reports sprite readiness and keeps a fallback when loading fails'
   assert.equal(failedRenderer.birdSprite, null)
 })
 
+test('renderer keeps the ready scene framed and expands active states to fullscreen', () => {
+  const renderer = new Renderer({}, 384, 847, { safeTop: 24 })
+  const ready = renderer.getLayout(GAME_STATE.READY)
+  assert.equal(ready.fullscreen, false)
+  assert.ok(ready.playTop > 0)
+  assert.ok(ready.playBottom < 847)
+
+  ;[GAME_STATE.PLAYING, GAME_STATE.PAUSED, GAME_STATE.GAME_OVER].forEach((state) => {
+    const layout = renderer.getLayout(state)
+    assert.equal(layout.fullscreen, true)
+    assert.equal(layout.playTop, 0)
+    assert.equal(layout.playBottom, 847)
+  })
+})
+
 test('circle rectangle collision includes edge contact', () => {
   const circle = { x: 10, y: 10, radius: 5 }
   assert.equal(circleIntersectsRect(circle, { x: 15, y: 5, width: 10, height: 10 }), true)

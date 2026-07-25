@@ -52,7 +52,7 @@ Page({
           this.assetsReady = true
         }
       })
-      const layout = this.renderer.getLayout()
+      const layout = this.renderer.getLayout(GAME_STATE.READY)
       this.engine = new GameEngine({
         bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
         onScore: () => this.giveFeedback('light'),
@@ -111,6 +111,7 @@ Page({
       return
     }
     if (action === 'start') {
+      this.setGameViewport(GAME_STATE.PLAYING)
       this.engine.start()
       this.giveFeedback('light')
       return
@@ -125,7 +126,7 @@ Page({
       return
     }
     if (action === 'home') {
-      this.engine.reset()
+      this.setGameViewport(GAME_STATE.READY)
       this.setData({ shareVisible: false })
       return
     }
@@ -134,10 +135,15 @@ Page({
   },
 
   restartGame(startImmediately) {
-    this.engine.reset()
+    this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) this.engine.start()
     this.setData({ shareVisible: false })
     this.giveFeedback('light')
+  },
+
+  setGameViewport(state) {
+    const layout = this.renderer.getLayout(state)
+    this.engine.setViewport(this.renderer.width, layout.playTop, layout.playBottom)
   },
 
   handleGameOver(resultData) {

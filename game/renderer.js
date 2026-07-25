@@ -100,9 +100,19 @@ class Renderer {
     })
   }
 
-  getLayout() {
+  getLayout(state) {
     const top = this.safeTop
     const scale = Math.max(0.82, Math.min(1.15, this.width / 390))
+    if (state && state !== GAME_STATE.READY) {
+      return {
+        scale,
+        controlY: top + 29 * scale,
+        statsY: top + 8 * scale,
+        playTop: 0,
+        playBottom: this.height,
+        fullscreen: true
+      }
+    }
     const statsY = top + 111 * scale
     const playTop = Math.max(statsY + 58 * scale, this.height * 0.245)
     return {
@@ -111,7 +121,8 @@ class Renderer {
       titleY: top + 98 * scale,
       statsY,
       playTop,
-      playBottom: this.height - 16 * scale
+      playBottom: this.height - 16 * scale,
+      fullscreen: false
     }
   }
 
@@ -133,16 +144,21 @@ class Renderer {
 
   render(engine, settings) {
     const ctx = this.ctx
-    const layout = this.getLayout()
+    const layout = this.getLayout(engine.state)
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     ctx.fillStyle = COLORS.paper
     ctx.fillRect(0, 0, this.width, this.height)
     this.drawTexture(0, 0, this.width, this.height, 0.09)
-    this.drawHeader(engine, settings, layout)
-    this.drawPlayField(engine, layout)
 
-    if (engine.state === GAME_STATE.READY) this.drawReady(layout)
+    if (engine.state === GAME_STATE.READY) {
+      this.drawHeader(engine, settings, layout)
+      this.drawPlayField(engine, layout)
+      this.drawReady(layout)
+    } else {
+      this.drawPlayField(engine, layout)
+      this.drawGameplayHud(engine, settings, layout)
+    }
     if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout)
     if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout)
   }
@@ -285,6 +301,69 @@ class Renderer {
     values.forEach((item, index) => {
       this.drawStatCard(side + index * (cardWidth + gap), layout.statsY, cardWidth, 50 * scale, item, scale)
     })
+  }
+
+  drawGameplayHud(engine, settings, layout) {
+    const scale = layout.scale
+    const buttonRadius = 18 * scale
+    const pauseX = this.width - 22 * scale
+    const soundX = pauseX - 44 * scale
+    const controlsY = layout.controlY
+    this.drawCircleButton(soundX, controlsY, buttonRadius, 'sound', settings.soundEnabled)
+    this.drawCircleButton(pauseX, controlsY, buttonRadius, 'pause', true)
+    this.addTarget('sound', {
+      x: soundX - 22 * scale,
+      y: controlsY - 22 * scale,
+      width: 44 * scale,
+      height: 44 * scale
+    })
+    this.addTarget('pause', {
+      x: pauseX - 22 * scale,
+      y: controlsY - 22 * scale,
+      width: 44 * scale,
+      height: 44 * scale
+    })
+
+    const left = 10 * scale
+    const gap = 5 * scale
+    const controlsLeft = soundX - 24 * scale
+    const availableWidth = controlsLeft - 8 * scale - left
+    const cardWidth = (availableWidth - gap * 2) / 3
+    const scorePop = this.getScorePop(engine)
+    const values = [
+      { label: 'SCORE', value: String(engine.score), color: COLORS.coral, pop: scorePop },
+      { label: 'BEST', value: String(engine.bestScore), color: COLORS.green, pop: 0 },
+      { label: 'TIME', value: this.formatTime(engine.elapsedSeconds), color: COLORS.blue, pop: 0 }
+    ]
+    values.forEach((item, index) => {
+      this.drawCompactStatCard(left + index * (cardWidth + gap), layout.statsY, cardWidth, item, scale)
+    })
+  }
+
+  drawCompactStatCard(x, y, width, item, uiScale) {
+    const ctx = this.ctx
+    const height = 42 * uiScale
+    const popScale = 1 + (item.pop || 0) * 0.28
+    ctx.save()
+    ctx.shadowColor = COLORS.shadow
+    ctx.shadowOffsetY = 2.5 * uiScale
+    ctx.shadowBlur = 0
+    roundedRect(ctx, x, y, width, height, 8 * uiScale)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.lineWidth = 2.2 * uiScale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.textAlign = 'center'
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `800 ${10 * uiScale}px ${BODY_FONT}`
+    ctx.fillText(item.label, x + width / 2, y + 13 * uiScale)
+    ctx.fillStyle = item.color
+    const valueSize = item.label === 'TIME' ? 16 : 19
+    ctx.font = `900 ${Math.round(valueSize * popScale * uiScale)}px ${BODY_FONT}`
+    ctx.fillText(item.value, x + width / 2, y + 34 * uiScale)
+    ctx.restore()
   }
 
   drawGameBadge(layout) {
@@ -487,12 +566,17 @@ class Renderer {
   drawPlayField(engine, layout) {
     const ctx = this.ctx
     const scale = layout.scale
-    const x = 15 * scale
+    const x = layout.fullscreen ? 0 : 15 * scale
     const y = layout.playTop
-    const width = this.width - x * 2
+    const width = layout.fullscreen ? this.width : this.width - x * 2
     const height = layout.playBottom - layout.playTop
     ctx.save()
-    roundedRect(ctx, x, y, width, height, 28 * scale)
+    if (layout.fullscreen) {
+      ctx.beginPath()
+      ctx.rect(x, y, width, height)
+    } else {
+      roundedRect(ctx, x, y, width, height, 28 * scale)
+    }
     ctx.clip()
     ctx.fillStyle = COLORS.sky
     ctx.fillRect(x, y, width, height)
@@ -508,12 +592,14 @@ class Renderer {
     this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
     ctx.restore()
 
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 28 * scale)
-    ctx.lineWidth = 3.4 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.restore()
+    if (!layout.fullscreen) {
+      ctx.save()
+      roundedRect(ctx, x, y, width, height, 28 * scale)
+      ctx.lineWidth = 3.4 * scale
+      ctx.strokeStyle = COLORS.ink
+      ctx.stroke()
+      ctx.restore()
+    }
   }
 
   drawCloud(x, y, scale) {
@@ -546,7 +632,7 @@ class Renderer {
     const ctx = this.ctx
     const y = layout.playBottom
     const scale = layout.scale
-    const edge = 15 * scale
+    const edge = layout.fullscreen ? 0 : 15 * scale
     ctx.save()
     ctx.fillStyle = COLORS.white
     ctx.strokeStyle = COLORS.ink
