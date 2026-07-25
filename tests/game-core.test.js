@@ -38,6 +38,29 @@ test('tap records flap timing and renderer advances a three-frame wing animation
   assert.equal(engine.lastFlapElapsed, 0.5)
 })
 
+test('renderer reports sprite readiness and keeps a fallback when loading fails', () => {
+  const loadedImage = {}
+  let loaded = null
+  const loadedRenderer = new Renderer({}, 390, 820, {
+    canvas: { createImage: () => loadedImage },
+    onAssetsReady: (success) => { loaded = success }
+  })
+  assert.equal(loadedImage.src, '/assets/bird-flap.png')
+  loadedImage.onload()
+  assert.equal(loaded, true)
+  assert.equal(loadedRenderer.birdSprite, loadedImage)
+
+  const failedImage = {}
+  let failed = null
+  const failedRenderer = new Renderer({}, 390, 820, {
+    canvas: { createImage: () => failedImage },
+    onAssetsReady: (success) => { failed = success }
+  })
+  failedImage.onerror()
+  assert.equal(failed, false)
+  assert.equal(failedRenderer.birdSprite, null)
+})
+
 test('circle rectangle collision includes edge contact', () => {
   const circle = { x: 10, y: 10, radius: 5 }
   assert.equal(circleIntersectsRect(circle, { x: 15, y: 5, width: 10, height: 10 }), true)

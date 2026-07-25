@@ -4,6 +4,8 @@ const GameEngine = require('../../game/engine')
 const Renderer = require('../../game/renderer')
 const { GAME_STATE } = require('../../game/config')
 
+const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
+
 const STORAGE_KEYS = Object.freeze({
   bestScore: 'birdyHop.bestScore',
   soundEnabled: 'birdyHop.soundEnabled'
@@ -19,6 +21,9 @@ Page({
     const storedSound = wx.getStorageSync(STORAGE_KEYS.soundEnabled)
     this.soundEnabled = storedSound === '' ? true : Boolean(storedSound)
     this.hiddenBySystem = false
+    this.loading = true
+    this.assetsReady = false
+    this.loadingStartTime = 0
   },
 
   onReady() {
@@ -42,7 +47,10 @@ Page({
       this.initAudio()
       this.renderer = new Renderer(ctx, canvasInfo.width, canvasInfo.height, {
         safeTop: windowInfo.statusBarHeight || 0,
-        canvas
+        canvas,
+        onAssetsReady: () => {
+          this.assetsReady = true
+        }
       })
       const layout = this.renderer.getLayout()
       this.engine = new GameEngine({
@@ -59,6 +67,18 @@ Page({
   startLoop() {
     const frame = (timestamp) => {
       if (!this.canvas || !this.engine || !this.renderer) return
+      if (this.loading) {
+        if (!this.loadingStartTime) this.loadingStartTime = timestamp
+        const loadingElapsed = (timestamp - this.loadingStartTime) / 1000
+        this.renderer.renderLoading(loadingElapsed, this.assetsReady)
+        const minimumMet = this.assetsReady && loadingElapsed >= LOADING_DURATION.minimum
+        if (minimumMet || loadingElapsed >= LOADING_DURATION.maximum) {
+          this.loading = false
+          this.lastFrameTime = timestamp
+        }
+        this.animationFrame = this.canvas.requestAnimationFrame(frame)
+        return
+      }
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
@@ -71,6 +91,7 @@ Page({
 
   onCanvasTouch(event) {
     if (!this.engine || !this.renderer) return
+    if (this.loading) return
     const touch = event.touches && event.touches[0]
     if (!touch) return
     const touchX = typeof touch.x === 'number' ? touch.x : (touch.clientX || touch.pageX)

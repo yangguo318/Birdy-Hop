@@ -21,6 +21,7 @@ const BRAND_FONT = 'Impact, "Arial Black", "Trebuchet MS", sans-serif'
 const DISPLAY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
 const BODY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
 const BIRD_SPRITE = Object.freeze({ frameWidth: 171, frameHeight: 143, frameCount: 3, flapDuration: 0.24 })
+const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 
 function roundedRect(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2)
@@ -61,6 +62,7 @@ class Renderer {
     this.height = height
     this.safeTop = (options && options.safeTop) || 0
     this.birdSprite = null
+    this.onAssetsReady = (options && options.onAssetsReady) || function () {}
     this.targets = []
     this.texture = this.createTexture(150)
     this.clouds = [
@@ -72,13 +74,18 @@ class Renderer {
   }
 
   loadBirdSprite(canvas, source) {
-    if (!canvas || typeof canvas.createImage !== 'function') return
+    if (!canvas || typeof canvas.createImage !== 'function') {
+      this.onAssetsReady(false)
+      return
+    }
     const image = canvas.createImage()
     image.onload = () => {
       this.birdSprite = image
+      this.onAssetsReady(true)
     }
     image.onerror = () => {
       this.birdSprite = null
+      this.onAssetsReady(false)
     }
     image.src = source || '/assets/bird-flap.png'
   }
@@ -138,6 +145,107 @@ class Renderer {
     if (engine.state === GAME_STATE.READY) this.drawReady(layout)
     if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout)
     if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout)
+  }
+
+  renderLoading(elapsedSeconds, assetsReady) {
+    const ctx = this.ctx
+    const scale = Math.max(0.82, Math.min(1.15, this.width / 390))
+    this.targets = []
+    ctx.clearRect(0, 0, this.width, this.height)
+    ctx.fillStyle = COLORS.paper
+    ctx.fillRect(0, 0, this.width, this.height)
+    this.drawTexture(0, 0, this.width, this.height, 0.09)
+
+    const titleLayout = {
+      scale,
+      titleY: this.safeTop + 98 * scale
+    }
+    this.drawGameBadge({ scale })
+    this.drawTitle(titleLayout)
+
+    const stageWidth = Math.min(this.width - 42 * scale, 274 * scale)
+    const stageHeight = Math.min(208 * scale, this.height * 0.34)
+    const stageX = this.width / 2 - stageWidth / 2
+    const stageY = Math.max(this.safeTop + 138 * scale, this.height * 0.29)
+    ctx.save()
+    ctx.shadowColor = COLORS.shadow
+    ctx.shadowOffsetX = 5 * scale
+    ctx.shadowOffsetY = 7 * scale
+    ctx.shadowBlur = 0
+    roundedRect(ctx, stageX, stageY, stageWidth, stageHeight, 24 * scale)
+    ctx.fillStyle = COLORS.sky
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.lineWidth = 3.4 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.clip()
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'
+    ctx.fillRect(stageX, stageY, stageWidth, stageHeight * 0.44)
+    this.drawTexture(stageX, stageY, stageWidth, stageHeight, 0.06)
+    this.drawCloud(stageX + 48 * scale, stageY + 49 * scale, 0.58 * scale)
+    this.drawCloud(stageX + stageWidth - 42 * scale, stageY + 81 * scale, 0.46 * scale)
+
+    const stride = Math.sin(elapsedSeconds * Math.PI * 5)
+    const bird = {
+      x: this.width / 2 + stride * 4 * scale,
+      y: stageY + stageHeight * 0.57 - Math.abs(stride) * 4 * scale,
+      rotation: stride * 0.025
+    }
+    const flapElapsed = elapsedSeconds % BIRD_SPRITE.flapDuration
+    this.drawLoadingDust(bird.x - 48 * scale, bird.y + 22 * scale, elapsedSeconds, scale)
+    this.drawBird(bird, flapElapsed, 0, GAME_STATE.PLAYING, scale * 1.22)
+    ctx.restore()
+
+    const progress = assetsReady
+      ? Math.min(1, elapsedSeconds / LOADING.minimumDuration)
+      : Math.min(0.9, elapsedSeconds / LOADING.minimumDuration * 0.9)
+    this.drawLoadingProgress(stageY + stageHeight + 34 * scale, progress, elapsedSeconds, scale)
+  }
+
+  drawLoadingDust(x, y, elapsedSeconds, scale) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.fillStyle = COLORS.white
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 1.8 * scale
+    for (let index = 0; index < 3; index += 1) {
+      const cycle = (elapsedSeconds * 2.8 + index / 3) % 1
+      const radius = (5 - cycle * 2.5) * scale
+      ctx.globalAlpha = 0.75 * (1 - cycle)
+      ctx.beginPath()
+      ctx.arc(x - cycle * 24 * scale, y - index * 3 * scale, radius, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  drawLoadingProgress(y, progress, elapsedSeconds, scale) {
+    const ctx = this.ctx
+    const width = Math.min(this.width - 96 * scale, 190 * scale)
+    const height = 15 * scale
+    const x = this.width / 2 - width / 2
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `800 ${14 * scale}px ${BODY_FONT}`
+    const dots = '.'.repeat(Math.floor(elapsedSeconds * 3) % 4)
+    ctx.fillText(`LOADING${dots}`, this.width / 2, y - 12 * scale)
+    roundedRect(ctx, x, y, width, height, height / 2)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.lineWidth = 2.5 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    const inset = 3 * scale
+    const fillWidth = Math.max(0, (width - inset * 2) * progress)
+    if (fillWidth > 0) {
+      roundedRect(ctx, x + inset, y + inset, fillWidth, height - inset * 2, (height - inset * 2) / 2)
+      ctx.fillStyle = COLORS.coral
+      ctx.fill()
+    }
+    ctx.restore()
   }
 
   drawTexture(x, y, width, height, alpha) {
