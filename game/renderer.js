@@ -1,6 +1,7 @@
 'use strict'
 
 const { GAME_STATE } = require('./config')
+const { getFlagGeometry } = require('./collision')
 
 const COLORS = Object.freeze({
   paper: '#f8dfb4',
@@ -643,7 +644,7 @@ class Renderer {
       const position = this.getCloudPosition(cloud, field, engine.elapsedSeconds, scale)
       this.drawCloud(position.x, position.y, cloud.scale * scale, cloud.alpha)
     })
-    engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout))
+    engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout, engine.elapsedSeconds))
     this.drawBottomClouds(layout)
     if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
     else this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
@@ -733,7 +734,7 @@ class Renderer {
     ctx.restore()
   }
 
-  drawObstacle(obstacle, layout) {
+  drawObstacle(obstacle, layout, elapsedSeconds) {
     const ctx = this.ctx
     const scale = layout.scale
     const capHeight = 21 * scale
@@ -764,6 +765,7 @@ class Renderer {
       ctx.moveTo(obstacle.x + obstacle.width * 0.24, layout.playTop)
       ctx.lineTo(obstacle.x + obstacle.width * 0.24, gapTop - capHeight - 3 * scale)
       ctx.stroke()
+      this.drawObstacleDecoration(obstacle, layout, 'top', layout.playTop, gapTop - capHeight, elapsedSeconds)
     }
     if (bottomHeight > 0) {
       ctx.shadowColor = COLORS.shadow
@@ -783,7 +785,143 @@ class Renderer {
       ctx.moveTo(obstacle.x + obstacle.width * 0.24, gapBottom + capHeight + 3 * scale)
       ctx.lineTo(obstacle.x + obstacle.width * 0.24, layout.playBottom)
       ctx.stroke()
+      this.drawObstacleDecoration(obstacle, layout, 'bottom', gapBottom + capHeight, layout.playBottom, elapsedSeconds)
     }
+    ctx.restore()
+  }
+
+  drawObstacleDecoration(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds) {
+    const variant = obstacle.styleVariant || 'classic'
+    if (variant === 'classic') return
+    if (variant === 'flagged') {
+      if ((obstacle.flagSection || 'top') === section) this.drawObstacleFlag(obstacle, layout, elapsedSeconds)
+      return
+    }
+    if (bodyBottom - bodyTop < 28 * layout.scale) return
+    if (variant === 'patched') {
+      this.drawObstaclePatch(obstacle, layout, section, bodyTop, bodyBottom)
+      return
+    }
+    this.drawObstacleLeaves(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds)
+  }
+
+  drawObstaclePatch(obstacle, layout, section, bodyTop, bodyBottom) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const height = 10 * scale
+    const y = section === 'top' ? bodyBottom - height - 12 * scale : bodyTop + 12 * scale
+    const x = obstacle.x + 4 * scale
+    const width = obstacle.width - 8 * scale
+    ctx.save()
+    roundedRect(ctx, x, y, width, height, 2.5 * scale)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.lineWidth = 1.8 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.arc(x + 6 * scale, y + height / 2, 1.8 * scale, 0, Math.PI * 2)
+    ctx.arc(x + width - 6 * scale, y + height / 2, 1.8 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  drawObstacleLeaves(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const seed = obstacle.decorationSeed || 0
+    const side = seed < 0.5 ? -1 : 1
+    const phase = seed * Math.PI * 2
+    const sway = Math.sin((elapsedSeconds || 0) * 2.2 + phase) * 0.12
+    const y = section === 'top' ? bodyBottom - 18 * scale : bodyTop + 18 * scale
+    const anchorX = obstacle.x + (side < 0 ? obstacle.width * 0.58 : obstacle.width * 0.42)
+    const drawLeaf = (x, leafY, width, height, rotation, fillStyle) => {
+      ctx.save()
+      ctx.translate(x, leafY)
+      ctx.scale(side, 1)
+      ctx.rotate(rotation)
+      ctx.fillStyle = fillStyle
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 1.8 * scale
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.bezierCurveTo(width * 0.34 * scale, -height * 0.92 * scale, width * 0.98 * scale, -height * 0.56 * scale, width * 0.9 * scale, height * 0.08 * scale)
+      ctx.bezierCurveTo(width * 0.7 * scale, height * 0.72 * scale, width * 0.2 * scale, height * 0.62 * scale, 0, 0)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      ctx.strokeStyle = COLORS.yellow
+      ctx.lineWidth = 1.3 * scale
+      ctx.beginPath()
+      ctx.moveTo(1 * scale, 0)
+      ctx.lineTo(width * 0.78 * scale, -height * 0.03 * scale)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    drawLeaf(anchorX, y, 26, 18, sway, COLORS.green)
+    if (bodyBottom - bodyTop >= 54 * scale) {
+      const secondaryY = section === 'top' ? y - 22 * scale : y + 22 * scale
+      drawLeaf(anchorX - side * 4 * scale, secondaryY, 15, 11, -sway * 1.15 + side * 0.08, COLORS.yellow)
+    }
+  }
+
+  drawObstacleFlag(obstacle, layout, elapsedSeconds) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const geometry = getFlagGeometry(obstacle)
+    if (!geometry) return
+    const [baseTop, tip, baseBottom] = geometry.points
+    const foldAlpha = 0.34 + Math.sin((elapsedSeconds || 0) * 2.6 + (obstacle.decorationSeed || 0) * Math.PI * 2) * 0.12
+    ctx.save()
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = COLORS.shadow
+    ctx.beginPath()
+    ctx.moveTo(baseTop.x + 3 * scale, baseTop.y + 4 * scale)
+    ctx.lineTo(tip.x + 3 * scale, tip.y + 4 * scale)
+    ctx.lineTo(baseBottom.x + 3 * scale, baseBottom.y + 4 * scale)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = COLORS.cream
+    ctx.lineWidth = 4 * scale
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y)
+    ctx.lineTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y + geometry.pole.height)
+    ctx.stroke()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 1.8 * scale
+    ctx.beginPath()
+    ctx.moveTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y)
+    ctx.lineTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y + geometry.pole.height)
+    ctx.stroke()
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.moveTo(baseTop.x, baseTop.y)
+    ctx.lineTo(tip.x, tip.y)
+    ctx.lineTo(baseBottom.x, baseBottom.y)
+    ctx.closePath()
+    ctx.fill()
+    ctx.lineWidth = 2.4 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.save()
+    ctx.globalAlpha = foldAlpha
+    ctx.strokeStyle = COLORS.cream
+    ctx.lineWidth = 2 * scale
+    ctx.beginPath()
+    ctx.moveTo(baseTop.x - 4 * scale, baseTop.y + 3 * scale)
+    ctx.lineTo(tip.x + 10 * scale, tip.y)
+    ctx.stroke()
+    ctx.restore()
+    ctx.fillStyle = COLORS.yellow
+    ctx.beginPath()
+    ctx.arc(baseTop.x, baseTop.y, 3 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.lineWidth = 1.6 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
     ctx.restore()
   }
 

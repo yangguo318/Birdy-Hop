@@ -44,7 +44,7 @@ class GameEngine {
       rotation: 0,
       radius: this.config.birdRadius
     }
-    this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random)
+    this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random, this.score)
   }
 
   start() {
@@ -93,7 +93,7 @@ class GameEngine {
     if (this.state !== GAME_STATE.PLAYING) return
     this.elapsedSeconds += delta
     updateBird(this.bird, delta, this.config.gravity)
-    advanceObstacles(this.obstacles, this.getSpeed() * delta, this.width, this.bounds, this.config, this.random)
+    advanceObstacles(this.obstacles, this.getSpeed() * delta, this.width, this.bounds, this.config, this.random, this.score)
 
     this.obstacles.forEach((obstacle) => {
       if (!obstacle.scored && obstacle.x + obstacle.width < this.bird.x) {
@@ -110,7 +110,7 @@ class GameEngine {
       if (this.lives > 0) {
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
-        this.bird.y = collision.type === 'obstacle'
+        this.bird.y = collision.obstacle
           ? collision.obstacle.gapY
           : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
         this.bird.velocityY = 0

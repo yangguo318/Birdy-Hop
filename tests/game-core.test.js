@@ -4,8 +4,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
 const Renderer = require('../game/renderer')
-const { circleIntersectsRect } = require('../game/collision')
-const { createObstacle } = require('../game/spawner')
+const { circleIntersectsRect, getCollision, getFlagGeometry } = require('../game/collision')
+const { createObstacle, selectObstacleStyle } = require('../game/spawner')
 const { GAME_STATE } = require('../game/config')
 
 test('engine starts, pauses and resumes through valid states', () => {
@@ -116,6 +116,60 @@ test('obstacle gaps stay within playable vertical margins', () => {
   const high = createObstacle(400, bounds, config, () => 1)
   assert.ok(low.gapY - low.gapHeight / 2 >= bounds.top + config.verticalMargin)
   assert.ok(high.gapY + high.gapHeight / 2 <= bounds.bottom - config.verticalMargin)
+})
+
+test('obstacle decoration variants unlock without changing geometry', () => {
+  const config = {
+    gapHeight: 180,
+    verticalMargin: 72,
+    obstacleWidth: 48,
+    leafObstacleScore: 5,
+    patchObstacleScore: 10,
+    flagObstacleScore: 20
+  }
+  assert.equal(selectObstacleStyle(4, 0.1, config), 'classic')
+  assert.equal(selectObstacleStyle(5, 0.1, config), 'leafy')
+  assert.equal(selectObstacleStyle(5, 0.9, config), 'classic')
+  assert.equal(selectObstacleStyle(10, 0.3, config), 'patched')
+  assert.equal(selectObstacleStyle(20, 0.44, config), 'flagged')
+  assert.equal(selectObstacleStyle(19, 0.44, config), 'classic')
+
+  const first = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
+  const second = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
+  assert.equal(first.width, 48)
+  assert.equal(first.gapY, second.gapY)
+  assert.equal(first.styleVariant, second.styleVariant)
+  assert.equal(first.decorationSeed, second.decorationSeed)
+})
+
+test('flag cloth and pole consume a life and revive at the same obstacle', () => {
+  const obstacle = {
+    x: 135,
+    gapY: 450,
+    gapHeight: 180,
+    width: 48,
+    scored: false,
+    styleVariant: 'flagged',
+    decorationSeed: 0.44,
+    flagSection: 'top'
+  }
+  const flag = getFlagGeometry(obstacle)
+  assert.ok(flag.points[1].x < obstacle.x)
+  assert.equal(getCollision({ x: flag.points[1].x, y: flag.points[1].y, radius: 3 }, [obstacle], { top: 0, bottom: 820 }).type, 'flag')
+  assert.equal(getCollision({ x: flag.pole.x, y: flag.pole.y + 8, radius: 3 }, [obstacle], { top: 0, bottom: 820 }).type, 'flag')
+
+  const engine = new GameEngine({ random: () => 0.5 })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  obstacle.x = engine.bird.x + 35
+  engine.obstacles = [obstacle]
+  const movingFlag = getFlagGeometry(obstacle)
+  engine.bird.y = movingFlag.points[1].y
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+  assert.equal(engine.lives, 2)
+  assert.equal(engine.bird.y, obstacle.gapY)
+  assert.equal(engine.obstacles[0], obstacle)
 })
 
 test('score increments once after clearing an obstacle', () => {
