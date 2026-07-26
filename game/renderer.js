@@ -301,6 +301,7 @@ class Renderer {
     values.forEach((item, index) => {
       this.drawStatCard(side + index * (cardWidth + gap), layout.statsY, cardWidth, 50 * scale, item, scale)
     })
+    this.drawLives(engine, layout)
   }
 
   drawGameplayHud(engine, settings, layout) {
@@ -309,20 +310,23 @@ class Renderer {
     const pauseX = this.width - 22 * scale
     const soundX = pauseX - 44 * scale
     const controlsY = layout.controlY
+    const canPause = engine.state === GAME_STATE.PLAYING || engine.state === GAME_STATE.PAUSED
     this.drawCircleButton(soundX, controlsY, buttonRadius, 'sound', settings.soundEnabled)
-    this.drawCircleButton(pauseX, controlsY, buttonRadius, 'pause', true)
+    this.drawCircleButton(pauseX, controlsY, buttonRadius, 'pause', canPause)
     this.addTarget('sound', {
       x: soundX - 22 * scale,
       y: controlsY - 22 * scale,
       width: 44 * scale,
       height: 44 * scale
     })
-    this.addTarget('pause', {
-      x: pauseX - 22 * scale,
-      y: controlsY - 22 * scale,
-      width: 44 * scale,
-      height: 44 * scale
-    })
+    if (canPause) {
+      this.addTarget('pause', {
+        x: pauseX - 22 * scale,
+        y: controlsY - 22 * scale,
+        width: 44 * scale,
+        height: 44 * scale
+      })
+    }
 
     const left = 10 * scale
     const gap = 5 * scale
@@ -338,6 +342,45 @@ class Renderer {
     values.forEach((item, index) => {
       this.drawCompactStatCard(left + index * (cardWidth + gap), layout.statsY, cardWidth, item, scale)
     })
+    this.drawLives(engine, layout)
+  }
+
+  drawLives(engine, layout) {
+    const scale = layout.scale
+    const spacing = 23 * scale
+    const centerX = this.width / 2
+    const y = layout.statsY + (layout.fullscreen ? 53 : 61) * scale
+    const lives = typeof engine.lives === 'number' ? engine.lives : 3
+    for (let index = 0; index < 3; index += 1) {
+      this.drawLifeEgg(centerX + (index - 1) * spacing, y, scale, index < lives)
+    }
+  }
+
+  drawLifeEgg(x, y, scale, active) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.fillStyle = active ? COLORS.cream : 'rgba(255, 241, 210, 0.35)'
+    ctx.strokeStyle = active ? COLORS.ink : 'rgba(23, 21, 18, 0.45)'
+    ctx.lineWidth = 2 * scale
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 7.5 * scale, 10.5 * scale, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    if (active) {
+      ctx.fillStyle = COLORS.yellow
+      ctx.beginPath()
+      ctx.arc(-2 * scale, 2 * scale, 1.8 * scale, 0, Math.PI * 2)
+      ctx.fill()
+    } else {
+      ctx.beginPath()
+      ctx.moveTo(-6 * scale, -1 * scale)
+      ctx.lineTo(-2 * scale, 2 * scale)
+      ctx.lineTo(1 * scale, -2 * scale)
+      ctx.lineTo(6 * scale, 1 * scale)
+      ctx.stroke()
+    }
+    ctx.restore()
   }
 
   drawCompactStatCard(x, y, width, item, uiScale) {
@@ -589,7 +632,8 @@ class Renderer {
     })
     engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout))
     this.drawBottomClouds(layout)
-    this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
+    if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
+    else this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
     ctx.restore()
 
     if (!layout.fullscreen) {
@@ -847,6 +891,118 @@ class Renderer {
     ctx.stroke()
 
     this.drawBirdAlert(state, bird.rotation)
+    ctx.restore()
+  }
+
+  drawReviveAnimation(engine, layout) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const duration = (engine.config && engine.config.reviveDuration) || 1.55
+    const progress = Math.min(1, engine.reviveElapsed / duration)
+    const crack = Math.max(0, Math.min(1, (progress - 0.12) / 0.28))
+    const hatch = Math.max(0, Math.min(1, (progress - 0.4) / 0.34))
+    const x = engine.bird.x
+    const y = engine.bird.y
+    const wobble = Math.sin(progress * Math.PI * 15) * (1 - hatch) * 0.12
+
+    ctx.save()
+    ctx.fillStyle = 'rgba(23, 21, 18, 0.18)'
+    ctx.beginPath()
+    ctx.ellipse(x + 3 * scale, y + 39 * scale, 31 * scale, 9 * scale, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+
+    if (progress < 0.4) {
+      this.drawWholeReviveEgg(x, y, scale, wobble, crack)
+      return
+    }
+
+    const birdY = y + 10 * scale - hatch * 34 * scale
+    const birdScale = scale * (0.66 + hatch * 0.34)
+    const flapElapsed = engine.reviveElapsed % BIRD_SPRITE.flapDuration
+    this.drawBird({ x, y: birdY, rotation: -0.06 * hatch }, flapElapsed, 0, GAME_STATE.PLAYING, birdScale)
+    this.drawEggShell(x, y, scale, hatch, true)
+    this.drawEggShell(x, y, scale, hatch, false)
+
+    if (hatch > 0.5) {
+      ctx.save()
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 2.2 * scale
+      ctx.lineCap = 'round'
+      const accent = (hatch - 0.5) * 2
+      ctx.globalAlpha = 1 - Math.max(0, (hatch - 0.82) / 0.18)
+      ctx.beginPath()
+      ctx.moveTo(x - 43 * scale, y - 9 * scale)
+      ctx.lineTo(x - (48 + 7 * accent) * scale, y - 14 * scale)
+      ctx.moveTo(x + 43 * scale, y - 9 * scale)
+      ctx.lineTo(x + (48 + 7 * accent) * scale, y - 14 * scale)
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+
+  drawWholeReviveEgg(x, y, scale, rotation, crack) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(rotation)
+    ctx.fillStyle = COLORS.cream
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 3 * scale
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 29 * scale, 39 * scale, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.yellow
+    ctx.beginPath()
+    ctx.arc(-10 * scale, 13 * scale, 4 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    if (crack > 0) {
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 2.5 * scale
+      ctx.beginPath()
+      ctx.moveTo(-24 * crack * scale, -2 * scale)
+      ctx.lineTo(-12 * crack * scale, 4 * scale)
+      ctx.lineTo(-3 * crack * scale, -4 * scale)
+      ctx.lineTo(7 * crack * scale, 5 * scale)
+      ctx.lineTo(22 * crack * scale, -2 * scale)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  drawEggShell(x, y, scale, hatch, top) {
+    const ctx = this.ctx
+    const direction = top ? -1 : 1
+    ctx.save()
+    ctx.translate(x + direction * hatch * 14 * scale, y + direction * hatch * 27 * scale)
+    ctx.rotate(direction * hatch * 0.38)
+    ctx.fillStyle = COLORS.cream
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 3 * scale
+    ctx.beginPath()
+    if (top) {
+      ctx.moveTo(-28 * scale, 0)
+      ctx.lineTo(-16 * scale, 6 * scale)
+      ctx.lineTo(-7 * scale, -2 * scale)
+      ctx.lineTo(3 * scale, 7 * scale)
+      ctx.lineTo(14 * scale, -1 * scale)
+      ctx.lineTo(28 * scale, 4 * scale)
+      ctx.bezierCurveTo(26 * scale, -21 * scale, 13 * scale, -38 * scale, 0, -39 * scale)
+      ctx.bezierCurveTo(-15 * scale, -38 * scale, -27 * scale, -21 * scale, -28 * scale, 0)
+    } else {
+      ctx.moveTo(-28 * scale, 0)
+      ctx.lineTo(-16 * scale, -6 * scale)
+      ctx.lineTo(-7 * scale, 2 * scale)
+      ctx.lineTo(3 * scale, -7 * scale)
+      ctx.lineTo(14 * scale, 1 * scale)
+      ctx.lineTo(28 * scale, -4 * scale)
+      ctx.bezierCurveTo(27 * scale, 20 * scale, 15 * scale, 37 * scale, 0, 39 * scale)
+      ctx.bezierCurveTo(-15 * scale, 37 * scale, -27 * scale, 20 * scale, -28 * scale, 0)
+    }
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
     ctx.restore()
   }
 

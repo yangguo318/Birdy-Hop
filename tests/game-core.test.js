@@ -68,7 +68,7 @@ test('renderer keeps the ready scene framed and expands active states to fullscr
   assert.ok(ready.playTop > 0)
   assert.ok(ready.playBottom < 847)
 
-  ;[GAME_STATE.PLAYING, GAME_STATE.PAUSED, GAME_STATE.GAME_OVER].forEach((state) => {
+  ;[GAME_STATE.PLAYING, GAME_STATE.REVIVING, GAME_STATE.PAUSED, GAME_STATE.GAME_OVER].forEach((state) => {
     const layout = renderer.getLayout(state)
     assert.equal(layout.fullscreen, true)
     assert.equal(layout.playTop, 0)
@@ -110,15 +110,55 @@ test('score increments once after clearing an obstacle', () => {
   assert.equal(scoreEvents, 1)
 })
 
-test('collision enters game over and persists best score in memory', () => {
+test('pillar collision revives inside the same frozen obstacle gap', () => {
+  let lifeLost = null
+  let gameOver = null
+  const engine = new GameEngine({
+    random: () => 0.5,
+    onLifeLost: (value) => { lifeLost = value },
+    onGameOver: (value) => { gameOver = value }
+  })
+  engine.setViewport(390, 0, 820)
+  assert.equal(engine.lives, 3)
+  engine.start()
+  engine.score = 4
+  engine.bird.y = 250
+  const collidedObstacle = { x: 90, gapY: 450, gapHeight: 180, width: 48, scored: false }
+  engine.obstacles = [collidedObstacle]
+  const obstacleList = engine.obstacles
+  engine.update(0.016)
+
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+  assert.equal(engine.lives, 2)
+  assert.deepEqual(lifeLost, { lives: 2, score: 4 })
+  assert.equal(gameOver, null)
+  assert.equal(engine.score, 4)
+  assert.equal(engine.bird.y, collidedObstacle.gapY)
+  assert.equal(engine.obstacles, obstacleList)
+  assert.equal(engine.obstacles[0], collidedObstacle)
+
+  const frozenX = collidedObstacle.x
+  engine.update(0.034)
+  assert.equal(collidedObstacle.x, frozenX)
+  while (engine.state === GAME_STATE.REVIVING) engine.update(0.034)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+  assert.ok(engine.bird.velocityY < 0)
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+  assert.ok(collidedObstacle.x < frozenX)
+})
+
+test('final life collision enters game over and persists best score in memory', () => {
   let result = null
   const engine = new GameEngine({ random: () => 0.5, bestScore: 3, onGameOver: (value) => { result = value } })
   engine.setViewport(390, 220, 820)
   engine.start()
+  engine.lives = 1
   engine.score = 5
   engine.bird.y = 819
   engine.update(0.016)
   assert.equal(engine.state, GAME_STATE.GAME_OVER)
+  assert.equal(engine.lives, 0)
   assert.equal(engine.bestScore, 5)
   assert.deepEqual(result, { score: 5, bestScore: 5 })
 })

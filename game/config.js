@@ -3,6 +3,7 @@
 const GAME_STATE = Object.freeze({
   READY: 'READY',
   PLAYING: 'PLAYING',
+  REVIVING: 'REVIVING',
   PAUSED: 'PAUSED',
   GAME_OVER: 'GAME_OVER'
 })
@@ -17,6 +18,8 @@ const CONFIG = Object.freeze({
   minimumGapHeight: 148,
   verticalMargin: 72,
   birdRadius: 16,
+  initialLives: 3,
+  reviveDuration: 1.55,
   speedStepScore: 5,
   speedStepRatio: 0.05,
   maxSpeedRatio: 1.5,

@@ -2,7 +2,7 @@
 
 const { CONFIG, GAME_STATE } = require('./config')
 const { flap, updateBird } = require('./physics')
-const { hasCollision } = require('./collision')
+const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
 
 class GameEngine {
@@ -12,6 +12,7 @@ class GameEngine {
     this.random = settings.random || Math.random
     this.bestScore = settings.bestScore || 0
     this.onScore = settings.onScore || function () {}
+    this.onLifeLost = settings.onLifeLost || function () {}
     this.onGameOver = settings.onGameOver || function () {}
     this.width = 390
     this.bounds = { top: 228, bottom: 810 }
@@ -30,6 +31,12 @@ class GameEngine {
     this.elapsedSeconds = 0
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
+    this.reviveElapsed = 0
+    this.lives = this.config.initialLives || 3
+    this.resetRound()
+  }
+
+  resetRound() {
     this.bird = {
       x: this.width * 0.25,
       y: this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45,
@@ -73,8 +80,17 @@ class GameEngine {
   }
 
   update(deltaSeconds) {
-    if (this.state !== GAME_STATE.PLAYING) return
     const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
+    if (this.state === GAME_STATE.REVIVING) {
+      this.reviveElapsed += delta
+      if (this.reviveElapsed >= (this.config.reviveDuration || 1.55)) {
+        this.state = GAME_STATE.PLAYING
+        flap(this.bird, this.config.flapVelocity)
+        this.lastFlapElapsed = this.elapsedSeconds
+      }
+      return
+    }
+    if (this.state !== GAME_STATE.PLAYING) return
     this.elapsedSeconds += delta
     updateBird(this.bird, delta, this.config.gravity)
     advanceObstacles(this.obstacles, this.getSpeed() * delta, this.width, this.bounds, this.config, this.random)
@@ -88,7 +104,20 @@ class GameEngine {
       }
     })
 
-    if (hasCollision(this.bird, this.obstacles, this.bounds)) {
+    const collision = getCollision(this.bird, this.obstacles, this.bounds)
+    if (collision) {
+      this.lives = Math.max(0, this.lives - 1)
+      if (this.lives > 0) {
+        this.state = GAME_STATE.REVIVING
+        this.reviveElapsed = 0
+        this.bird.y = collision.type === 'obstacle'
+          ? collision.obstacle.gapY
+          : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
+        this.bird.velocityY = 0
+        this.bird.rotation = 0
+        this.onLifeLost({ lives: this.lives, score: this.score })
+        return
+      }
       this.state = GAME_STATE.GAME_OVER
       this.bestScore = Math.max(this.bestScore, this.score)
       this.onGameOver({ score: this.score, bestScore: this.bestScore })

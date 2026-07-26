@@ -8,12 +8,12 @@ function circleIntersectsRect(circle, rect) {
   return dx * dx + dy * dy <= circle.radius * circle.radius
 }
 
-function hasCollision(bird, obstacles, bounds) {
+function getCollision(bird, obstacles, bounds) {
   if (bird.y - bird.radius <= bounds.top || bird.y + bird.radius >= bounds.bottom) {
-    return true
+    return { type: 'bounds' }
   }
 
-  return obstacles.some((obstacle) => {
+  for (const obstacle of obstacles) {
     const topRect = {
       x: obstacle.x,
       y: bounds.top,
@@ -27,8 +27,15 @@ function hasCollision(bird, obstacles, bounds) {
       width: obstacle.width,
       height: Math.max(0, bounds.bottom - bottomY)
     }
-    return circleIntersectsRect(bird, topRect) || circleIntersectsRect(bird, bottomRect)
-  })
+    if (circleIntersectsRect(bird, topRect)) return { type: 'obstacle', obstacle, section: 'top' }
+    if (circleIntersectsRect(bird, bottomRect)) return { type: 'obstacle', obstacle, section: 'bottom' }
+  }
+
+  return null
 }
 
-module.exports = { circleIntersectsRect, hasCollision }
+function hasCollision(bird, obstacles, bounds) {
+  return Boolean(getCollision(bird, obstacles, bounds))
+}
+
+module.exports = { circleIntersectsRect, getCollision, hasCollision }

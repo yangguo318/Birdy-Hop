@@ -56,6 +56,7 @@ Page({
       this.engine = new GameEngine({
         bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
         onScore: () => this.giveFeedback('light'),
+        onLifeLost: () => this.giveFeedback('medium'),
         onGameOver: (resultData) => this.handleGameOver(resultData)
       })
       this.engine.setViewport(canvasInfo.width, layout.playTop, layout.playBottom)
