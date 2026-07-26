@@ -1,6 +1,7 @@
 'use strict'
 
 const { CONFIG, GAME_STATE } = require('./config')
+const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
@@ -32,6 +33,7 @@ class GameEngine {
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
+    this.reviveObstacle = null
     this.lives = this.config.initialLives || 3
     this.resetRound()
   }
@@ -74,9 +76,7 @@ class GameEngine {
   }
 
   getSpeed() {
-    const steps = Math.floor(this.score / this.config.speedStepScore)
-    const ratio = Math.min(this.config.maxSpeedRatio, 1 + steps * this.config.speedStepRatio)
-    return this.config.obstacleSpeed * ratio
+    return getDifficulty(this.score, this.config).speed
   }
 
   update(deltaSeconds) {
@@ -95,6 +95,13 @@ class GameEngine {
     updateBird(this.bird, delta, this.config.gravity)
     advanceObstacles(this.obstacles, this.getSpeed() * delta, this.width, this.bounds, this.config, this.random, this.score)
 
+    if (this.reviveObstacle && (
+      !this.obstacles.includes(this.reviveObstacle) ||
+      this.reviveObstacle.x + this.reviveObstacle.width < this.bird.x - this.bird.radius
+    )) {
+      this.reviveObstacle = null
+    }
+
     this.obstacles.forEach((obstacle) => {
       if (!obstacle.scored && obstacle.x + obstacle.width < this.bird.x) {
         obstacle.scored = true
@@ -104,12 +111,13 @@ class GameEngine {
       }
     })
 
-    const collision = getCollision(this.bird, this.obstacles, this.bounds)
+    const collision = getCollision(this.bird, this.obstacles, this.bounds, this.reviveObstacle)
     if (collision) {
       this.lives = Math.max(0, this.lives - 1)
       if (this.lives > 0) {
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
+        this.reviveObstacle = collision.obstacle || null
         this.bird.y = collision.obstacle
           ? collision.obstacle.gapY
           : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45

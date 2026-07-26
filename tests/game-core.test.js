@@ -5,8 +5,9 @@ const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
 const Renderer = require('../game/renderer')
 const { circleIntersectsRect, getCollision, getFlagGeometry } = require('../game/collision')
-const { createObstacle, selectObstacleStyle } = require('../game/spawner')
-const { GAME_STATE } = require('../game/config')
+const { advanceObstacles, createObstacle, selectObstacleStyle } = require('../game/spawner')
+const { getDifficulty } = require('../game/difficulty')
+const { CONFIG, GAME_STATE } = require('../game/config')
 
 test('engine starts, pauses and resumes through valid states', () => {
   const engine = new GameEngine({ random: () => 0.5 })
@@ -142,6 +143,99 @@ test('obstacle decoration variants unlock without changing geometry', () => {
   assert.equal(first.decorationSeed, second.decorationSeed)
 })
 
+test('difficulty increases through score stages and stays inside hard caps', () => {
+  const expectedStages = [
+    { score: 0, speed: 150, gapHeight: 180, obstacleSpacing: 250, maxGapShift: 70, largeShiftChance: 0, flagChance: 0 },
+    { score: 5, speed: 155, gapHeight: 178, obstacleSpacing: 250, maxGapShift: 85, largeShiftChance: 0.05, flagChance: 0 },
+    { score: 10, speed: 165, gapHeight: 174, obstacleSpacing: 250, maxGapShift: 100, largeShiftChance: 0.12, flagChance: 0 },
+    { score: 20, speed: 175, gapHeight: 170, obstacleSpacing: 250, maxGapShift: 115, largeShiftChance: 0.2, flagChance: 0.05 },
+    { score: 30, speed: 185, gapHeight: 166, obstacleSpacing: 250, maxGapShift: 130, largeShiftChance: 0.28, flagChance: 0.08 },
+    { score: 40, speed: 195, gapHeight: 162, obstacleSpacing: 250, maxGapShift: 145, largeShiftChance: 0.36, flagChance: 0.12 },
+    { score: 50, speed: 200, gapHeight: 160, obstacleSpacing: 250, maxGapShift: 155, largeShiftChance: 0.42, flagChance: 0.15 }
+  ]
+
+  expectedStages.forEach((expected) => {
+    const difficulty = getDifficulty(expected.score, CONFIG)
+    Object.entries(expected).forEach(([key, value]) => {
+      if (key !== 'score') assert.equal(difficulty[key], value)
+    })
+  })
+
+  let previous = getDifficulty(0, CONFIG)
+  for (let score = 1; score <= 100; score += 1) {
+    const current = getDifficulty(score, CONFIG)
+    assert.ok(current.speed >= previous.speed)
+    assert.ok(current.gapHeight <= previous.gapHeight)
+    assert.equal(current.obstacleSpacing, previous.obstacleSpacing)
+    assert.ok(current.maxGapShift >= previous.maxGapShift)
+    assert.ok(current.largeShiftChance >= previous.largeShiftChance)
+    assert.ok(current.flagChance >= previous.flagChance)
+    previous = current
+  }
+  assert.equal(previous.speed, 200)
+  assert.equal(previous.gapHeight, 160)
+  assert.equal(previous.obstacleSpacing, 250)
+})
+
+test('high-score spawns keep readable spacing while flagged gaps stay fair and never repeat', () => {
+  const bounds = { top: 0, bottom: 820 }
+  const obstacles = [{
+    x: 100,
+    gapY: 410,
+    gapHeight: 180,
+    width: CONFIG.obstacleWidth,
+    scored: false,
+    styleVariant: 'classic'
+  }]
+  advanceObstacles(obstacles, 0, 390, bounds, CONFIG, () => 0.5, 50)
+  assert.equal(obstacles.length, 2)
+  assert.equal(obstacles[1].x - obstacles[0].x, 250)
+
+  let flagged = null
+  for (let x = 200; x < 1200 && !flagged; x += 1) {
+    const candidate = createObstacle(x, bounds, CONFIG, () => 0.5, undefined, 50)
+    if (candidate.styleVariant === 'flagged') flagged = candidate
+  }
+  assert.ok(flagged)
+  assert.equal(flagged.gapHeight, getDifficulty(50, CONFIG).gapHeight + CONFIG.flagGapBonus)
+  assert.ok(flagged.gapY - flagged.gapHeight / 2 >= bounds.top + CONFIG.verticalMargin)
+  assert.ok(flagged.gapY + flagged.gapHeight / 2 <= bounds.bottom - CONFIG.verticalMargin)
+
+  const next = createObstacle(flagged.x + 250, bounds, CONFIG, () => 0.5, flagged, 50)
+  assert.notEqual(next.styleVariant, 'flagged')
+})
+
+test('vertical challenge gaps grow with score, reverse at bounds and never repeat', () => {
+  const bounds = { top: 0, bottom: 820 }
+  const previous = {
+    x: 250,
+    gapY: 410,
+    gapHeight: 160,
+    width: 48,
+    styleVariant: 'classic',
+    verticalChallenge: false
+  }
+  const challengeValues = [0, 1, 0]
+  const challenge = createObstacle(500, bounds, CONFIG, () => challengeValues.shift(), previous, 50)
+  assert.equal(challenge.verticalChallenge, true)
+  assert.equal(challenge.gapShift, 155)
+  assert.equal(challenge.gapDirection, -1)
+  assert.notEqual(selectObstacleStyle(50, 0.45, CONFIG, { allowFlag: false }), 'flagged')
+
+  const gentleValues = [1, 0]
+  const gentle = createObstacle(750, bounds, CONFIG, () => gentleValues.shift(), challenge, 50)
+  assert.equal(gentle.verticalChallenge, false)
+  assert.ok(gentle.gapShift <= getDifficulty(50, CONFIG).maxGapShift * 0.55)
+
+  const minimumGapY = bounds.top + CONFIG.verticalMargin + getDifficulty(50, CONFIG).gapHeight / 2
+  const nearTop = { ...previous, gapY: minimumGapY }
+  const reverseValues = [0, 1, 0]
+  const reversed = createObstacle(500, bounds, CONFIG, () => reverseValues.shift(), nearTop, 50)
+  assert.equal(reversed.verticalChallenge, true)
+  assert.equal(reversed.gapDirection, 1)
+  assert.ok(reversed.gapY > nearTop.gapY)
+})
+
 test('flag cloth and pole consume a life and revive at the same obstacle', () => {
   const obstacle = {
     x: 135,
@@ -223,6 +317,34 @@ test('pillar collision revives inside the same frozen obstacle gap', () => {
   engine.update(0.016)
   assert.equal(engine.state, GAME_STATE.PLAYING)
   assert.ok(collidedObstacle.x < frozenX)
+})
+
+test('revive protection ignores only the collided obstacle until the bird clears it', () => {
+  const engine = new GameEngine({ random: () => 0.5 })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  const collidedObstacle = { x: 90, gapY: 450, gapHeight: 180, width: 48, scored: false }
+  engine.obstacles = [collidedObstacle]
+  engine.bird.y = 250
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+  assert.equal(engine.reviveObstacle, collidedObstacle)
+
+  while (engine.state === GAME_STATE.REVIVING) engine.update(0.034)
+  engine.bird.y = 250
+  engine.bird.velocityY = 0
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+  assert.equal(engine.lives, 2)
+
+  const otherObstacle = { x: collidedObstacle.x, gapY: 450, gapHeight: 180, width: 48, scored: false }
+  engine.obstacles.push(otherObstacle)
+  engine.bird.y = 250
+  engine.bird.velocityY = 0
+  engine.update(0.016)
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+  assert.equal(engine.lives, 1)
+  assert.equal(engine.reviveObstacle, otherObstacle)
 })
 
 test('final life collision enters game over and persists best score in memory', () => {

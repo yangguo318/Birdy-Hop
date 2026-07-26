@@ -1,54 +1,105 @@
 'use strict'
 
+const { getDifficulty } = require('./difficulty')
+
 function getDecorationSeed(x, gapY) {
   const value = Math.floor(Math.abs(x) * 31 + Math.abs(gapY) * 17)
   return (value % 1000) / 1000
 }
 
-function selectObstacleStyle(score, decorationSeed, config) {
+function selectObstacleStyle(score, decorationSeed, config, options) {
+  const settings = options || {}
   const leafScore = config.leafObstacleScore || 5
   const patchScore = config.patchObstacleScore || 10
-  const flagScore = config.flagObstacleScore || 20
+  const difficulty = settings.difficulty || getDifficulty(score, config)
   if (score < leafScore) return 'classic'
   if (score < patchScore) return decorationSeed < 0.35 ? 'leafy' : 'classic'
-  if (score >= flagScore && decorationSeed >= 0.42 && decorationSeed < 0.47) return 'flagged'
+  if (settings.allowFlag !== false && decorationSeed >= 0.42 && decorationSeed < 0.42 + difficulty.flagChance) return 'flagged'
   if (decorationSeed < 0.25) return 'leafy'
   if (decorationSeed < 0.42) return 'patched'
   return 'classic'
 }
 
-function createObstacle(x, bounds, config, random, previousGapY, score) {
-  const halfGap = config.gapHeight / 2
+function getNextGap(previousObstacle, minimum, maximum, difficulty, random) {
+  const previousGapY = typeof previousObstacle === 'number'
+    ? previousObstacle
+    : previousObstacle && previousObstacle.gapY
+  if (typeof previousGapY !== 'number') {
+    return {
+      gapY: minimum + random() * Math.max(1, maximum - minimum),
+      gapShift: 0,
+      gapDirection: 0,
+      verticalChallenge: false
+    }
+  }
+
+  const previousWasChallenge = Boolean(previousObstacle && previousObstacle.verticalChallenge)
+  const verticalChallenge = !previousWasChallenge && random() < difficulty.largeShiftChance
+  const minimumRatio = verticalChallenge ? 0.75 : 0.15
+  const maximumRatio = verticalChallenge ? 1 : 0.55
+  const magnitude = difficulty.maxGapShift * (minimumRatio + random() * (maximumRatio - minimumRatio))
+  const preferredDirection = random() < 0.5 ? -1 : 1
+  let target = previousGapY + magnitude * preferredDirection
+  if (target < minimum || target > maximum) target = previousGapY - magnitude * preferredDirection
+  const gapY = Math.max(minimum, Math.min(maximum, target))
+  const shift = gapY - previousGapY
+
+  return {
+    gapY,
+    gapShift: Math.abs(shift),
+    gapDirection: Math.sign(shift),
+    verticalChallenge: verticalChallenge && Math.abs(shift) >= difficulty.maxGapShift * 0.7
+  }
+}
+
+function createObstacle(x, bounds, config, random, previousObstacle, score) {
+  const difficulty = getDifficulty(score, config)
+  const halfGap = difficulty.gapHeight / 2
   const minimum = bounds.top + config.verticalMargin + halfGap
   const maximum = bounds.bottom - config.verticalMargin - halfGap
-  const target = minimum + random() * Math.max(1, maximum - minimum)
-  const maxShift = 120
-  const gapY = typeof previousGapY === 'number'
-    ? Math.max(minimum, Math.min(maximum, previousGapY + Math.max(-maxShift, Math.min(maxShift, target - previousGapY))))
-    : target
+  const nextGap = getNextGap(previousObstacle, minimum, maximum, difficulty, random)
+  const gapY = nextGap.gapY
   const decorationSeed = getDecorationSeed(x, gapY)
-  const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config)
+  const flagSafeMargin = config.flagSafeVerticalMargin || 24
+  const flagMaxGapShift = config.flagMaxGapShift || 90
+  const isSafeFlagPosition = gapY >= minimum + flagSafeMargin && gapY <= maximum - flagSafeMargin
+  const isSafeFlagShift = nextGap.gapShift <= flagMaxGapShift
+  const allowFlag = (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
+  const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config, { allowFlag, difficulty })
+  const gapHeight = difficulty.gapHeight + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
+  const finalHalfGap = gapHeight / 2
+  const finalGapY = Math.max(
+    bounds.top + config.verticalMargin + finalHalfGap,
+    Math.min(bounds.bottom - config.verticalMargin - finalHalfGap, gapY)
+  )
 
   return {
     x,
-    gapY,
-    gapHeight: config.gapHeight,
+    gapY: finalGapY,
+    gapHeight,
+    gapShift: nextGap.gapShift,
+    gapDirection: nextGap.gapDirection,
+    verticalChallenge: nextGap.verticalChallenge,
     width: config.obstacleWidth,
     scored: false,
     styleVariant,
     decorationSeed,
-    flagSection: styleVariant === 'flagged' ? (decorationSeed < 0.445 ? 'top' : 'bottom') : undefined
+    flagSection: styleVariant === 'flagged'
+      ? (decorationSeed < 0.42 + difficulty.flagChance / 2 ? 'top' : 'bottom')
+      : undefined
   }
 }
 
 function seedObstacles(viewportWidth, bounds, config, random, score) {
+  const difficulty = getDifficulty(score, config)
   const firstX = Math.max(viewportWidth * 0.78, 310)
   const first = createObstacle(firstX, bounds, config, random, undefined, score)
-  const second = createObstacle(firstX + config.obstacleSpacing, bounds, config, random, first.gapY, score)
+  const second = createObstacle(firstX + difficulty.obstacleSpacing, bounds, config, random, first, score)
   return [first, second]
 }
 
 function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, random, score) {
+  const difficulty = getDifficulty(score, config)
   obstacles.forEach((obstacle) => {
     obstacle.x -= distance
   })
@@ -58,11 +109,10 @@ function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, ra
   }
 
   const last = obstacles[obstacles.length - 1]
-  if (!last || last.x < viewportWidth - config.obstacleSpacing) {
-    const previousGapY = last ? last.gapY : undefined
-    const x = last ? last.x + config.obstacleSpacing : viewportWidth + 40
-    obstacles.push(createObstacle(x, bounds, config, random, previousGapY, score))
+  if (!last || last.x < viewportWidth - difficulty.obstacleSpacing) {
+    const x = last ? last.x + difficulty.obstacleSpacing : viewportWidth + 40
+    obstacles.push(createObstacle(x, bounds, config, random, last, score))
   }
 }
 
-module.exports = { advanceObstacles, createObstacle, getDecorationSeed, seedObstacles, selectObstacleStyle }
+module.exports = { advanceObstacles, createObstacle, getDecorationSeed, getNextGap, seedObstacles, selectObstacleStyle }

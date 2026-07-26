@@ -54,12 +54,13 @@ function circleIntersectsTriangle(circle, points) {
   return points.some((point, index) => distanceToSegmentSquared(circle, point, points[(index + 1) % points.length]) <= radiusSquared)
 }
 
-function getCollision(bird, obstacles, bounds) {
+function getCollision(bird, obstacles, bounds, ignoredObstacle) {
   if (bird.y - bird.radius <= bounds.top || bird.y + bird.radius >= bounds.bottom) {
     return { type: 'bounds' }
   }
 
   for (const obstacle of obstacles) {
+    if (obstacle === ignoredObstacle) continue
     const flag = getFlagGeometry(obstacle)
     if (flag && (circleIntersectsRect(bird, flag.pole) || circleIntersectsTriangle(bird, flag.points))) {
       return { type: 'flag', obstacle, section: flag.section }
@@ -84,8 +85,8 @@ function getCollision(bird, obstacles, bounds) {
   return null
 }
 
-function hasCollision(bird, obstacles, bounds) {
-  return Boolean(getCollision(bird, obstacles, bounds))
+function hasCollision(bird, obstacles, bounds, ignoredObstacle) {
+  return Boolean(getCollision(bird, obstacles, bounds, ignoredObstacle))
 }
 
 module.exports = { circleIntersectsRect, circleIntersectsTriangle, getCollision, getFlagGeometry, hasCollision }
