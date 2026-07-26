@@ -76,6 +76,29 @@ test('renderer keeps the ready scene framed and expands active states to fullscr
   })
 })
 
+test('background clouds drift at independent speeds and wrap inside the playfield', () => {
+  const renderer = new Renderer({}, 384, 847, { safeTop: 24 })
+  const layout = renderer.getLayout(GAME_STATE.PLAYING)
+  const field = { x: 0, y: layout.playTop, width: 384, height: layout.playBottom - layout.playTop }
+  assert.equal(renderer.clouds.length, 5)
+
+  const slowCloud = renderer.clouds[3]
+  const fastCloud = renderer.clouds[1]
+  const slowStart = renderer.getCloudPosition(slowCloud, field, 0, layout.scale)
+  const slowNext = renderer.getCloudPosition(slowCloud, field, 1, layout.scale)
+  const fastStart = renderer.getCloudPosition(fastCloud, field, 0, layout.scale)
+  const fastNext = renderer.getCloudPosition(fastCloud, field, 1, layout.scale)
+  assert.ok(slowNext.x < slowStart.x)
+  assert.ok(fastNext.x < fastStart.x)
+  assert.ok(fastStart.x - fastNext.x > slowStart.x - slowNext.x)
+  assert.notEqual(slowNext.y, slowStart.y)
+
+  const wrapped = renderer.getCloudPosition(fastCloud, field, 1000, layout.scale)
+  const margin = 42 * fastCloud.scale * layout.scale
+  assert.ok(wrapped.x >= field.x - margin)
+  assert.ok(wrapped.x <= field.x + field.width + margin)
+})
+
 test('circle rectangle collision includes edge contact', () => {
   const circle = { x: 10, y: 10, radius: 5 }
   assert.equal(circleIntersectsRect(circle, { x: 15, y: 5, width: 10, height: 10 }), true)

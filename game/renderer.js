@@ -75,9 +75,11 @@ class Renderer {
     this.targets = []
     this.texture = this.createTexture(150)
     this.clouds = [
-      { x: 0.13, y: 0.2, scale: 0.78 },
-      { x: 0.61, y: 0.43, scale: 0.92 },
-      { x: 0.83, y: 0.72, scale: 0.66 }
+      { x: 0.13, y: 0.2, scale: 0.78, speed: 8, bob: 3.5, bobSpeed: 0.55, phase: 0.4, alpha: 1 },
+      { x: 0.61, y: 0.43, scale: 0.92, speed: 12, bob: 4.5, bobSpeed: 0.42, phase: 1.7, alpha: 1 },
+      { x: 0.83, y: 0.72, scale: 0.66, speed: 7, bob: 3, bobSpeed: 0.5, phase: 3.1, alpha: 0.95 },
+      { x: 0.34, y: 0.31, scale: 0.48, speed: 5, bob: 2.5, bobSpeed: 0.36, phase: 4.6, alpha: 0.78 },
+      { x: 0.92, y: 0.56, scale: 0.52, speed: 6, bob: 3, bobSpeed: 0.46, phase: 5.8, alpha: 0.82 }
     ]
     this.loadBirdSprite(options && options.canvas, options && options.birdSpritePath)
   }
@@ -636,8 +638,10 @@ class Renderer {
     ctx.fillRect(x, y, width, height * 0.36)
     this.drawTexture(x, y, width, height, 0.07)
 
+    const field = { x, y, width, height }
     this.clouds.forEach((cloud) => {
-      this.drawCloud(x + cloud.x * width, y + cloud.y * height, cloud.scale * scale)
+      const position = this.getCloudPosition(cloud, field, engine.elapsedSeconds, scale)
+      this.drawCloud(position.x, position.y, cloud.scale * scale, cloud.alpha)
     })
     engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout))
     this.drawBottomClouds(layout)
@@ -655,9 +659,24 @@ class Renderer {
     }
   }
 
-  drawCloud(x, y, scale) {
+  getCloudPosition(cloud, field, elapsedSeconds, uiScale) {
+    const elapsed = Math.max(0, elapsedSeconds || 0)
+    const visualScale = cloud.scale * uiScale
+    const margin = 42 * visualScale
+    const span = field.width + margin * 2
+    const initialX = cloud.x * field.width
+    const rawX = initialX - elapsed * cloud.speed * uiScale
+    const wrappedX = ((rawX + margin) % span + span) % span
+    return {
+      x: field.x - margin + wrappedX,
+      y: field.y + cloud.y * field.height + Math.sin(elapsed * cloud.bobSpeed + cloud.phase) * cloud.bob * uiScale
+    }
+  }
+
+  drawCloud(x, y, scale, alpha) {
     const ctx = this.ctx
     ctx.save()
+    ctx.globalAlpha = typeof alpha === 'number' ? alpha : 1
     ctx.translate(x, y)
     ctx.scale(scale, scale)
     ctx.beginPath()
