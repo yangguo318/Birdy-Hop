@@ -20,7 +20,16 @@ const COLORS = Object.freeze({
 const BRAND_FONT = 'Impact, "Arial Black", "Trebuchet MS", sans-serif'
 const DISPLAY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
 const BODY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
-const BIRD_SPRITE = Object.freeze({ frameWidth: 171, frameHeight: 143, frameCount: 3, flapDuration: 0.24 })
+const BIRD_SPRITE = Object.freeze({
+  frameWidth: 171,
+  frameHeight: 143,
+  frameCount: 3,
+  flapDuration: 0.24,
+  drawX: -42.5,
+  drawY: -31,
+  drawWidth: 74,
+  drawHeight: 61
+})
 const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 
 function roundedRect(ctx, x, y, width, height, radius) {
@@ -210,7 +219,7 @@ class Renderer {
     }
     const flapElapsed = elapsedSeconds % BIRD_SPRITE.flapDuration
     this.drawLoadingDust(bird.x - 48 * scale, bird.y + 22 * scale, elapsedSeconds, scale)
-    this.drawBird(bird, flapElapsed, 0, GAME_STATE.PLAYING, scale * 1.22)
+    this.drawBird(bird, flapElapsed, 0, GAME_STATE.PLAYING, scale * 1.35)
     ctx.restore()
 
     const progress = assetsReady
@@ -803,10 +812,10 @@ class Renderer {
         0,
         BIRD_SPRITE.frameWidth,
         BIRD_SPRITE.frameHeight,
-        -47,
-        -35,
-        82,
-        68
+        BIRD_SPRITE.drawX,
+        BIRD_SPRITE.drawY,
+        BIRD_SPRITE.drawWidth,
+        BIRD_SPRITE.drawHeight
       )
       this.drawBirdAlert(state, bird.rotation)
       ctx.restore()
@@ -918,7 +927,7 @@ class Renderer {
     }
 
     const birdY = y + 10 * scale - hatch * 34 * scale
-    const birdScale = scale * (0.66 + hatch * 0.34)
+    const birdScale = scale * (0.73 + hatch * 0.38)
     const flapElapsed = engine.reviveElapsed % BIRD_SPRITE.flapDuration
     this.drawBird({ x, y: birdY, rotation: -0.06 * hatch }, flapElapsed, 0, GAME_STATE.PLAYING, birdScale)
     this.drawEggShell(x, y, scale, hatch, true)
