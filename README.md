@@ -11,6 +11,10 @@
   <img src="output/ui-concepts/04-game-over.png" alt="结算界面" width="23%">
 </p>
 
+### 角色设计来源
+
+小鸟角色的原始设计参考保存在 [`output/ui-concepts/bird-character-reference.jpg`](output/ui-concepts/bird-character-reference.jpg)。游戏运行时使用的 [`assets/bird.png`](assets/bird.png) 和 [`assets/bird-flap.png`](assets/bird-flap.png) 均基于该参考图整理和制作。
+
 ## 功能特点
 
 - 点击屏幕起飞，基于重力和速度的连续运动反馈。
