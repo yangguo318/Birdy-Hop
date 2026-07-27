@@ -39,11 +39,12 @@
       "outputPath": ""
     }
   },
-  "compileType": "miniprogram",
-  "libVersion": "3.6.4",
-  "appid": "wx63086daf72552988",
+  "compileType": "game",
+  "libVersion": "3.17.0",
+  "appid": "wx3f11ab201a6a2b50",
   "projectname": "birdy-hop",
   "condition": {},
   "simulatorPluginLibVersion": {},
-  "editorSetting": {}
+  "editorSetting": {},
+  "isGameTourist": false
 }

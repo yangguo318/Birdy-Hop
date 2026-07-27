@@ -71,6 +71,8 @@ class Renderer {
     this.width = width
     this.height = height
     this.safeTop = (options && options.safeTop) || 0
+    this.rightInset = (options && options.rightInset) || 0
+    this.controlY = options && typeof options.controlY === 'number' ? options.controlY : null
     this.birdSprite = null
     this.onAssetsReady = (options && options.onAssetsReady) || function () {}
     this.targets = []
@@ -118,7 +120,7 @@ class Renderer {
     if (state && state !== GAME_STATE.READY) {
       return {
         scale,
-        controlY: top + 29 * scale,
+        controlY: this.controlY === null ? top + 29 * scale : this.controlY,
         statsY: top + 8 * scale,
         playTop: 0,
         playBottom: this.height,
@@ -129,7 +131,7 @@ class Renderer {
     const playTop = Math.max(statsY + 58 * scale, this.height * 0.245)
     return {
       scale,
-      controlY: top + 22 * scale,
+      controlY: this.controlY === null ? top + 22 * scale : this.controlY,
       titleY: top + 98 * scale,
       statsY,
       playTop,
@@ -290,8 +292,9 @@ class Renderer {
   drawHeader(engine, settings, layout) {
     const ctx = this.ctx
     const scale = layout.scale
-    const soundX = this.width - 78 * scale
-    const pauseX = this.width - 29 * scale
+    const controls = this.getHeaderControlPositions(scale)
+    const soundX = controls.soundX
+    const pauseX = controls.pauseX
     const controlRadius = 20 * scale
     this.drawCircleButton(soundX, layout.controlY, controlRadius, 'sound', settings.soundEnabled)
     this.drawCircleButton(pauseX, layout.controlY, controlRadius, 'pause', true)
@@ -316,10 +319,20 @@ class Renderer {
     this.drawLives(engine, layout)
   }
 
+  getHeaderControlPositions(scale) {
+    if (this.rightInset > 0) {
+      return { soundX: 29 * scale, pauseX: 78 * scale }
+    }
+    return {
+      soundX: this.width - 78 * scale,
+      pauseX: this.width - 29 * scale
+    }
+  }
+
   drawGameplayHud(engine, settings, layout) {
     const scale = layout.scale
     const buttonRadius = 18 * scale
-    const pauseX = this.width - 22 * scale
+    const pauseX = this.width - this.rightInset - 22 * scale
     const soundX = pauseX - 44 * scale
     const controlsY = layout.controlY
     const canPause = engine.state === GAME_STATE.PLAYING || engine.state === GAME_STATE.PAUSED

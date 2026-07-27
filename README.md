@@ -1,6 +1,6 @@
 # Birdy Hop
 
-一款使用原生 JavaScript、Canvas 2D 和 Skyline 构建的竖屏微信小程序休闲游戏。点击屏幕控制小鸟飞行，穿越随机生成的障碍并挑战更高分数。
+一款使用原生 JavaScript 和 Canvas 2D 构建的竖屏微信小游戏。点击屏幕控制小鸟飞行，穿越随机生成的障碍并挑战更高分数。
 
 ## 界面预览
 
@@ -24,33 +24,27 @@
 - 本地保存历史最高分和反馈开关。
 - 支持暂停、继续、重新开始和微信成绩分享。
 - 提供 Web Audio 音效与轻量震动反馈，不支持相关能力时不影响核心玩法。
-- 小程序进入后台时自动暂停，返回前台后由玩家主动继续。
+- 小游戏进入后台时自动暂停，返回前台后由玩家主动继续。
 
 ## 技术方案
 
 | 项目 | 方案 |
 | --- | --- |
-| 平台 | 原生微信小程序 |
+| 平台 | 原生微信小游戏 |
 | 语言 | JavaScript |
-| 页面渲染 | Skyline |
-| 组件框架 | glass-easel |
+| 游戏入口 | 根目录 `game.js` / `game.json` |
+| 平台适配 | `wx.createCanvas` 与小游戏生命周期 API |
 | 游戏画面 | Canvas 2D |
 | 动画循环 | `requestAnimationFrame` + 时间差更新 |
 | 本地存储 | `wx.getStorageSync` / `wx.setStorageSync` |
 | 测试 | Node.js 内置测试运行器 |
 
-Skyline 所需配置统一放在应用级 `app.json` 中，页面直接继承：
+小游戏使用根目录 `game.json` 配置竖屏方向：
 
 ```json
 {
-  "renderer": "skyline",
-  "componentFramework": "glass-easel",
-  "rendererOptions": {
-    "skyline": {
-      "defaultDisplayBlock": true
-    }
-  },
-  "lazyCodeLoading": "requiredComponents"
+  "deviceOrientation": "portrait",
+  "showStatusBar": false
 }
 ```
 
@@ -58,8 +52,8 @@ Skyline 所需配置统一放在应用级 `app.json` 中，页面直接继承：
 
 ### 环境要求
 
-- 微信开发者工具，建议使用支持 Skyline 的稳定版本。
-- 微信小程序基础库 `3.6.4` 或更高版本。
+- 微信开发者工具稳定版本，导入时项目类型选择“小游戏”。
+- 微信小游戏基础库 `3.6.4` 或更高版本。
 - Node.js 18 或更高版本，仅运行自动化测试时需要。
 
 ### 导入项目
@@ -74,7 +68,7 @@ Skyline 所需配置统一放在应用级 `app.json` 中，页面直接继承：
 2. 打开微信开发者工具，选择“导入项目”。
 3. 项目目录选择仓库根目录。
 4. 确认 `project.config.json` 中的 `appid` 与当前开发账号一致。
-5. 完成导入后点击“编译”，入口页面为 `pages/game/game`。
+5. 确认项目类型为“小游戏”，完成导入后点击“编译”，入口为根目录 `game.js`。
 
 ## 操作说明
 
@@ -98,17 +92,17 @@ npm test
 
 ```text
 bird-fly/
-├─ app.js                     小程序入口
-├─ app.json                   全局配置与 Skyline 设置
-├─ app.wxss                   全局样式
-├─ pages/game/                游戏页面与生命周期
+├─ game.js                    微信小游戏入口
+├─ game.json                  微信小游戏配置
 ├─ game/
 │  ├─ config.js               状态和玩法参数
 │  ├─ engine.js               游戏状态机与核心循环数据
 │  ├─ physics.js              运动计算
 │  ├─ collision.js            碰撞检测
 │  ├─ spawner.js              障碍生成
-│  └─ renderer.js             Canvas 2D 绘制与交互区域
+│  ├─ renderer.js             Canvas 2D 绘制与交互区域
+│  └─ wechat-runtime.js        画布、触摸、生命周期与分享适配
+├─ pages/game/                迁移前的小程序页面层，仅保留作参考
 ├─ tests/                     核心逻辑测试
 ├─ output/ui-concepts/        四种游戏状态的视觉方案
 └─ DEVELOPMENT_PLAN.md        产品、技术与验收方案

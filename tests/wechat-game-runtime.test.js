@@ -1,0 +1,169 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const WechatGameRuntime = require('../game/wechat-runtime')
+const { GAME_STATE } = require('../game/config')
+
+function createHarness() {
+  const handlers = {}
+  const storage = new Map([
+    [WechatGameRuntime.STORAGE_KEYS.bestScore, 7],
+    [WechatGameRuntime.STORAGE_KEYS.soundEnabled, true]
+  ])
+  const context = {
+    scaleCalls: [],
+    scale(x, y) { this.scaleCalls.push([x, y]) }
+  }
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: () => context
+  }
+  const platform = {
+    getWindowInfo: () => ({
+      windowWidth: 390,
+      windowHeight: 844,
+      pixelRatio: 2,
+      statusBarHeight: 24,
+      safeArea: { top: 24 }
+    }),
+    getMenuButtonBoundingClientRect: () => ({ left: 285, right: 372, top: 24, bottom: 56 }),
+    createCanvas: () => canvas,
+    getStorageSync: (key) => storage.has(key) ? storage.get(key) : '',
+    setStorageSync: (key, value) => storage.set(key, value),
+    onTouchStart: (handler) => { handlers.touchStart = handler },
+    offTouchStart: (handler) => { handlers.offTouchStart = handler },
+    onHide: (handler) => { handlers.hide = handler },
+    offHide: (handler) => { handlers.offHide = handler },
+    onShow: (handler) => { handlers.show = handler },
+    offShow: (handler) => { handlers.offShow = handler },
+    showShareMenu: (options) => { handlers.shareMenu = options },
+    onShareAppMessage: (handler) => { handlers.shareMessage = handler },
+    offShareAppMessage: (handler) => { handlers.offShareMessage = handler },
+    shareAppMessage: (payload) => { handlers.sharedPayload = payload },
+    vibrateShort: () => { handlers.vibrations = (handlers.vibrations || 0) + 1 }
+  }
+
+  class FakeRenderer {
+    constructor(ctx, width, height, options) {
+      this.ctx = ctx
+      this.width = width
+      this.height = height
+      this.options = options
+      this.action = null
+    }
+
+    getLayout(state) {
+      return state === GAME_STATE.READY
+        ? { playTop: 200, playBottom: 820 }
+        : { playTop: 0, playBottom: 844 }
+    }
+
+    getActionAt() {
+      return this.action
+    }
+
+    renderLoading() {}
+    render() {}
+  }
+
+  class FakeEngine {
+    constructor(options) {
+      this.options = options
+      this.state = GAME_STATE.READY
+      this.score = 0
+      this.bestScore = options.bestScore
+      this.tapCount = 0
+    }
+
+    setViewport(width, top, bottom) {
+      this.viewport = { width, top, bottom }
+      this.state = GAME_STATE.READY
+    }
+
+    start() { this.state = GAME_STATE.PLAYING }
+    tap() { this.tapCount += 1 }
+    pause() { this.state = GAME_STATE.PAUSED }
+    resume() { this.state = GAME_STATE.PLAYING }
+    update() {}
+  }
+
+  const runtime = new WechatGameRuntime(platform, {
+    RendererClass: FakeRenderer,
+    GameEngineClass: FakeEngine,
+    autoStartLoop: false
+  })
+  return { canvas, context, handlers, platform, runtime, storage }
+}
+
+test('project is configured with WeChat Mini Game root entry files', () => {
+  const root = path.resolve(__dirname, '..')
+  const project = JSON.parse(fs.readFileSync(path.join(root, 'project.config.json'), 'utf8'))
+  const gameConfig = JSON.parse(fs.readFileSync(path.join(root, 'game.json'), 'utf8'))
+  assert.equal(project.compileType, 'game')
+  assert.equal(project.appid, 'wx3f11ab201a6a2b50')
+  assert.equal(gameConfig.deviceOrientation, 'portrait')
+  assert.equal(gameConfig.showStatusBar, false)
+  assert.equal(fs.existsSync(path.join(root, 'game.js')), true)
+})
+
+test('mini game runtime creates the screen canvas and avoids the menu capsule', () => {
+  const { canvas, context, handlers, runtime } = createHarness()
+  runtime.start()
+  assert.equal(canvas.width, 780)
+  assert.equal(canvas.height, 1688)
+  assert.deepEqual(context.scaleCalls, [[2, 2]])
+  assert.deepEqual(runtime.engine.viewport, { width: 390, top: 200, bottom: 820 })
+  assert.equal(runtime.engine.bestScore, 7)
+  assert.equal(runtime.renderer.options.safeTop, 24)
+  assert.equal(runtime.renderer.options.rightInset, 113)
+  assert.equal(runtime.renderer.options.controlY, 40)
+  assert.equal(runtime.renderer.options.birdSpritePath, 'assets/bird-flap.png')
+  assert.equal(typeof handlers.touchStart, 'function')
+  assert.equal(typeof handlers.hide, 'function')
+  assert.equal(typeof handlers.show, 'function')
+  assert.deepEqual(handlers.shareMenu, { withShareTicket: false })
+})
+
+test('mini game touch, lifecycle, storage and share actions preserve game behavior', () => {
+  const { handlers, runtime, storage } = createHarness()
+  runtime.start()
+  runtime.loading = false
+  const touch = () => handlers.touchStart({ changedTouches: [{ clientX: 120, clientY: 360 }] })
+
+  runtime.renderer.action = 'start'
+  touch()
+  assert.equal(runtime.engine.state, GAME_STATE.PLAYING)
+  assert.deepEqual(runtime.engine.viewport, { width: 390, top: 0, bottom: 844 })
+
+  runtime.renderer.action = null
+  touch()
+  assert.equal(runtime.engine.tapCount, 1)
+
+  handlers.hide()
+  assert.equal(runtime.engine.state, GAME_STATE.PAUSED)
+  assert.equal(runtime.hiddenBySystem, true)
+  handlers.show()
+  assert.equal(runtime.hiddenBySystem, false)
+
+  runtime.renderer.action = 'sound'
+  touch()
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.soundEnabled), false)
+
+  runtime.engine.score = 12
+  runtime.renderer.action = 'share'
+  touch()
+  assert.deepEqual(handlers.sharedPayload, { title: 'I scored 12 in Birdy Hop!' })
+  assert.deepEqual(handlers.shareMessage(), { title: 'I scored 12 in Birdy Hop!' })
+
+  runtime.handleGameOver({ bestScore: 12 })
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.bestScore), 12)
+  runtime.destroy()
+  assert.equal(handlers.offTouchStart, handlers.touchStart)
+  assert.equal(handlers.offHide, handlers.hide)
+  assert.equal(handlers.offShow, handlers.show)
+  assert.equal(handlers.offShareMessage, handlers.shareMessage)
+})

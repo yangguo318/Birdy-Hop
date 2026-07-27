@@ -77,6 +77,12 @@ test('renderer keeps the ready scene framed and expands active states to fullscr
   })
 })
 
+test('renderer moves ready controls to the left when the Mini Game menu capsule is present', () => {
+  const renderer = new Renderer({}, 390, 844, { safeTop: 24, rightInset: 113, controlY: 40 })
+  assert.deepEqual(renderer.getHeaderControlPositions(1), { soundX: 29, pauseX: 78 })
+  assert.equal(renderer.getLayout(GAME_STATE.READY).controlY, 40)
+})
+
 test('background clouds drift at independent speeds and wrap inside the playfield', () => {
   const renderer = new Renderer({}, 384, 847, { safeTop: 24 })
   const layout = renderer.getLayout(GAME_STATE.PLAYING)
