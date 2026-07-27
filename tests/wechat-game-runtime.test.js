@@ -22,6 +22,7 @@ function createHarness() {
     height: 0,
     getContext: () => context
   }
+  const platformImage = {}
   const platform = {
     getWindowInfo: () => ({
       windowWidth: 390,
@@ -32,6 +33,10 @@ function createHarness() {
     }),
     getMenuButtonBoundingClientRect: () => ({ left: 285, right: 372, top: 24, bottom: 56 }),
     createCanvas: () => canvas,
+    createImage: () => {
+      handlers.imageCreates = (handlers.imageCreates || 0) + 1
+      return platformImage
+    },
     getStorageSync: (key) => storage.has(key) ? storage.get(key) : '',
     setStorageSync: (key, value) => storage.set(key, value),
     onTouchStart: (handler) => { handlers.touchStart = handler },
@@ -96,7 +101,7 @@ function createHarness() {
     GameEngineClass: FakeEngine,
     autoStartLoop: false
   })
-  return { canvas, context, handlers, platform, runtime, storage }
+  return { canvas, context, handlers, platform, platformImage, runtime, storage }
 }
 
 test('project is configured with WeChat Mini Game root entry files', () => {
@@ -110,8 +115,8 @@ test('project is configured with WeChat Mini Game root entry files', () => {
   assert.equal(fs.existsSync(path.join(root, 'game.js')), true)
 })
 
-test('mini game runtime creates the screen canvas and avoids the menu capsule', () => {
-  const { canvas, context, handlers, runtime } = createHarness()
+test('mini game runtime creates the screen canvas, image factory and avoids the menu capsule', () => {
+  const { canvas, context, handlers, platformImage, runtime } = createHarness()
   runtime.start()
   assert.equal(canvas.width, 780)
   assert.equal(canvas.height, 1688)
@@ -122,6 +127,12 @@ test('mini game runtime creates the screen canvas and avoids the menu capsule', 
   assert.equal(runtime.renderer.options.rightInset, 113)
   assert.equal(runtime.renderer.options.controlY, 40)
   assert.equal(runtime.renderer.options.birdSpritePath, 'assets/bird-flap.png')
+  assert.equal(runtime.renderer.options.imageFactory(), platformImage)
+  assert.equal(handlers.imageCreates, 1)
+  runtime.renderer.options.onAssetsReady(false)
+  assert.equal(runtime.assetsReady, false)
+  runtime.renderer.options.onAssetsReady(true)
+  assert.equal(runtime.assetsReady, true)
   assert.equal(typeof handlers.touchStart, 'function')
   assert.equal(typeof handlers.hide, 'function')
   assert.equal(typeof handlers.show, 'function')

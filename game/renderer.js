@@ -67,14 +67,15 @@ function drawStarPath(ctx, x, y, outerRadius, innerRadius) {
 
 class Renderer {
   constructor(ctx, width, height, options) {
+    const settings = options || {}
     this.ctx = ctx
     this.width = width
     this.height = height
-    this.safeTop = (options && options.safeTop) || 0
-    this.rightInset = (options && options.rightInset) || 0
-    this.controlY = options && typeof options.controlY === 'number' ? options.controlY : null
+    this.safeTop = settings.safeTop || 0
+    this.rightInset = settings.rightInset || 0
+    this.controlY = typeof settings.controlY === 'number' ? settings.controlY : null
     this.birdSprite = null
-    this.onAssetsReady = (options && options.onAssetsReady) || function () {}
+    this.onAssetsReady = settings.onAssetsReady || function () {}
     this.targets = []
     this.texture = this.createTexture(150)
     this.clouds = [
@@ -84,15 +85,24 @@ class Renderer {
       { x: 0.34, y: 0.31, scale: 0.48, speed: 5, bob: 2.5, bobSpeed: 0.36, phase: 4.6, alpha: 0.78 },
       { x: 0.92, y: 0.56, scale: 0.52, speed: 6, bob: 3, bobSpeed: 0.46, phase: 5.8, alpha: 0.82 }
     ]
-    this.loadBirdSprite(options && options.canvas, options && options.birdSpritePath)
+    this.loadBirdSprite(settings.imageFactory, settings.canvas, settings.birdSpritePath)
   }
 
-  loadBirdSprite(canvas, source) {
-    if (!canvas || typeof canvas.createImage !== 'function') {
+  loadBirdSprite(imageFactory, canvas, source) {
+    const createImage = typeof imageFactory === 'function'
+      ? imageFactory
+      : canvas && typeof canvas.createImage === 'function'
+        ? () => canvas.createImage()
+        : null
+    if (!createImage) {
       this.onAssetsReady(false)
       return
     }
-    const image = canvas.createImage()
+    const image = createImage()
+    if (!image) {
+      this.onAssetsReady(false)
+      return
+    }
     image.onload = () => {
       this.birdSprite = image
       this.onAssetsReady(true)

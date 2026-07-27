@@ -43,7 +43,7 @@ test('renderer reports sprite readiness and keeps a fallback when loading fails'
   const loadedImage = {}
   let loaded = null
   const loadedRenderer = new Renderer({}, 390, 820, {
-    canvas: { createImage: () => loadedImage },
+    imageFactory: () => loadedImage,
     onAssetsReady: (success) => { loaded = success }
   })
   assert.equal(loadedImage.src, '/assets/bird-flap.png')
@@ -54,12 +54,19 @@ test('renderer reports sprite readiness and keeps a fallback when loading fails'
   const failedImage = {}
   let failed = null
   const failedRenderer = new Renderer({}, 390, 820, {
-    canvas: { createImage: () => failedImage },
+    imageFactory: () => failedImage,
     onAssetsReady: (success) => { failed = success }
   })
   failedImage.onerror()
   assert.equal(failed, false)
   assert.equal(failedRenderer.birdSprite, null)
+
+  const canvasImage = {}
+  const canvasRenderer = new Renderer({}, 390, 820, {
+    canvas: { createImage: () => canvasImage }
+  })
+  canvasImage.onload()
+  assert.equal(canvasRenderer.birdSprite, canvasImage)
 })
 
 test('renderer keeps the ready scene framed and expands active states to fullscreen', () => {

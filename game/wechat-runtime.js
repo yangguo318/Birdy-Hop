@@ -66,9 +66,10 @@ class WechatGameRuntime {
       rightInset,
       controlY,
       canvas,
+      imageFactory: typeof wx.createImage === 'function' ? () => wx.createImage() : null,
       birdSpritePath: 'assets/bird-flap.png',
-      onAssetsReady: () => {
-        this.assetsReady = true
+      onAssetsReady: (success) => {
+        this.assetsReady = success
       }
     })
     const layout = this.renderer.getLayout(GAME_STATE.READY)
