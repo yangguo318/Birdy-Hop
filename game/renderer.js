@@ -378,6 +378,49 @@ class Renderer {
       this.drawCompactStatCard(left + index * (cardWidth + gap), layout.statsY, cardWidth, item, scale)
     })
     this.drawLives(engine, layout)
+    this.drawCoinCounter(engine, layout)
+  }
+
+  drawCoinCounter(engine, layout) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const x = 10 * scale
+    const y = layout.statsY + 51 * scale
+    const width = 64 * scale
+    const height = 26 * scale
+    ctx.save()
+    roundedRect(ctx, x, y, width, height, 8 * scale)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    this.drawMiniCoin(x + 14 * scale, y + height / 2, 7 * scale)
+    const value = String(engine.runCoins || 0)
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `900 ${(value.length > 3 ? 12 : 15) * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(value, x + 27 * scale, y + height / 2 + 0.5 * scale)
+    ctx.restore()
+  }
+
+  drawMiniCoin(x, y, radius) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.fillStyle = COLORS.yellow
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = Math.max(1.4, radius * 0.25)
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    drawStarPath(ctx, x, y, radius * 0.52, radius * 0.23)
+    ctx.fillStyle = '#ffe27a'
+    ctx.fill()
+    ctx.lineWidth = Math.max(1, radius * 0.16)
+    ctx.stroke()
+    ctx.restore()
   }
 
   drawLives(engine, layout) {
@@ -667,6 +710,10 @@ class Renderer {
       const position = this.getCloudPosition(cloud, field, engine.elapsedSeconds, scale)
       this.drawCloud(position.x, position.y, cloud.scale * scale, cloud.alpha)
     })
+    const pickups = engine.pickups || []
+    pickups.forEach((pickup) => {
+      this.drawPickup(pickup, layout, engine.elapsedSeconds, engine.config)
+    })
     engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout, engine.elapsedSeconds))
     this.drawBottomClouds(layout)
     if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
@@ -754,6 +801,72 @@ class Renderer {
     ctx.closePath()
     ctx.fill()
     ctx.stroke()
+    ctx.restore()
+  }
+
+  drawPickup(pickup, layout, elapsedSeconds, config) {
+    if (!pickup || pickup.type !== 'coin') return
+    const ctx = this.ctx
+    const scale = layout.scale
+    const duration = (config && config.coinCollectDuration) || 0.32
+    const progress = pickup.collected ? Math.min(1, pickup.collectElapsed / duration) : 0
+    const phase = pickup.phase || 0
+    const bob = pickup.collected ? -progress * 18 * scale : Math.sin(elapsedSeconds * 5 + phase) * 2.5 * scale
+    const pulse = pickup.collected ? 1 + progress * 0.45 : 1 + Math.sin(elapsedSeconds * 4 + phase) * 0.035
+    const radius = pickup.radius * scale
+
+    ctx.save()
+    ctx.translate(pickup.x, pickup.y + bob)
+    ctx.rotate(Math.sin(elapsedSeconds * 3.2 + phase) * 0.08)
+    ctx.scale(pulse, pulse)
+    ctx.globalAlpha = pickup.collected ? 1 - progress : 1
+
+    ctx.shadowColor = COLORS.shadow
+    ctx.shadowOffsetX = 2.5 * scale
+    ctx.shadowOffsetY = 3 * scale
+    ctx.shadowBlur = 0
+    ctx.fillStyle = COLORS.yellow
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2.2 * scale
+    ctx.beginPath()
+    ctx.arc(0, 0, radius, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.shadowColor = 'transparent'
+
+    ctx.strokeStyle = '#b67912'
+    ctx.lineWidth = 1.35 * scale
+    ctx.beginPath()
+    ctx.arc(0, 0, radius * 0.7, 0, Math.PI * 2)
+    ctx.stroke()
+
+    drawStarPath(ctx, 0, 0, radius * 0.52, radius * 0.23)
+    ctx.fillStyle = '#ffe27a'
+    ctx.fill()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 1.25 * scale
+    ctx.stroke()
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.88)'
+    ctx.lineWidth = 1.8 * scale
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.arc(-radius * 0.12, -radius * 0.1, radius * 0.58, Math.PI * 1.05, Math.PI * 1.52)
+    ctx.stroke()
+
+    if (pickup.collected) {
+      ctx.strokeStyle = COLORS.cream
+      ctx.lineWidth = 2 * scale
+      for (let index = 0; index < 4; index += 1) {
+        const angle = Math.PI / 4 + index * Math.PI / 2
+        const inner = radius * (1.15 + progress * 0.25)
+        const outer = radius * (1.55 + progress * 0.45)
+        ctx.beginPath()
+        ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+        ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+        ctx.stroke()
+      }
+    }
     ctx.restore()
   }
 
@@ -1333,11 +1446,11 @@ class Renderer {
     const ctx = this.ctx
     const scale = layout.scale
     const playHeight = layout.playBottom - layout.playTop
-    const panelWidth = Math.min(this.width - 44 * scale, 210 * scale)
-    const panelHeight = Math.min(playHeight - 24 * scale, 228 * scale)
+    const panelWidth = Math.min(this.width - 44 * scale, 238 * scale)
+    const panelHeight = Math.min(playHeight - 24 * scale, 286 * scale)
     const panel = {
       x: this.width / 2 - panelWidth / 2,
-      y: layout.playTop + Math.max(12 * scale, (playHeight - panelHeight) * 0.33),
+      y: layout.playTop + Math.max(12 * scale, (playHeight - panelHeight) * 0.3),
       width: panelWidth,
       height: panelHeight
     }
@@ -1353,22 +1466,25 @@ class Renderer {
       this.drawSmallStar(panel.x + panel.width - 20 * scale, panel.y + 32 * scale, 8 * scale, COLORS.yellow)
     }
     ctx.fillStyle = COLORS.coral
-    ctx.font = `900 ${84 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText(String(engine.score), this.width / 2, panel.y + 117 * scale)
-    this.drawAccentTicks(panel.x + 27 * scale, panel.y + 86 * scale, 1, scale * 0.72)
-    this.drawAccentTicks(panel.x + panel.width - 27 * scale, panel.y + 86 * scale, -1, scale * 0.72)
+    ctx.font = `900 ${64 * scale}px ${DISPLAY_FONT}`
+    ctx.fillText(String(engine.score), this.width / 2, panel.y + 105 * scale)
+    this.drawAccentTicks(panel.x + 31 * scale, panel.y + 78 * scale, 1, scale * 0.72)
+    this.drawAccentTicks(panel.x + panel.width - 31 * scale, panel.y + 78 * scale, -1, scale * 0.72)
     ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2.5 * scale
+    ctx.lineWidth = 2 * scale
     ctx.lineCap = 'round'
     ctx.beginPath()
-    ctx.moveTo(this.width / 2 - 37 * scale, panel.y + 133 * scale)
-    ctx.lineTo(this.width / 2 - 21 * scale, panel.y + 133 * scale)
-    ctx.moveTo(this.width / 2 + 21 * scale, panel.y + 133 * scale)
-    ctx.lineTo(this.width / 2 + 37 * scale, panel.y + 133 * scale)
+    ctx.moveTo(panel.x + 20 * scale, panel.y + 121 * scale)
+    ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 121 * scale)
     ctx.stroke()
-    this.drawSmallStar(this.width / 2, panel.y + 133 * scale, 10 * scale, COLORS.yellow)
+    this.drawCoinSummaryRow(panel, panel.y + 145 * scale, 'RUN', engine.runCoins || 0, scale)
+    this.drawCoinSummaryRow(panel, panel.y + 174 * scale, 'TOTAL', engine.totalCoins || 0, scale)
+    ctx.beginPath()
+    ctx.moveTo(panel.x + 20 * scale, panel.y + 195 * scale)
+    ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 195 * scale)
+    ctx.stroke()
     const replayX = this.width / 2 - 39 * scale
-    const replayY = panel.y + 176 * scale
+    const replayY = panel.y + 239 * scale
     ctx.shadowColor = COLORS.shadow
     ctx.shadowOffsetX = 4 * scale
     ctx.shadowOffsetY = 6 * scale
@@ -1395,6 +1511,19 @@ class Renderer {
     ctx.restore()
     this.addTarget('replay', { x: replayX - 38 * scale, y: replayY - 38 * scale, width: 76 * scale, height: 76 * scale })
     this.addTarget('share', { x: shareX - 31 * scale, y: replayY - 31 * scale, width: 62 * scale, height: 62 * scale })
+  }
+
+  drawCoinSummaryRow(panel, y, label, value, scale) {
+    const ctx = this.ctx
+    this.drawMiniCoin(panel.x + 29 * scale, y - 5 * scale, 7 * scale)
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `800 ${13 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillText(label, panel.x + 43 * scale, y)
+    ctx.font = `900 ${17 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'right'
+    ctx.fillText(String(value), panel.x + panel.width - 22 * scale, y)
   }
 
   drawRestartIcon(x, y, radius, color) {

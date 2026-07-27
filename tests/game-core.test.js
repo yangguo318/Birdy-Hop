@@ -7,6 +7,7 @@ const Renderer = require('../game/renderer')
 const { circleIntersectsRect, getCollision, getFlagGeometry } = require('../game/collision')
 const { advanceObstacles, createObstacle, selectObstacleStyle } = require('../game/spawner')
 const { getDifficulty } = require('../game/difficulty')
+const { advancePickups, collectPickups, createCoinRoute, getCoinRouteChance } = require('../game/pickups')
 const { CONFIG, GAME_STATE } = require('../game/config')
 
 test('engine starts, pauses and resumes through valid states', () => {
@@ -88,6 +89,45 @@ test('renderer moves ready controls to the left when the Mini Game menu capsule 
   const renderer = new Renderer({}, 390, 844, { safeTop: 24, rightInset: 113, controlY: 40 })
   assert.deepEqual(renderer.getHeaderControlPositions(1), { soundX: 29, pauseX: 78 })
   assert.equal(renderer.getLayout(GAME_STATE.READY).controlY, 40)
+})
+
+test('renderer draws active coins and the four-ray collection burst', () => {
+  const calls = []
+  const context = new Proxy({}, {
+    get(target, property) {
+      if (!(property in target)) {
+        target[property] = (...args) => calls.push([property, ...args])
+      }
+      return target[property]
+    }
+  })
+  const renderer = new Renderer(context, 390, 844)
+  const layout = renderer.getLayout(GAME_STATE.PLAYING)
+  const coin = { type: 'coin', x: 180, y: 360, radius: 9, phase: 0, collected: false, collectElapsed: 0 }
+
+  renderer.drawPickup(coin, layout, 1, CONFIG)
+  assert.ok(calls.filter(([method]) => method === 'arc').length >= 3)
+  assert.ok(calls.some(([method]) => method === 'fill'))
+  assert.ok(calls.some(([method]) => method === 'stroke'))
+
+  calls.length = 0
+  coin.collected = true
+  coin.collectElapsed = CONFIG.coinCollectDuration / 2
+  renderer.drawPickup(coin, layout, 1, CONFIG)
+  assert.ok(calls.filter(([method]) => method === 'lineTo').length >= 4)
+
+  calls.length = 0
+  renderer.drawCoinCounter({ runCoins: 12 }, layout)
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '12'))
+
+  calls.length = 0
+  const gameOverLayout = renderer.getLayout(GAME_STATE.GAME_OVER)
+  renderer.drawGameOver({ score: 8, bestScore: 8, runCoins: 12, totalCoins: 37 }, gameOverLayout)
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === 'RUN'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === 'TOTAL'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '37'))
+  assert.ok(renderer.getTarget('replay'))
+  assert.ok(renderer.getTarget('share'))
 })
 
 test('background clouds drift at independent speeds and wrap inside the playfield', () => {
@@ -249,6 +289,88 @@ test('vertical challenge gaps grow with score, reverse at bounds and never repea
   assert.ok(reversed.gapY > nearTop.gapY)
 })
 
+test('coin route probability grows with score and routes follow adjacent gap heights', () => {
+  assert.equal(getCoinRouteChance(0), 0.3)
+  assert.equal(getCoinRouteChance(5), 0.4)
+  assert.equal(getCoinRouteChance(10), 0.5)
+  assert.equal(getCoinRouteChance(30), 0.6)
+  assert.equal(getCoinRouteChance(40), 0.65)
+
+  const bounds = { top: 0, bottom: 820 }
+  const previous = { x: 100, gapY: 460, gapHeight: 180, width: 48, styleVariant: 'classic' }
+  const next = { x: 350, gapY: 330, gapHeight: 180, width: 48, styleVariant: 'leafy', decorationSeed: 0.25 }
+  const rolls = [0.1, 0.99]
+  const coins = createCoinRoute(previous, next, bounds, CONFIG, () => rolls.shift(), 0)
+
+  assert.equal(coins.length, 5)
+  assert.equal(coins[0].x, previous.x + previous.width + CONFIG.coinRouteEdgePadding)
+  assert.equal(coins.at(-1).x, next.x - CONFIG.coinRouteEdgePadding)
+  assert.equal(coins[0].y, previous.gapY)
+  assert.equal(coins.at(-1).y, next.gapY)
+  assert.ok(coins.every((coin) => coin.routeShape === 'rising' && coin.collected === false))
+  assert.ok(coins.every((coin, index) => index === 0 || coin.x > coins[index - 1].x))
+
+  const flagged = { ...next, styleVariant: 'flagged' }
+  assert.deepEqual(createCoinRoute(previous, flagged, bounds, CONFIG, () => 0, 50), [])
+})
+
+test('coins collect once, animate out and freeze outside active play', () => {
+  const coin = { type: 'coin', x: 100, y: 200, radius: 9, collected: false, collectElapsed: 0 }
+  const bird = { x: 100, y: 200, radius: 16 }
+  const pickups = [coin]
+
+  assert.equal(collectPickups(pickups, bird).length, 1)
+  assert.equal(collectPickups(pickups, bird).length, 0)
+  advancePickups(pickups, 5, 0.16, CONFIG)
+  assert.equal(coin.x, 95)
+  assert.equal(pickups.length, 1)
+  advancePickups(pickups, 0, 0.17, CONFIG)
+  assert.equal(pickups.length, 0)
+
+  let collectedEvent = null
+  const engine = new GameEngine({
+    random: () => 0.9,
+    onCoinCollect: (event) => { collectedEvent = event }
+  })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  engine.obstacles = [{ x: 500, gapY: 410, gapHeight: 700, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.pickups = [{
+    type: 'coin',
+    x: engine.bird.x,
+    y: engine.bird.y,
+    radius: CONFIG.coinRadius,
+    collected: false,
+    collectElapsed: 0
+  }]
+  engine.update(0)
+  assert.equal(engine.runCoins, 1)
+  assert.deepEqual(collectedEvent, { count: 1, runCoins: 1 })
+  engine.update(0)
+  assert.equal(engine.runCoins, 1)
+
+  const frozenCoin = engine.pickups[0]
+  const frozenX = frozenCoin.x
+  engine.state = GAME_STATE.REVIVING
+  engine.update(0.1)
+  assert.equal(frozenCoin.x, frozenX)
+  assert.equal(frozenCoin.collectElapsed, 0)
+})
+
+test('coin settlement persists only the uncommitted run balance', () => {
+  const engine = new GameEngine({ random: () => 0.9, totalCoins: 20 })
+  engine.runCoins = 3
+  assert.deepEqual(engine.settleRunCoins(), { addedCoins: 3, runCoins: 3, totalCoins: 23 })
+  assert.deepEqual(engine.settleRunCoins(), { addedCoins: 0, runCoins: 3, totalCoins: 23 })
+  engine.runCoins = 5
+  assert.deepEqual(engine.settleRunCoins(), { addedCoins: 2, runCoins: 5, totalCoins: 25 })
+
+  engine.reset()
+  assert.equal(engine.runCoins, 0)
+  assert.equal(engine.committedRunCoins, 0)
+  assert.equal(engine.totalCoins, 25)
+})
+
 test('flag cloth and pole consume a life and revive at the same obstacle', () => {
   const obstacle = {
     x: 135,
@@ -362,15 +484,16 @@ test('revive protection ignores only the collided obstacle until the bird clears
 
 test('final life collision enters game over and persists best score in memory', () => {
   let result = null
-  const engine = new GameEngine({ random: () => 0.5, bestScore: 3, onGameOver: (value) => { result = value } })
+  const engine = new GameEngine({ random: () => 0.5, bestScore: 3, totalCoins: 10, onGameOver: (value) => { result = value } })
   engine.setViewport(390, 220, 820)
   engine.start()
   engine.lives = 1
   engine.score = 5
+  engine.runCoins = 4
   engine.bird.y = 819
   engine.update(0.016)
   assert.equal(engine.state, GAME_STATE.GAME_OVER)
   assert.equal(engine.lives, 0)
   assert.equal(engine.bestScore, 5)
-  assert.deepEqual(result, { score: 5, bestScore: 5 })
+  assert.deepEqual(result, { score: 5, bestScore: 5, runCoins: 4, totalCoins: 14 })
 })

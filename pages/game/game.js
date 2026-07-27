@@ -8,7 +8,8 @@ const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 
 const STORAGE_KEYS = Object.freeze({
   bestScore: 'birdyHop.bestScore',
-  soundEnabled: 'birdyHop.soundEnabled'
+  soundEnabled: 'birdyHop.soundEnabled',
+  totalCoins: 'birdyHop.totalCoins'
 })
 
 Page({
@@ -55,7 +56,9 @@ Page({
       const layout = this.renderer.getLayout(GAME_STATE.READY)
       this.engine = new GameEngine({
         bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
+        totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
         onScore: () => this.giveFeedback('light'),
+        onCoinCollect: () => this.giveCoinFeedback(),
         onLifeLost: () => this.giveFeedback('medium'),
         onGameOver: (resultData) => this.handleGameOver(resultData)
       })
@@ -127,6 +130,7 @@ Page({
       return
     }
     if (action === 'home') {
+      this.persistCoinProgress()
       this.setGameViewport(GAME_STATE.READY)
       this.setData({ shareVisible: false })
       return
@@ -136,6 +140,7 @@ Page({
   },
 
   restartGame(startImmediately) {
+    this.persistCoinProgress()
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) this.engine.start()
     this.setData({ shareVisible: false })
@@ -149,13 +154,26 @@ Page({
 
   handleGameOver(resultData) {
     wx.setStorageSync(STORAGE_KEYS.bestScore, resultData.bestScore)
+    wx.setStorageSync(STORAGE_KEYS.totalCoins, resultData.totalCoins)
     this.giveFeedback('medium')
+  },
+
+  persistCoinProgress() {
+    if (!this.engine || typeof this.engine.settleRunCoins !== 'function') return null
+    const result = this.engine.settleRunCoins()
+    if (result.addedCoins > 0) wx.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
+    return result
   },
 
   giveFeedback(type) {
     if (!this.soundEnabled) return
     this.playTone(type === 'medium' ? 180 : 620, type === 'medium' ? 0.16 : 0.045)
     if (wx.vibrateShort) wx.vibrateShort({ type: type || 'light' })
+  },
+
+  giveCoinFeedback() {
+    if (!this.soundEnabled) return
+    this.playTone(920, 0.04)
   },
 
   initAudio() {
@@ -204,6 +222,7 @@ Page({
   blockTouchMove() {},
 
   onHide() {
+    this.persistCoinProgress()
     if (this.engine && this.engine.state === GAME_STATE.PLAYING) {
       this.engine.pause()
       this.hiddenBySystem = true
@@ -218,6 +237,7 @@ Page({
   },
 
   onUnload() {
+    this.persistCoinProgress()
     if (this.canvas && this.animationFrame) {
       this.canvas.cancelAnimationFrame(this.animationFrame)
     }

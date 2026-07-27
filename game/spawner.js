@@ -100,6 +100,7 @@ function seedObstacles(viewportWidth, bounds, config, random, score) {
 
 function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, random, score) {
   const difficulty = getDifficulty(score, config)
+  const spawned = []
   obstacles.forEach((obstacle) => {
     obstacle.x -= distance
   })
@@ -111,8 +112,11 @@ function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, ra
   const last = obstacles[obstacles.length - 1]
   if (!last || last.x < viewportWidth - difficulty.obstacleSpacing) {
     const x = last ? last.x + difficulty.obstacleSpacing : viewportWidth + 40
-    obstacles.push(createObstacle(x, bounds, config, random, last, score))
+    const obstacle = createObstacle(x, bounds, config, random, last, score)
+    obstacles.push(obstacle)
+    spawned.push(obstacle)
   }
+  return spawned
 }
 
 module.exports = { advanceObstacles, createObstacle, getDecorationSeed, getNextGap, seedObstacles, selectObstacleStyle }

@@ -11,7 +11,8 @@ function createHarness() {
   const handlers = {}
   const storage = new Map([
     [WechatGameRuntime.STORAGE_KEYS.bestScore, 7],
-    [WechatGameRuntime.STORAGE_KEYS.soundEnabled, true]
+    [WechatGameRuntime.STORAGE_KEYS.soundEnabled, true],
+    [WechatGameRuntime.STORAGE_KEYS.totalCoins, 25]
   ])
   const context = {
     scaleCalls: [],
@@ -81,6 +82,9 @@ function createHarness() {
       this.state = GAME_STATE.READY
       this.score = 0
       this.bestScore = options.bestScore
+      this.totalCoins = options.totalCoins
+      this.runCoins = 0
+      this.committedRunCoins = 0
       this.tapCount = 0
     }
 
@@ -94,6 +98,12 @@ function createHarness() {
     pause() { this.state = GAME_STATE.PAUSED }
     resume() { this.state = GAME_STATE.PLAYING }
     update() {}
+    settleRunCoins() {
+      const addedCoins = Math.max(0, this.runCoins - this.committedRunCoins)
+      this.totalCoins += addedCoins
+      this.committedRunCoins = this.runCoins
+      return { addedCoins, runCoins: this.runCoins, totalCoins: this.totalCoins }
+    }
   }
 
   const runtime = new WechatGameRuntime(platform, {
@@ -123,6 +133,8 @@ test('mini game runtime creates the screen canvas, image factory and avoids the 
   assert.deepEqual(context.scaleCalls, [[2, 2]])
   assert.deepEqual(runtime.engine.viewport, { width: 390, top: 200, bottom: 820 })
   assert.equal(runtime.engine.bestScore, 7)
+  assert.equal(runtime.engine.totalCoins, 25)
+  assert.equal(typeof runtime.engine.options.onCoinCollect, 'function')
   assert.equal(runtime.renderer.options.safeTop, 24)
   assert.equal(runtime.renderer.options.rightInset, 113)
   assert.equal(runtime.renderer.options.controlY, 40)
@@ -154,11 +166,19 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   touch()
   assert.equal(runtime.engine.tapCount, 1)
 
+  runtime.engine.runCoins = 3
   handlers.hide()
   assert.equal(runtime.engine.state, GAME_STATE.PAUSED)
   assert.equal(runtime.hiddenBySystem, true)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 28)
   handlers.show()
   assert.equal(runtime.hiddenBySystem, false)
+
+  runtime.persistCoinProgress()
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 28)
+  runtime.engine.runCoins = 5
+  runtime.persistCoinProgress()
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 30)
 
   runtime.renderer.action = 'sound'
   touch()
@@ -170,8 +190,9 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   assert.deepEqual(handlers.sharedPayload, { title: 'I scored 12 in Birdy Hop!' })
   assert.deepEqual(handlers.shareMessage(), { title: 'I scored 12 in Birdy Hop!' })
 
-  runtime.handleGameOver({ bestScore: 12 })
+  runtime.handleGameOver({ bestScore: 12, totalCoins: 34 })
   assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.bestScore), 12)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 34)
   runtime.destroy()
   assert.equal(handlers.offTouchStart, handlers.touchStart)
   assert.equal(handlers.offHide, handlers.hide)

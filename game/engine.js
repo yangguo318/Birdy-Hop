@@ -5,6 +5,7 @@ const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
+const { advancePickups, collectPickups, createCoinRoute, seedCoinRoutes } = require('./pickups')
 
 class GameEngine {
   constructor(options) {
@@ -12,7 +13,9 @@ class GameEngine {
     this.config = settings.config || CONFIG
     this.random = settings.random || Math.random
     this.bestScore = settings.bestScore || 0
+    this.totalCoins = Math.max(0, Math.floor(Number(settings.totalCoins) || 0))
     this.onScore = settings.onScore || function () {}
+    this.onCoinCollect = settings.onCoinCollect || function () {}
     this.onLifeLost = settings.onLifeLost || function () {}
     this.onGameOver = settings.onGameOver || function () {}
     this.width = 390
@@ -29,6 +32,8 @@ class GameEngine {
   reset() {
     this.state = GAME_STATE.READY
     this.score = 0
+    this.runCoins = 0
+    this.committedRunCoins = 0
     this.elapsedSeconds = 0
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
@@ -47,6 +52,7 @@ class GameEngine {
       radius: this.config.birdRadius
     }
     this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random, this.score)
+    this.pickups = seedCoinRoutes(this.obstacles, this.bounds, this.config, this.random, this.score)
   }
 
   start() {
@@ -79,6 +85,13 @@ class GameEngine {
     return getDifficulty(this.score, this.config).speed
   }
 
+  settleRunCoins() {
+    const addedCoins = Math.max(0, this.runCoins - this.committedRunCoins)
+    if (addedCoins > 0) this.totalCoins += addedCoins
+    this.committedRunCoins = this.runCoins
+    return { addedCoins, runCoins: this.runCoins, totalCoins: this.totalCoins }
+  }
+
   update(deltaSeconds) {
     const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
     if (this.state === GAME_STATE.REVIVING) {
@@ -93,7 +106,35 @@ class GameEngine {
     if (this.state !== GAME_STATE.PLAYING) return
     this.elapsedSeconds += delta
     updateBird(this.bird, delta, this.config.gravity)
-    advanceObstacles(this.obstacles, this.getSpeed() * delta, this.width, this.bounds, this.config, this.random, this.score)
+    const distance = this.getSpeed() * delta
+    const spawnedObstacles = advanceObstacles(
+      this.obstacles,
+      distance,
+      this.width,
+      this.bounds,
+      this.config,
+      this.random,
+      this.score
+    )
+    advancePickups(this.pickups, distance, delta, this.config)
+    spawnedObstacles.forEach((obstacle) => {
+      const index = this.obstacles.indexOf(obstacle)
+      const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
+      this.pickups.push(...createCoinRoute(
+        previousObstacle,
+        obstacle,
+        this.bounds,
+        this.config,
+        this.random,
+        this.score
+      ))
+    })
+
+    const collectedCoins = collectPickups(this.pickups, this.bird)
+    if (collectedCoins.length) {
+      this.runCoins += collectedCoins.length
+      this.onCoinCollect({ count: collectedCoins.length, runCoins: this.runCoins })
+    }
 
     if (this.reviveObstacle && (
       !this.obstacles.includes(this.reviveObstacle) ||
@@ -128,7 +169,13 @@ class GameEngine {
       }
       this.state = GAME_STATE.GAME_OVER
       this.bestScore = Math.max(this.bestScore, this.score)
-      this.onGameOver({ score: this.score, bestScore: this.bestScore })
+      const coins = this.settleRunCoins()
+      this.onGameOver({
+        score: this.score,
+        bestScore: this.bestScore,
+        runCoins: coins.runCoins,
+        totalCoins: coins.totalCoins
+      })
     }
   }
 }
