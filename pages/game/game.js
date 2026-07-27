@@ -59,6 +59,7 @@ Page({
         totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
         onScore: () => this.giveFeedback('light'),
         onCoinCollect: () => this.giveCoinFeedback(),
+        onPowerUp: (result) => this.givePowerUpFeedback(result),
         onLifeLost: () => this.giveFeedback('medium'),
         onGameOver: (resultData) => this.handleGameOver(resultData)
       })
@@ -174,6 +175,12 @@ Page({
   giveCoinFeedback() {
     if (!this.soundEnabled) return
     this.playTone(920, 0.04)
+  },
+
+  givePowerUpFeedback(result) {
+    if (!this.soundEnabled) return
+    this.playTone(result && result.type === 'goldenEgg' ? 760 : 520, 0.1)
+    if (wx.vibrateShort) wx.vibrateShort({ type: 'light' })
   },
 
   initAudio() {

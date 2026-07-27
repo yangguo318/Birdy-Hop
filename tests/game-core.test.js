@@ -7,7 +7,16 @@ const Renderer = require('../game/renderer')
 const { circleIntersectsRect, getCollision, getFlagGeometry } = require('../game/collision')
 const { advanceObstacles, createObstacle, selectObstacleStyle } = require('../game/spawner')
 const { getDifficulty } = require('../game/difficulty')
-const { advancePickups, collectPickups, createCoinRoute, getCoinRouteChance } = require('../game/pickups')
+const {
+  PICKUP_TYPE,
+  advancePickups,
+  attractCoins,
+  collectPickups,
+  createChannelPickups,
+  createCoinRoute,
+  getCoinRouteChance,
+  getItemChannelChance
+} = require('../game/pickups')
 const { CONFIG, GAME_STATE } = require('../game/config')
 
 test('engine starts, pauses and resumes through valid states', () => {
@@ -91,7 +100,7 @@ test('renderer moves ready controls to the left when the Mini Game menu capsule 
   assert.equal(renderer.getLayout(GAME_STATE.READY).controlY, 40)
 })
 
-test('renderer draws active coins and the four-ray collection burst', () => {
+test('renderer draws pickups, collection burst and active magnet status', () => {
   const calls = []
   const context = new Proxy({}, {
     get(target, property) {
@@ -117,6 +126,14 @@ test('renderer draws active coins and the four-ray collection burst', () => {
   assert.ok(calls.filter(([method]) => method === 'lineTo').length >= 4)
 
   calls.length = 0
+  renderer.drawPickup({ ...coin, type: PICKUP_TYPE.GOLDEN_EGG, collected: false }, layout, 1, CONFIG)
+  assert.ok(calls.some(([method]) => method === 'bezierCurveTo'))
+
+  calls.length = 0
+  renderer.drawPickup({ ...coin, type: PICKUP_TYPE.MAGNET, collected: false }, layout, 1, CONFIG)
+  assert.ok(calls.some(([method]) => method === 'bezierCurveTo'))
+
+  calls.length = 0
   renderer.drawCoinCounter({ runCoins: 12 }, layout)
   assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '12'))
 
@@ -128,6 +145,12 @@ test('renderer draws active coins and the four-ray collection burst', () => {
   assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '37'))
   assert.ok(renderer.getTarget('replay'))
   assert.ok(renderer.getTarget('share'))
+
+  calls.length = 0
+  renderer.drawActiveEffectCounter({ activeEffects: { magnetRemaining: 4.2 } }, layout)
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '5s'))
+  renderer.drawMagnetAura({ x: 100, y: 200 }, layout, 1)
+  assert.ok(calls.filter(([method]) => method === 'arc').length >= 2)
 })
 
 test('background clouds drift at independent speeds and wrap inside the playfield', () => {
@@ -314,6 +337,47 @@ test('coin route probability grows with score and routes follow adjacent gap hei
   assert.deepEqual(createCoinRoute(previous, flagged, bounds, CONFIG, () => 0, 50), [])
 })
 
+test('item channels unlock by score and never mix power-ups with coin routes or flags', () => {
+  assert.equal(getItemChannelChance(9), 0)
+  assert.equal(getItemChannelChance(10), 0.03)
+  assert.equal(getItemChannelChance(20), 0.05)
+  assert.equal(getItemChannelChance(30), 0.06)
+  assert.equal(getItemChannelChance(40), 0.07)
+
+  const bounds = { top: 0, bottom: 820 }
+  const previous = { x: 100, gapY: 450, gapHeight: 180, width: 48, styleVariant: 'classic' }
+  const next = { x: 350, gapY: 360, gapHeight: 180, width: 48, styleVariant: 'leafy', decorationSeed: 0.2 }
+  const eggRolls = [0.01, 0.1]
+  const eggChannel = createChannelPickups(previous, next, bounds, CONFIG, () => eggRolls.shift(), 10, 2)
+  assert.equal(eggChannel.length, 1)
+  assert.equal(eggChannel[0].type, PICKUP_TYPE.GOLDEN_EGG)
+
+  const magnetChannel = createChannelPickups(previous, next, bounds, CONFIG, () => 0.01, 10, 3)
+  assert.equal(magnetChannel.length, 1)
+  assert.equal(magnetChannel[0].type, PICKUP_TYPE.MAGNET)
+
+  const coinRolls = [0.1, 0.5]
+  const coinChannel = createChannelPickups(previous, next, bounds, CONFIG, () => coinRolls.shift(), 10, 2)
+  assert.ok(coinChannel.length >= 3)
+  assert.ok(coinChannel.every((pickup) => pickup.type === PICKUP_TYPE.COIN))
+
+  const flagged = { ...next, styleVariant: 'flagged' }
+  assert.deepEqual(createChannelPickups(previous, flagged, bounds, CONFIG, () => 0, 50, 1), [])
+})
+
+test('magnet attracts only active coins inside its range', () => {
+  const pickups = [
+    { type: PICKUP_TYPE.COIN, x: 100, y: 0, radius: 9, collected: false },
+    { type: PICKUP_TYPE.COIN, x: 200, y: 0, radius: 9, collected: false },
+    { type: PICKUP_TYPE.GOLDEN_EGG, x: 100, y: 0, radius: 12, collected: false }
+  ]
+  const attracted = attractCoins(pickups, { x: 0, y: 0 }, 0.1, CONFIG)
+  assert.equal(attracted, 1)
+  assert.equal(pickups[0].x, 48)
+  assert.equal(pickups[1].x, 200)
+  assert.equal(pickups[2].x, 100)
+})
+
 test('coins collect once, animate out and freeze outside active play', () => {
   const coin = { type: 'coin', x: 100, y: 200, radius: 9, collected: false, collectElapsed: 0 }
   const bird = { x: 100, y: 200, radius: 16 }
@@ -369,6 +433,76 @@ test('coin settlement persists only the uncommitted run balance', () => {
   assert.equal(engine.runCoins, 0)
   assert.equal(engine.committedRunCoins, 0)
   assert.equal(engine.totalCoins, 25)
+})
+
+test('golden egg restores one life while magnet refreshes and freezes its effect', () => {
+  const powerUps = []
+  const engine = new GameEngine({ random: () => 0.9, onPowerUp: (event) => powerUps.push(event) })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  engine.obstacles = [{ x: 500, gapY: 410, gapHeight: 700, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.lives = 2
+  engine.pickups = [{
+    type: PICKUP_TYPE.GOLDEN_EGG,
+    x: engine.bird.x,
+    y: engine.bird.y,
+    radius: CONFIG.itemRadius,
+    collected: false,
+    collectElapsed: 0
+  }]
+  engine.update(0)
+  assert.equal(engine.lives, 3)
+  assert.equal(powerUps[0].type, PICKUP_TYPE.GOLDEN_EGG)
+
+  const blockedEgg = {
+    type: PICKUP_TYPE.GOLDEN_EGG,
+    x: engine.bird.x,
+    y: engine.bird.y,
+    radius: CONFIG.itemRadius,
+    collected: false,
+    collectElapsed: 0
+  }
+  engine.pickups = [blockedEgg]
+  engine.update(0)
+  assert.equal(blockedEgg.collected, false)
+  assert.equal(engine.lives, 3)
+
+  engine.pickups = [{
+    type: PICKUP_TYPE.MAGNET,
+    x: engine.bird.x,
+    y: engine.bird.y,
+    radius: CONFIG.itemRadius,
+    collected: false,
+    collectElapsed: 0
+  }]
+  engine.activeEffects.magnetRemaining = 1
+  engine.update(0)
+  assert.equal(engine.activeEffects.magnetRemaining, CONFIG.magnetDuration)
+  assert.equal(powerUps[1].type, PICKUP_TYPE.MAGNET)
+
+  engine.pickups = [{
+    type: PICKUP_TYPE.COIN,
+    x: engine.bird.x + 100,
+    y: engine.bird.y,
+    radius: CONFIG.coinRadius,
+    collected: false,
+    collectElapsed: 0
+  }]
+  const originalDistance = engine.pickups[0].x - engine.bird.x
+  engine.update(0.034)
+  assert.ok(engine.pickups[0].x - engine.bird.x < originalDistance)
+  const frozenRemaining = engine.activeEffects.magnetRemaining
+  const frozenX = engine.pickups[0].x
+  engine.pause()
+  engine.update(0.5)
+  assert.equal(engine.activeEffects.magnetRemaining, frozenRemaining)
+  assert.equal(engine.pickups[0].x, frozenX)
+
+  engine.state = GAME_STATE.REVIVING
+  engine.reviveElapsed = 0
+  engine.update(0.1)
+  assert.equal(engine.activeEffects.magnetRemaining, frozenRemaining)
+  assert.equal(engine.pickups[0].x, frozenX)
 })
 
 test('flag cloth and pole consume a life and revive at the same obstacle', () => {

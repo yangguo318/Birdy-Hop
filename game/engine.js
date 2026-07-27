@@ -5,7 +5,14 @@ const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
-const { advancePickups, collectPickups, createCoinRoute, seedCoinRoutes } = require('./pickups')
+const {
+  PICKUP_TYPE,
+  advancePickups,
+  attractCoins,
+  collectPickups,
+  createChannelPickups,
+  seedChannelPickups
+} = require('./pickups')
 
 class GameEngine {
   constructor(options) {
@@ -16,6 +23,7 @@ class GameEngine {
     this.totalCoins = Math.max(0, Math.floor(Number(settings.totalCoins) || 0))
     this.onScore = settings.onScore || function () {}
     this.onCoinCollect = settings.onCoinCollect || function () {}
+    this.onPowerUp = settings.onPowerUp || function () {}
     this.onLifeLost = settings.onLifeLost || function () {}
     this.onGameOver = settings.onGameOver || function () {}
     this.width = 390
@@ -39,6 +47,7 @@ class GameEngine {
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
     this.reviveObstacle = null
+    this.activeEffects = { magnetRemaining: 0 }
     this.lives = this.config.initialLives || 3
     this.resetRound()
   }
@@ -52,7 +61,14 @@ class GameEngine {
       radius: this.config.birdRadius
     }
     this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random, this.score)
-    this.pickups = seedCoinRoutes(this.obstacles, this.bounds, this.config, this.random, this.score)
+    this.pickups = seedChannelPickups(
+      this.obstacles,
+      this.bounds,
+      this.config,
+      this.random,
+      this.score,
+      this.lives
+    )
   }
 
   start() {
@@ -105,6 +121,7 @@ class GameEngine {
     }
     if (this.state !== GAME_STATE.PLAYING) return
     this.elapsedSeconds += delta
+    this.activeEffects.magnetRemaining = Math.max(0, this.activeEffects.magnetRemaining - delta)
     updateBird(this.bird, delta, this.config.gravity)
     const distance = this.getSpeed() * delta
     const spawnedObstacles = advanceObstacles(
@@ -120,20 +137,42 @@ class GameEngine {
     spawnedObstacles.forEach((obstacle) => {
       const index = this.obstacles.indexOf(obstacle)
       const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
-      this.pickups.push(...createCoinRoute(
+      this.pickups.push(...createChannelPickups(
         previousObstacle,
         obstacle,
         this.bounds,
         this.config,
         this.random,
-        this.score
+        this.score,
+        this.lives
       ))
     })
 
-    const collectedCoins = collectPickups(this.pickups, this.bird)
-    if (collectedCoins.length) {
-      this.runCoins += collectedCoins.length
-      this.onCoinCollect({ count: collectedCoins.length, runCoins: this.runCoins })
+    if (this.activeEffects.magnetRemaining > 0) {
+      attractCoins(this.pickups, this.bird, delta, this.config)
+    }
+    const collectedPickups = collectPickups(this.pickups, this.bird, (pickup) => {
+      return pickup.type !== PICKUP_TYPE.GOLDEN_EGG || this.lives < (this.config.initialLives || 3)
+    })
+    let collectedCoins = 0
+    collectedPickups.forEach((pickup) => {
+      if (pickup.type === PICKUP_TYPE.COIN) {
+        collectedCoins += 1
+        return
+      }
+      if (pickup.type === PICKUP_TYPE.GOLDEN_EGG) {
+        this.lives = Math.min(this.config.initialLives || 3, this.lives + 1)
+        this.onPowerUp({ type: pickup.type, lives: this.lives, magnetRemaining: this.activeEffects.magnetRemaining })
+        return
+      }
+      if (pickup.type === PICKUP_TYPE.MAGNET) {
+        this.activeEffects.magnetRemaining = this.config.magnetDuration || 5
+        this.onPowerUp({ type: pickup.type, lives: this.lives, magnetRemaining: this.activeEffects.magnetRemaining })
+      }
+    })
+    if (collectedCoins > 0) {
+      this.runCoins += collectedCoins
+      this.onCoinCollect({ count: collectedCoins, runCoins: this.runCoins })
     }
 
     if (this.reviveObstacle && (

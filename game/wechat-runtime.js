@@ -79,6 +79,7 @@ class WechatGameRuntime {
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
       onScore: () => this.giveFeedback('light'),
       onCoinCollect: () => this.giveCoinFeedback(),
+      onPowerUp: (result) => this.givePowerUpFeedback(result),
       onLifeLost: () => this.giveFeedback('medium'),
       onGameOver: (result) => this.handleGameOver(result)
     })
@@ -239,6 +240,12 @@ class WechatGameRuntime {
   giveCoinFeedback() {
     if (!this.soundEnabled) return
     this.playTone(920, 0.04)
+  }
+
+  givePowerUpFeedback(result) {
+    if (!this.soundEnabled) return
+    this.playTone(result && result.type === 'goldenEgg' ? 760 : 520, 0.1)
+    if (this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
   }
 
   initAudio() {

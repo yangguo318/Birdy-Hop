@@ -379,6 +379,7 @@ class Renderer {
     })
     this.drawLives(engine, layout)
     this.drawCoinCounter(engine, layout)
+    this.drawActiveEffectCounter(engine, layout)
   }
 
   drawCoinCounter(engine, layout) {
@@ -402,6 +403,34 @@ class Renderer {
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
     ctx.fillText(value, x + 27 * scale, y + height / 2 + 0.5 * scale)
+    ctx.restore()
+  }
+
+  drawActiveEffectCounter(engine, layout) {
+    const remaining = engine.activeEffects && engine.activeEffects.magnetRemaining
+    if (!(remaining > 0)) return
+    const ctx = this.ctx
+    const scale = layout.scale
+    const x = 80 * scale
+    const y = layout.statsY + 51 * scale
+    const width = 58 * scale
+    const height = 26 * scale
+    ctx.save()
+    roundedRect(ctx, x, y, width, height, 8 * scale)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(x + 14 * scale, y + 12.5 * scale)
+    this.drawMagnetPickupGlyph(7 * scale, scale)
+    ctx.restore()
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `900 ${14 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(`${Math.ceil(remaining)}s`, x + 27 * scale, y + height / 2 + 0.5 * scale)
     ctx.restore()
   }
 
@@ -716,6 +745,9 @@ class Renderer {
     })
     engine.obstacles.forEach((obstacle) => this.drawObstacle(obstacle, layout, engine.elapsedSeconds))
     this.drawBottomClouds(layout)
+    if (engine.state !== GAME_STATE.REVIVING && engine.activeEffects && engine.activeEffects.magnetRemaining > 0) {
+      this.drawMagnetAura(engine.bird, layout, engine.elapsedSeconds)
+    }
     if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
     else this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
     ctx.restore()
@@ -805,10 +837,12 @@ class Renderer {
   }
 
   drawPickup(pickup, layout, elapsedSeconds, config) {
-    if (!pickup || pickup.type !== 'coin') return
+    if (!pickup || !['coin', 'goldenEgg', 'magnet'].includes(pickup.type)) return
     const ctx = this.ctx
     const scale = layout.scale
-    const duration = (config && config.coinCollectDuration) || 0.32
+    const duration = pickup.type === 'coin'
+      ? (config && config.coinCollectDuration) || 0.32
+      : (config && config.itemCollectDuration) || 0.42
     const progress = pickup.collected ? Math.min(1, pickup.collectElapsed / duration) : 0
     const phase = pickup.phase || 0
     const bob = pickup.collected ? -progress * 18 * scale : Math.sin(elapsedSeconds * 5 + phase) * 2.5 * scale
@@ -821,6 +855,16 @@ class Renderer {
     ctx.scale(pulse, pulse)
     ctx.globalAlpha = pickup.collected ? 1 - progress : 1
 
+    if (pickup.type === 'coin') this.drawCoinPickupGlyph(radius, scale)
+    else if (pickup.type === 'goldenEgg') this.drawGoldenEggPickupGlyph(radius, scale)
+    else this.drawMagnetPickupGlyph(radius, scale)
+
+    if (pickup.collected) this.drawPickupBurst(radius, progress, scale)
+    ctx.restore()
+  }
+
+  drawCoinPickupGlyph(radius, scale) {
+    const ctx = this.ctx
     ctx.shadowColor = COLORS.shadow
     ctx.shadowOffsetX = 2.5 * scale
     ctx.shadowOffsetY = 3 * scale
@@ -853,20 +897,114 @@ class Renderer {
     ctx.beginPath()
     ctx.arc(-radius * 0.12, -radius * 0.1, radius * 0.58, Math.PI * 1.05, Math.PI * 1.52)
     ctx.stroke()
+  }
 
-    if (pickup.collected) {
-      ctx.strokeStyle = COLORS.cream
-      ctx.lineWidth = 2 * scale
-      for (let index = 0; index < 4; index += 1) {
-        const angle = Math.PI / 4 + index * Math.PI / 2
-        const inner = radius * (1.15 + progress * 0.25)
-        const outer = radius * (1.55 + progress * 0.45)
-        ctx.beginPath()
-        ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
-        ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
-        ctx.stroke()
-      }
+  drawGoldenEggPickupGlyph(radius, scale) {
+    const ctx = this.ctx
+    ctx.shadowColor = COLORS.shadow
+    ctx.shadowOffsetX = 3 * scale
+    ctx.shadowOffsetY = 4 * scale
+    ctx.shadowBlur = 0
+    ctx.fillStyle = COLORS.yellow
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2.4 * scale
+    ctx.beginPath()
+    ctx.moveTo(0, -radius)
+    ctx.bezierCurveTo(radius * 0.72, -radius * 0.8, radius * 0.86, radius * 0.46, 0, radius)
+    ctx.bezierCurveTo(-radius * 0.86, radius * 0.46, -radius * 0.72, -radius * 0.8, 0, -radius)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.shadowColor = 'transparent'
+    ctx.fillStyle = '#e6a817'
+    ;[
+      { x: -0.32, y: 0.24, r: 0.18 },
+      { x: 0.35, y: 0.42, r: 0.23 },
+      { x: 0.24, y: -0.28, r: 0.12 }
+    ].forEach((spot) => {
+      ctx.beginPath()
+      ctx.arc(spot.x * radius, spot.y * radius, spot.r * radius, 0, Math.PI * 2)
+      ctx.fill()
+    })
+    ctx.strokeStyle = 'rgba(255,255,255,0.86)'
+    ctx.lineWidth = 2 * scale
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(-radius * 0.35, -radius * 0.48)
+    ctx.quadraticCurveTo(-radius * 0.5, -radius * 0.05, -radius * 0.42, radius * 0.18)
+    ctx.stroke()
+    drawStarPath(ctx, radius * 0.72, -radius * 0.72, radius * 0.28, radius * 0.1)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 1.2 * scale
+    ctx.stroke()
+  }
+
+  drawMagnetPickupGlyph(radius, scale) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.shadowColor = COLORS.shadow
+    ctx.shadowOffsetX = 3 * scale
+    ctx.shadowOffsetY = 4 * scale
+    ctx.shadowBlur = 0
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = radius * 0.72
+    ctx.lineCap = 'butt'
+    ctx.beginPath()
+    ctx.moveTo(-radius * 0.62, -radius * 0.55)
+    ctx.lineTo(-radius * 0.62, 0)
+    ctx.bezierCurveTo(-radius * 0.62, radius * 0.82, radius * 0.62, radius * 0.82, radius * 0.62, 0)
+    ctx.lineTo(radius * 0.62, -radius * 0.55)
+    ctx.stroke()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = COLORS.coral
+    ctx.lineWidth = radius * 0.48
+    ctx.stroke()
+    ctx.fillStyle = COLORS.cream
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 1.7 * scale
+    ;[-1, 1].forEach((direction) => {
+      const x = direction * radius * 0.62
+      roundedRect(ctx, x - radius * 0.27, -radius * 0.78, radius * 0.54, radius * 0.42, radius * 0.08)
+      ctx.fill()
+      ctx.stroke()
+    })
+    ctx.restore()
+  }
+
+  drawPickupBurst(radius, progress, scale) {
+    const ctx = this.ctx
+    ctx.strokeStyle = COLORS.cream
+    ctx.lineWidth = 2 * scale
+    for (let index = 0; index < 4; index += 1) {
+      const angle = Math.PI / 4 + index * Math.PI / 2
+      const inner = radius * (1.15 + progress * 0.25)
+      const outer = radius * (1.55 + progress * 0.45)
+      ctx.beginPath()
+      ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+      ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+      ctx.stroke()
     }
+  }
+
+  drawMagnetAura(bird, layout, elapsedSeconds) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const pulse = (Math.sin(elapsedSeconds * 5) + 1) / 2
+    ctx.save()
+    ctx.translate(bird.x, bird.y)
+    ctx.strokeStyle = COLORS.cream
+    ctx.lineWidth = 2 * scale
+    ctx.globalAlpha = 0.38 + pulse * 0.2
+    ctx.beginPath()
+    ctx.arc(0, 0, (32 + pulse * 5) * scale, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = COLORS.blue
+    ctx.globalAlpha = 0.24 + (1 - pulse) * 0.16
+    ctx.beginPath()
+    ctx.arc(0, 0, (45 - pulse * 4) * scale, 0, Math.PI * 2)
+    ctx.stroke()
     ctx.restore()
   }
 

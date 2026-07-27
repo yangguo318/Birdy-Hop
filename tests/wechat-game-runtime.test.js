@@ -135,6 +135,7 @@ test('mini game runtime creates the screen canvas, image factory and avoids the 
   assert.equal(runtime.engine.bestScore, 7)
   assert.equal(runtime.engine.totalCoins, 25)
   assert.equal(typeof runtime.engine.options.onCoinCollect, 'function')
+  assert.equal(typeof runtime.engine.options.onPowerUp, 'function')
   assert.equal(runtime.renderer.options.safeTop, 24)
   assert.equal(runtime.renderer.options.rightInset, 113)
   assert.equal(runtime.renderer.options.controlY, 40)
