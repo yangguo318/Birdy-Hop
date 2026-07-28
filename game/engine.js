@@ -5,6 +5,16 @@ const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
+const { createTrapForChannel } = require('./trap-spawner')
+const { advanceTraps } = require('./trap-motion')
+const {
+  applyItemEffect,
+  consumeShield,
+  createActiveEffects,
+  getGravityMultiplier,
+  getObstacleSpeedMultiplier,
+  updateActiveEffects
+} = require('./item-effects')
 const {
   PICKUP_TYPE,
   advancePickups,
@@ -47,8 +57,10 @@ class GameEngine {
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
     this.reviveObstacle = null
-    this.activeEffects = { magnetRemaining: 0 }
+    this.reviveTrap = null
+    this.activeEffects = createActiveEffects()
     this.lives = this.config.initialLives || 3
+    this.traps = []
     this.resetRound()
   }
 
@@ -61,14 +73,29 @@ class GameEngine {
       radius: this.config.birdRadius
     }
     this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random, this.score)
-    this.pickups = seedChannelPickups(
-      this.obstacles,
-      this.bounds,
-      this.config,
-      this.random,
-      this.score,
-      this.lives
-    )
+    this.pickups = []
+    this.traps = []
+    for (let index = 1; index < this.obstacles.length; index += 1) {
+      const previousObstacle = this.obstacles[index - 1]
+      const obstacle = this.obstacles[index]
+      const trap = createTrapForChannel(
+        previousObstacle,
+        obstacle,
+        this.bounds,
+        this.config,
+        this.random,
+        this.score
+      )
+      if (trap) this.traps.push(trap)
+      else this.pickups.push(...seedChannelPickups(
+        [previousObstacle, obstacle],
+        this.bounds,
+        this.config,
+        this.random,
+        this.score,
+        this.lives
+      ))
+    }
   }
 
   start() {
@@ -98,7 +125,7 @@ class GameEngine {
   }
 
   getSpeed() {
-    return getDifficulty(this.score, this.config).speed
+    return getDifficulty(this.score, this.config).speed * getObstacleSpeedMultiplier(this.activeEffects)
   }
 
   settleRunCoins() {
@@ -121,8 +148,8 @@ class GameEngine {
     }
     if (this.state !== GAME_STATE.PLAYING) return
     this.elapsedSeconds += delta
-    this.activeEffects.magnetRemaining = Math.max(0, this.activeEffects.magnetRemaining - delta)
-    updateBird(this.bird, delta, this.config.gravity)
+    updateActiveEffects(this.activeEffects, delta)
+    updateBird(this.bird, delta, this.config.gravity * getGravityMultiplier(this.activeEffects))
     const distance = this.getSpeed() * delta
     const spawnedObstacles = advanceObstacles(
       this.obstacles,
@@ -134,10 +161,20 @@ class GameEngine {
       this.score
     )
     advancePickups(this.pickups, distance, delta, this.config)
+    advanceTraps(this.traps, distance, delta)
     spawnedObstacles.forEach((obstacle) => {
       const index = this.obstacles.indexOf(obstacle)
       const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
-      this.pickups.push(...createChannelPickups(
+      const trap = createTrapForChannel(
+        previousObstacle,
+        obstacle,
+        this.bounds,
+        this.config,
+        this.random,
+        this.score
+      )
+      if (trap) this.traps.push(trap)
+      else this.pickups.push(...createChannelPickups(
         previousObstacle,
         obstacle,
         this.bounds,
@@ -165,10 +202,15 @@ class GameEngine {
         this.onPowerUp({ type: pickup.type, lives: this.lives, magnetRemaining: this.activeEffects.magnetRemaining })
         return
       }
-      if (pickup.type === PICKUP_TYPE.MAGNET) {
-        this.activeEffects.magnetRemaining = this.config.magnetDuration || 5
-        this.onPowerUp({ type: pickup.type, lives: this.lives, magnetRemaining: this.activeEffects.magnetRemaining })
-      }
+      applyItemEffect(this.activeEffects, pickup.type, this.config)
+      this.onPowerUp({
+        type: pickup.type,
+        lives: this.lives,
+        shieldHits: this.activeEffects.shieldHits,
+        magnetRemaining: this.activeEffects.magnetRemaining,
+        lightFeatherRemaining: this.activeEffects.lightFeatherRemaining,
+        hourglassRemaining: this.activeEffects.hourglassRemaining
+      })
     })
     if (collectedCoins > 0) {
       this.runCoins += collectedCoins
@@ -181,6 +223,12 @@ class GameEngine {
     )) {
       this.reviveObstacle = null
     }
+    if (this.reviveTrap && (
+      !this.traps.includes(this.reviveTrap) ||
+      this.reviveTrap.x + 24 < this.bird.x - this.bird.radius
+    )) {
+      this.reviveTrap = null
+    }
 
     this.obstacles.forEach((obstacle) => {
       if (!obstacle.scored && obstacle.x + obstacle.width < this.bird.x) {
@@ -191,13 +239,31 @@ class GameEngine {
       }
     })
 
-    const collision = getCollision(this.bird, this.obstacles, this.bounds, this.reviveObstacle)
+    const collision = getCollision(
+      this.bird,
+      this.obstacles,
+      this.bounds,
+      this.reviveObstacle,
+      this.traps,
+      this.reviveTrap
+    )
     if (collision) {
+      if (collision.type !== 'bounds' && this.activeEffects.shieldCooldownRemaining > 0) return
+      if (collision.type !== 'bounds' && consumeShield(this.activeEffects, this.config)) {
+        this.onPowerUp({
+          type: 'shield-bubble-block',
+          lives: this.lives,
+          shieldHits: this.activeEffects.shieldHits,
+          trapType: collision.trapType || null
+        })
+        return
+      }
       this.lives = Math.max(0, this.lives - 1)
       if (this.lives > 0) {
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
         this.reviveObstacle = collision.obstacle || null
+        this.reviveTrap = collision.trap || null
         this.bird.y = collision.obstacle
           ? collision.obstacle.gapY
           : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45

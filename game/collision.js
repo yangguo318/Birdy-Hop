@@ -1,5 +1,7 @@
 'use strict'
 
+const { getTrapCollision } = require('./trap-collision')
+
 function circleIntersectsRect(circle, rect) {
   const closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width))
   const closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height))
@@ -54,10 +56,13 @@ function circleIntersectsTriangle(circle, points) {
   return points.some((point, index) => distanceToSegmentSquared(circle, point, points[(index + 1) % points.length]) <= radiusSquared)
 }
 
-function getCollision(bird, obstacles, bounds, ignoredObstacle) {
+function getCollision(bird, obstacles, bounds, ignoredObstacle, traps, ignoredTrap) {
   if (bird.y - bird.radius <= bounds.top || bird.y + bird.radius >= bounds.bottom) {
     return { type: 'bounds' }
   }
+
+  const trapCollision = getTrapCollision(bird, traps, ignoredTrap)
+  if (trapCollision) return trapCollision
 
   for (const obstacle of obstacles) {
     if (obstacle === ignoredObstacle) continue
@@ -85,8 +90,8 @@ function getCollision(bird, obstacles, bounds, ignoredObstacle) {
   return null
 }
 
-function hasCollision(bird, obstacles, bounds, ignoredObstacle) {
-  return Boolean(getCollision(bird, obstacles, bounds, ignoredObstacle))
+function hasCollision(bird, obstacles, bounds, ignoredObstacle, traps, ignoredTrap) {
+  return Boolean(getCollision(bird, obstacles, bounds, ignoredObstacle, traps, ignoredTrap))
 }
 
 module.exports = { circleIntersectsRect, circleIntersectsTriangle, getCollision, getFlagGeometry, hasCollision }

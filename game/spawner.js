@@ -74,6 +74,7 @@ function createObstacle(x, bounds, config, random, previousObstacle, score) {
   )
 
   return {
+    id: `obstacle-${Math.round(x)}-${Math.round(finalGapY)}`,
     x,
     gapY: finalGapY,
     gapHeight,
@@ -110,7 +111,9 @@ function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, ra
   }
 
   const last = obstacles[obstacles.length - 1]
-  if (!last || last.x < viewportWidth - difficulty.obstacleSpacing) {
+  // Keep one full channel beyond the right edge so pickups and traps are
+  // decided off-screen and never pop into view beside the bird.
+  if (!last || last.x < viewportWidth + difficulty.obstacleSpacing) {
     const x = last ? last.x + difficulty.obstacleSpacing : viewportWidth + 40
     const obstacle = createObstacle(x, bounds, config, random, last, score)
     obstacles.push(obstacle)

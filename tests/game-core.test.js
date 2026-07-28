@@ -339,10 +339,10 @@ test('coin route probability grows with score and routes follow adjacent gap hei
 
 test('item channels unlock by score and never mix power-ups with coin routes or flags', () => {
   assert.equal(getItemChannelChance(9), 0)
-  assert.equal(getItemChannelChance(10), 0.03)
-  assert.equal(getItemChannelChance(20), 0.05)
-  assert.equal(getItemChannelChance(30), 0.06)
-  assert.equal(getItemChannelChance(40), 0.07)
+  assert.equal(getItemChannelChance(10), 0.1)
+  assert.equal(getItemChannelChance(20), 0.14)
+  assert.equal(getItemChannelChance(30), 0.18)
+  assert.equal(getItemChannelChance(40), 0.22)
 
   const bounds = { top: 0, bottom: 820 }
   const previous = { x: 100, gapY: 450, gapHeight: 180, width: 48, styleVariant: 'classic' }

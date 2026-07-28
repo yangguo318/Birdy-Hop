@@ -3,7 +3,10 @@
 const PICKUP_TYPE = Object.freeze({
   COIN: 'coin',
   GOLDEN_EGG: 'goldenEgg',
-  MAGNET: 'magnet'
+  MAGNET: 'magnet',
+  SHIELD_BUBBLE: 'shield-bubble',
+  LIGHT_FEATHER: 'light-feather',
+  HOURGLASS: 'hourglass'
 })
 
 function getCoinRouteChance(score) {
@@ -17,10 +20,10 @@ function getCoinRouteChance(score) {
 
 function getItemChannelChance(score) {
   if (score < 10) return 0
-  if (score < 20) return 0.03
-  if (score < 30) return 0.05
-  if (score < 40) return 0.06
-  return 0.07
+  if (score < 20) return 0.1
+  if (score < 30) return 0.14
+  if (score < 40) return 0.18
+  return 0.22
 }
 
 function clamp(value, minimum, maximum) {
@@ -86,7 +89,13 @@ function createCoinRoute(previousObstacle, nextObstacle, bounds, config, random,
 
 function createItemPickup(type, previousObstacle, nextObstacle, bounds, config) {
   if (!previousObstacle || !nextObstacle || isFlaggedChannel(previousObstacle, nextObstacle)) return null
-  const radius = config.itemRadius || 12
+  const radius = type === PICKUP_TYPE.SHIELD_BUBBLE
+    ? config.shieldItemRadius || 20
+    : type === PICKUP_TYPE.LIGHT_FEATHER
+      ? config.featherItemRadius || 16
+      : type === PICKUP_TYPE.HOURGLASS
+        ? config.hourglassItemRadius || 16
+        : config.itemRadius || 15
   const geometry = getRouteGeometry(previousObstacle, nextObstacle, bounds, radius)
   return {
     type,
@@ -110,6 +119,9 @@ function createChannelPickups(previousObstacle, nextObstacle, bounds, config, ra
     const eligibleTypes = []
     if (lives < (config.initialLives || 3)) eligibleTypes.push(PICKUP_TYPE.GOLDEN_EGG)
     if (currentScore >= (config.magnetUnlockScore || 10)) eligibleTypes.push(PICKUP_TYPE.MAGNET)
+    if (currentScore >= (config.shieldUnlockScore || 8)) eligibleTypes.push(PICKUP_TYPE.SHIELD_BUBBLE)
+    if (currentScore >= (config.lightFeatherUnlockScore || 12)) eligibleTypes.push(PICKUP_TYPE.LIGHT_FEATHER)
+    if (currentScore >= (config.hourglassUnlockScore || 16)) eligibleTypes.push(PICKUP_TYPE.HOURGLASS)
     if (eligibleTypes.length) {
       const typeIndex = eligibleTypes.length === 1 ? 0 : Math.floor(roll() * eligibleTypes.length)
       const pickup = createItemPickup(eligibleTypes[typeIndex], previousObstacle, nextObstacle, bounds, config)
