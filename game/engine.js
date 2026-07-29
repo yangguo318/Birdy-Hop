@@ -24,8 +24,7 @@ const {
   advancePickups,
   attractCoins,
   collectPickups,
-  createChannelPickups,
-  seedChannelPickups
+  createChannelPickups
 } = require('./pickups')
 
 function clamp(value, minimum, maximum) {
@@ -87,26 +86,33 @@ class GameEngine {
     this.pickups = []
     this.traps = []
     for (let index = 1; index < this.obstacles.length; index += 1) {
-      const previousObstacle = this.obstacles[index - 1]
-      const obstacle = this.obstacles[index]
-      const trap = createTrapForChannel(
-        previousObstacle,
-        obstacle,
-        this.bounds,
-        this.config,
-        this.random,
-        this.score
-      )
-      if (trap) this.traps.push(trap)
-      else this.pickups.push(...seedChannelPickups(
-        [previousObstacle, obstacle],
-        this.bounds,
-        this.config,
-        this.random,
-        this.score,
-        this.lives
-      ))
+      this.createChannelContent(this.obstacles[index - 1], this.obstacles[index])
     }
+  }
+
+  createChannelContent(previousObstacle, obstacle) {
+    const trap = createTrapForChannel(
+      previousObstacle,
+      obstacle,
+      this.bounds,
+      this.config,
+      this.random,
+      this.score
+    )
+    if (trap) {
+      this.traps.push(trap)
+      return
+    }
+    this.pickups.push(...createChannelPickups(
+      previousObstacle,
+      obstacle,
+      this.bounds,
+      this.config,
+      this.random,
+      this.score,
+      this.lives,
+      { forceCoins: Boolean(obstacle.channelPlan && obstacle.channelPlan.forceCoins) }
+    ))
   }
 
   start() {
@@ -268,24 +274,7 @@ class GameEngine {
     spawnedObstacles.forEach((obstacle) => {
       const index = this.obstacles.indexOf(obstacle)
       const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
-      const trap = createTrapForChannel(
-        previousObstacle,
-        obstacle,
-        this.bounds,
-        this.config,
-        this.random,
-        this.score
-      )
-      if (trap) this.traps.push(trap)
-      else this.pickups.push(...createChannelPickups(
-        previousObstacle,
-        obstacle,
-        this.bounds,
-        this.config,
-        this.random,
-        this.score,
-        this.lives
-      ))
+      this.createChannelContent(previousObstacle, obstacle)
     })
 
     if (this.activeEffects.magnetRemaining > 0) {

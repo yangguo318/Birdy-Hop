@@ -22,6 +22,7 @@ function isSafeTrapChannel(previousObstacle, nextObstacle, definition) {
   if (!previousObstacle || !nextObstacle) return false
   if (previousObstacle.styleVariant === 'flagged' || nextObstacle.styleVariant === 'flagged') return false
   if (previousObstacle.trapId || nextObstacle.trapId) return false
+  if (nextObstacle.verticalChallenge || (nextObstacle.channelPlan && nextObstacle.channelPlan.forbidTrap)) return false
   if (Math.abs((nextObstacle.gapY || 0) - (previousObstacle.gapY || 0)) > 90) return false
   return Math.min(previousObstacle.gapHeight, nextObstacle.gapHeight) >= definition.safeGap + 32
 }
@@ -59,6 +60,7 @@ function createTrapForChannel(previousObstacle, nextObstacle, bounds, config, ra
     phase: roll()
   }
   nextObstacle.trapId = trap.id
+  nextObstacle.channelPressure = 'trap'
   if (electricGateBypass) nextObstacle.electricGateBypass = electricGateBypass
   return trap
 }

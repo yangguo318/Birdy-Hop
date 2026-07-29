@@ -1,6 +1,7 @@
 'use strict'
 
 const { getDifficulty } = require('./difficulty')
+const { createChannelPlan } = require('./channel-patterns')
 
 function getDecorationSeed(x, gapY) {
   const value = Math.floor(Math.abs(x) * 31 + Math.abs(gapY) * 17)
@@ -20,7 +21,7 @@ function selectObstacleStyle(score, decorationSeed, config, options) {
   return 'classic'
 }
 
-function getNextGap(previousObstacle, minimum, maximum, difficulty, random) {
+function getNextGap(previousObstacle, minimum, maximum, difficulty, random, plan) {
   const previousGapY = typeof previousObstacle === 'number'
     ? previousObstacle
     : previousObstacle && previousObstacle.gapY
@@ -29,6 +30,29 @@ function getNextGap(previousObstacle, minimum, maximum, difficulty, random) {
       gapY: minimum + random() * Math.max(1, maximum - minimum),
       gapShift: 0,
       gapDirection: 0,
+      verticalChallenge: false
+    }
+  }
+
+  if (plan && plan.controlledRoute) {
+    if (!plan.shiftRatio) {
+      return {
+        gapY: previousGapY,
+        gapShift: 0,
+        gapDirection: 0,
+        verticalChallenge: false
+      }
+    }
+    const magnitude = difficulty.maxGapShift * plan.shiftRatio * (0.75 + random() * 0.25)
+    const preferredDirection = plan.direction || (random() < 0.5 ? -1 : 1)
+    let target = previousGapY + magnitude * preferredDirection
+    if (target < minimum || target > maximum) target = previousGapY - magnitude * preferredDirection
+    const gapY = Math.max(minimum, Math.min(maximum, target))
+    const shift = gapY - previousGapY
+    return {
+      gapY,
+      gapShift: Math.abs(shift),
+      gapDirection: Math.sign(shift),
       verticalChallenge: false
     }
   }
@@ -52,21 +76,24 @@ function getNextGap(previousObstacle, minimum, maximum, difficulty, random) {
   }
 }
 
-function createObstacle(x, bounds, config, random, previousObstacle, score) {
+function createObstacle(x, bounds, config, random, previousObstacle, score, channelPlan) {
   const difficulty = getDifficulty(score, config)
-  const halfGap = difficulty.gapHeight / 2
+  const plan = channelPlan || null
+  const baseGapHeight = difficulty.gapHeight + (plan && plan.gapHeightBonus ? plan.gapHeightBonus : 0)
+  const halfGap = baseGapHeight / 2
   const minimum = bounds.top + config.verticalMargin + halfGap
   const maximum = bounds.bottom - config.verticalMargin - halfGap
-  const nextGap = getNextGap(previousObstacle, minimum, maximum, difficulty, random)
+  const nextGap = getNextGap(previousObstacle, minimum, maximum, difficulty, random, plan)
   const gapY = nextGap.gapY
   const decorationSeed = getDecorationSeed(x, gapY)
   const flagSafeMargin = config.flagSafeVerticalMargin || 24
   const flagMaxGapShift = config.flagMaxGapShift || 90
   const isSafeFlagPosition = gapY >= minimum + flagSafeMargin && gapY <= maximum - flagSafeMargin
   const isSafeFlagShift = nextGap.gapShift <= flagMaxGapShift
-  const allowFlag = (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
+  const allowFlag = (!plan || !plan.forbidFlag) &&
+    (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
   const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config, { allowFlag, difficulty })
-  const gapHeight = difficulty.gapHeight + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
+  const gapHeight = baseGapHeight + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
   const finalHalfGap = gapHeight / 2
   const finalGapY = Math.max(
     bounds.top + config.verticalMargin + finalHalfGap,
@@ -81,6 +108,8 @@ function createObstacle(x, bounds, config, random, previousObstacle, score) {
     gapShift: nextGap.gapShift,
     gapDirection: nextGap.gapDirection,
     verticalChallenge: nextGap.verticalChallenge,
+    channelPlan: plan,
+    channelPressure: nextGap.verticalChallenge ? 'vertical' : (styleVariant === 'flagged' ? 'flag' : null),
     width: config.obstacleWidth,
     scored: false,
     styleVariant,
@@ -95,7 +124,8 @@ function seedObstacles(viewportWidth, bounds, config, random, score) {
   const difficulty = getDifficulty(score, config)
   const firstX = Math.max(viewportWidth * 0.78, 310)
   const first = createObstacle(firstX, bounds, config, random, undefined, score)
-  const second = createObstacle(firstX + difficulty.obstacleSpacing, bounds, config, random, first, score)
+  const plan = createChannelPlan(first, difficulty, config, random, score)
+  const second = createObstacle(firstX + plan.spacing, bounds, config, random, first, score, plan)
   return [first, second]
 }
 
@@ -114,8 +144,9 @@ function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, ra
   // Keep one full channel beyond the right edge so pickups and traps are
   // decided off-screen and never pop into view beside the bird.
   if (!last || last.x < viewportWidth + difficulty.obstacleSpacing) {
-    const x = last ? last.x + difficulty.obstacleSpacing : viewportWidth + 40
-    const obstacle = createObstacle(x, bounds, config, random, last, score)
+    const plan = createChannelPlan(last, difficulty, config, random, score)
+    const x = last ? last.x + plan.spacing : viewportWidth + 40
+    const obstacle = createObstacle(x, bounds, config, random, last, score, plan)
     obstacles.push(obstacle)
     spawned.push(obstacle)
   }

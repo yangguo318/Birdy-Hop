@@ -121,6 +121,8 @@ test('trap channel chance and safe-route constraints are deterministic', () => {
   assert.equal(isSafeTrapChannel(previous, next, { safeGap: 96 }), true)
   assert.equal(isSafeTrapChannel(previous, { ...next, gapY: 550 }, { safeGap: 96 }), false)
   assert.equal(isSafeTrapChannel({ ...previous, styleVariant: 'flagged' }, next, { safeGap: 96 }), false)
+  assert.equal(isSafeTrapChannel(previous, { ...next, verticalChallenge: true }, { safeGap: 96 }), false)
+  assert.equal(isSafeTrapChannel(previous, { ...next, channelPlan: { forbidTrap: true } }, { safeGap: 96 }), false)
 })
 
 test('new channel content is created beyond the right edge before it becomes visible', () => {

@@ -7,6 +7,7 @@ const Renderer = require('../game/renderer')
 const { circleIntersectsRect, getCollision, getFlagGeometry } = require('../game/collision')
 const { advanceObstacles, createObstacle, selectObstacleStyle } = require('../game/spawner')
 const { getDifficulty } = require('../game/difficulty')
+const { CHANNEL_PATTERN, createChannelPlan } = require('../game/channel-patterns')
 const {
   PICKUP_TYPE,
   advancePickups,
@@ -310,6 +311,51 @@ test('vertical challenge gaps grow with score, reverse at bounds and never repea
   assert.equal(reversed.verticalChallenge, true)
   assert.equal(reversed.gapDirection, 1)
   assert.ok(reversed.gapY > nearTop.gapY)
+})
+
+test('channel patterns add readable routes and reserve a recovery channel after pressure', () => {
+  const difficulty = getDifficulty(40, CONFIG)
+  const pressured = {
+    gapY: 410,
+    gapHeight: 162,
+    channelPressure: 'trap',
+    channelPlan: { kind: CHANNEL_PATTERN.STEADY }
+  }
+  const recovery = createChannelPlan(pressured, difficulty, CONFIG, () => 0, 40)
+  assert.equal(recovery.kind, CHANNEL_PATTERN.RECOVERY)
+  assert.equal(recovery.spacing, 280)
+  assert.equal(recovery.forceCoins, true)
+  assert.equal(recovery.forbidFlag, true)
+  assert.equal(recovery.forbidTrap, true)
+
+  const start = createChannelPlan({ gapY: 410, channelPlan: null }, difficulty, CONFIG, () => 0, 40)
+  assert.equal(start.kind, CHANNEL_PATTERN.CADENCE)
+  assert.equal(start.spacing, 232)
+  assert.equal(start.gapHeightBonus, 10)
+  assert.equal(start.forbidTrap, true)
+})
+
+test('recovery channels are wide, level, and receive a forced coin route', () => {
+  const bounds = { top: 0, bottom: 820 }
+  const obstacles = [{
+    id: 'obstacle-a',
+    x: 310,
+    width: 48,
+    gapY: 410,
+    gapHeight: 162,
+    styleVariant: 'classic',
+    channelPressure: 'vertical'
+  }]
+  const spawned = advanceObstacles(obstacles, 0, 390, bounds, CONFIG, () => 0, 40)
+  assert.equal(spawned.length, 1)
+  assert.equal(spawned[0].channelPlan.kind, CHANNEL_PATTERN.RECOVERY)
+  assert.equal(spawned[0].x - obstacles[0].x, 280)
+  assert.equal(spawned[0].gapY, obstacles[0].gapY)
+  assert.notEqual(spawned[0].styleVariant, 'flagged')
+
+  const coins = createChannelPickups(obstacles[0], spawned[0], bounds, CONFIG, () => 0, 40, 3, { forceCoins: true })
+  assert.ok(coins.length >= CONFIG.coinRouteMinCount)
+  assert.ok(coins.every((pickup) => pickup.type === PICKUP_TYPE.COIN))
 })
 
 test('coin route probability grows with score and routes follow adjacent gap heights', () => {

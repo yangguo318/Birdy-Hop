@@ -168,10 +168,14 @@ function getItemUnlockScore(type, config) {
   return key && typeof config[key] === 'number' ? config[key] : definition.minimumScore || 0
 }
 
-function createChannelPickups(previousObstacle, nextObstacle, bounds, config, random, score, lives) {
+function createChannelPickups(previousObstacle, nextObstacle, bounds, config, random, score, lives, options) {
   if (!previousObstacle || !nextObstacle || isFlaggedChannel(previousObstacle, nextObstacle)) return []
   const roll = random || Math.random
+  const settings = options || {}
   const currentScore = score || 0
+  if (settings.forceCoins) {
+    return createCoinRoute(previousObstacle, nextObstacle, bounds, config, roll, currentScore, { force: true })
+  }
   const contentRoll = roll()
   const itemChance = getItemChannelChance(currentScore)
   if (contentRoll < itemChance) {
