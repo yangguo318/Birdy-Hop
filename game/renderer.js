@@ -3,6 +3,7 @@
 const { GAME_STATE } = require('./config')
 const { getFlagGeometry } = require('./collision')
 const { getObstacleSolidRects } = require('./obstacle-geometry')
+const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
 const { getTrapGeometry } = require('./trap-motion')
 
 const COLORS = Object.freeze({
@@ -35,6 +36,7 @@ const BIRD_SPRITE = Object.freeze({
 })
 const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 const GAMEPLAY_SPRITES = Object.freeze({
+  goldenEgg: 'assets/items/golden-egg.png',
   'shield-bubble': 'assets/items/shield-bubble.png',
   'light-feather': 'assets/items/light-feather.png',
   hourglass: 'assets/items/hourglass.png',
@@ -60,6 +62,25 @@ const GAMEPLAY_SPRITES = Object.freeze({
   'headwind-cloud': 'assets/traps/headwind-cloud.png',
   'falling-boulder': 'assets/traps/falling-boulder.png'
 })
+
+const PICKUP_SPRITE_TYPES = Object.freeze([
+  'coin',
+  'goldenEgg',
+  'magnet',
+  'shield-bubble',
+  'light-feather',
+  'hourglass',
+  'ghost-mask',
+  'shrink-moon',
+  'updraft',
+  'lightning',
+  'spring-shoe',
+  'double-star',
+  'portal',
+  'rainbow-ring',
+  'lucky-chest',
+  'victory-crown'
+])
 
 function roundedRect(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2)
@@ -420,6 +441,7 @@ class Renderer {
     this.drawLives(engine, layout)
     this.drawCoinCounter(engine, layout)
     this.drawActiveEffectCounter(engine, layout)
+    this.drawComboCounter(engine, layout)
   }
 
   drawCoinCounter(engine, layout) {
@@ -448,19 +470,9 @@ class Renderer {
 
   drawActiveEffectCounter(engine, layout) {
     const effects = engine.activeEffects || {}
-    let remaining = effects.magnetRemaining
-    let type = 'magnet'
-    if (effects.shieldHits > 0) {
-      remaining = 0
-      type = 'shield-bubble'
-    } else if (effects.lightFeatherRemaining > 0) {
-      remaining = effects.lightFeatherRemaining
-      type = 'light-feather'
-    } else if (effects.hourglassRemaining > 0) {
-      remaining = effects.hourglassRemaining
-      type = 'hourglass'
-    }
-    if (!(remaining > 0) && type !== 'shield-bubble') return
+    const active = getPrimaryActiveEffect(effects)
+    if (!active) return
+    const { type, remaining } = active
     const ctx = this.ctx
     const scale = layout.scale
     const x = 80 * scale
@@ -476,7 +488,9 @@ class Renderer {
     ctx.stroke()
     ctx.save()
     ctx.translate(x + 14 * scale, y + 12.5 * scale)
-    if (type === 'magnet') this.drawMagnetPickupGlyph(7 * scale, scale)
+    const sprite = this.sprites[type]
+    if (sprite) ctx.drawImage(sprite, -8 * scale, -8 * scale, 16 * scale, 16 * scale)
+    else if (type === 'magnet') this.drawMagnetPickupGlyph(7 * scale, scale)
     else if (type === 'shield-bubble') this.drawShieldPickupGlyph(7 * scale, scale)
     else if (type === 'light-feather') this.drawFeatherPickupGlyph(7 * scale, scale)
     else this.drawHourglassPickupGlyph(7 * scale, scale)
@@ -486,6 +500,32 @@ class Renderer {
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
     ctx.fillText(type === 'shield-bubble' ? `${effects.shieldHits}` : `${Math.ceil(remaining)}s`, x + 27 * scale, y + height / 2 + 0.5 * scale)
+    ctx.restore()
+  }
+
+  drawComboCounter(engine, layout) {
+    if (!engine.comboMultiplier || engine.comboMultiplier <= 1 || !(engine.comboRemaining > 0)) return
+    const ctx = this.ctx
+    const scale = layout.scale
+    const x = 145 * scale
+    const y = layout.statsY + 51 * scale
+    const width = 58 * scale
+    const height = 26 * scale
+    ctx.save()
+    roundedRect(ctx, x, y, width, height, 8 * scale)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    const spark = this.sprites['combo-spark']
+    if (spark) ctx.drawImage(spark, x + 4 * scale, y + 4 * scale, 18 * scale, 18 * scale)
+    else this.drawMiniCoin(x + 13 * scale, y + height / 2, 6 * scale)
+    ctx.fillStyle = COLORS.coral
+    ctx.font = `900 ${14 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(`x${engine.comboMultiplier}`, x + 25 * scale, y + height / 2 + 0.5 * scale)
     ctx.restore()
   }
 
@@ -806,7 +846,13 @@ class Renderer {
     }
     this.drawActiveEffectAura(engine, layout, engine.elapsedSeconds)
     if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
-    else this.drawBird(engine.bird, engine.elapsedSeconds, engine.lastFlapElapsed, engine.state, scale)
+    else this.drawBird(
+      engine.bird,
+      engine.elapsedSeconds,
+      engine.lastFlapElapsed,
+      engine.state,
+      scale * getBirdRadiusMultiplier(engine.activeEffects, engine.config)
+    )
     ctx.restore()
 
     if (!layout.fullscreen) {
@@ -894,7 +940,7 @@ class Renderer {
   }
 
   drawPickup(pickup, layout, elapsedSeconds, config) {
-    if (!pickup || !['coin', 'goldenEgg', 'magnet', 'shield-bubble', 'light-feather', 'hourglass'].includes(pickup.type)) return
+    if (!pickup || !PICKUP_SPRITE_TYPES.includes(pickup.type)) return
     const ctx = this.ctx
     const scale = layout.scale
     const duration = pickup.type === 'coin'
@@ -920,14 +966,15 @@ class Renderer {
 
     const sprite = this.sprites[pickup.type]
     if (!pickup.collected) this.drawPickupMotionAccent(pickup.type, radius, elapsedSeconds, phase, scale)
-    if (sprite && pickup.type !== 'coin' && pickup.type !== 'goldenEgg') {
+    if (sprite && pickup.type !== 'coin') {
       ctx.drawImage(sprite, -radius, -radius, radius * 2, radius * 2)
     } else if (pickup.type === 'coin') this.drawCoinPickupGlyph(radius, scale)
     else if (pickup.type === 'goldenEgg') this.drawGoldenEggPickupGlyph(radius, scale)
     else if (pickup.type === 'magnet') this.drawMagnetPickupGlyph(radius, scale)
     else if (pickup.type === 'shield-bubble') this.drawShieldPickupGlyph(radius, scale)
     else if (pickup.type === 'light-feather') this.drawFeatherPickupGlyph(radius, scale)
-    else this.drawHourglassPickupGlyph(radius, scale)
+    else if (pickup.type === 'hourglass') this.drawHourglassPickupGlyph(radius, scale)
+    else this.drawSpecialPickupFallback(pickup.type, radius, scale)
 
     if (pickup.collected) this.drawPickupBurst(radius, progress, scale)
     ctx.restore()
@@ -977,6 +1024,31 @@ class Renderer {
       ctx.lineWidth = 1.4 * scale
       ctx.beginPath()
       ctx.arc(0, 0, radius * 1.25, cycle, cycle + Math.PI * 0.72)
+      ctx.stroke()
+    } else if (type === 'ghost-mask' || type === 'shrink-moon') {
+      ctx.strokeStyle = type === 'ghost-mask' ? COLORS.white : COLORS.yellow
+      ctx.globalAlpha = 0.45
+      ctx.lineWidth = 1.4 * scale
+      ctx.setLineDash([3 * scale, 3 * scale])
+      ctx.beginPath()
+      ctx.arc(0, 0, radius * (1.18 + Math.sin(cycle) * 0.08), 0, Math.PI * 2)
+      ctx.stroke()
+    } else if (type === 'portal' || type === 'rainbow-ring') {
+      ctx.strokeStyle = type === 'portal' ? COLORS.blue : COLORS.coral
+      ctx.globalAlpha = 0.48
+      ctx.lineWidth = 1.6 * scale
+      ctx.beginPath()
+      ctx.arc(0, 0, radius * 1.25, cycle, cycle + Math.PI * 1.35)
+      ctx.stroke()
+    } else if (type === 'lightning') {
+      ctx.strokeStyle = COLORS.yellow
+      ctx.globalAlpha = 0.55
+      ctx.lineWidth = 1.7 * scale
+      ctx.beginPath()
+      ctx.moveTo(-radius * 0.75, -radius * 0.1)
+      ctx.lineTo(-radius * 0.25, -radius * 0.42)
+      ctx.lineTo(radius * 0.08, -radius * 0.06)
+      ctx.lineTo(radius * 0.62, -radius * 0.42)
       ctx.stroke()
     }
     ctx.restore()
@@ -1177,6 +1249,123 @@ class Renderer {
     ctx.restore()
   }
 
+  drawSpecialPickupFallback(type, radius, scale) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2 * scale
+    ctx.lineJoin = 'round'
+    if (type === 'ghost-mask') {
+      ctx.fillStyle = COLORS.cream
+      ctx.beginPath()
+      ctx.ellipse(0, 0, radius * 0.78, radius * 0.9, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = COLORS.blue
+      ;[-0.28, 0.28].forEach((x) => {
+        ctx.beginPath()
+        ctx.ellipse(x * radius, -radius * 0.06, radius * 0.15, radius * 0.22, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+      })
+    } else if (type === 'shrink-moon') {
+      ctx.fillStyle = COLORS.yellow
+      ctx.beginPath()
+      ctx.arc(0, 0, radius * 0.82, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = COLORS.sky
+      ctx.beginPath()
+      ctx.arc(radius * 0.36, -radius * 0.16, radius * 0.72, 0, Math.PI * 2)
+      ctx.fill()
+    } else if (type === 'updraft') {
+      ctx.strokeStyle = COLORS.blue
+      ctx.lineWidth = 2.5 * scale
+      for (let index = 0; index < 3; index += 1) {
+        const y = (index - 1) * radius * 0.34
+        ctx.beginPath()
+        ctx.moveTo(-radius * 0.7, y + radius * 0.16)
+        ctx.bezierCurveTo(-radius * 0.15, y - radius * 0.35, radius * 0.15, y + radius * 0.35, radius * 0.72, y - radius * 0.14)
+        ctx.stroke()
+      }
+    } else if (type === 'lightning') {
+      ctx.fillStyle = COLORS.yellow
+      ctx.beginPath()
+      ctx.moveTo(radius * 0.08, -radius)
+      ctx.lineTo(-radius * 0.58, radius * 0.04)
+      ctx.lineTo(-radius * 0.05, radius * 0.04)
+      ctx.lineTo(-radius * 0.2, radius)
+      ctx.lineTo(radius * 0.62, -radius * 0.17)
+      ctx.lineTo(radius * 0.15, -radius * 0.17)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    } else if (type === 'spring-shoe') {
+      ctx.strokeStyle = COLORS.blue
+      ctx.lineWidth = 2.5 * scale
+      ctx.beginPath()
+      ctx.moveTo(-radius * 0.55, -radius * 0.66)
+      ctx.lineTo(radius * 0.44, -radius * 0.66)
+      ctx.lineTo(radius * 0.54, radius * 0.02)
+      ctx.lineTo(-radius * 0.38, radius * 0.14)
+      ctx.closePath()
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(-radius * 0.45, radius * 0.3)
+      ctx.lineTo(radius * 0.38, radius * 0.3)
+      ctx.lineTo(-radius * 0.28, radius * 0.57)
+      ctx.lineTo(radius * 0.48, radius * 0.57)
+      ctx.lineTo(-radius * 0.18, radius * 0.84)
+      ctx.stroke()
+    } else if (type === 'double-star') {
+      drawStarPath(ctx, -radius * 0.24, radius * 0.08, radius * 0.64, radius * 0.26)
+      ctx.fillStyle = COLORS.yellow
+      ctx.fill()
+      ctx.stroke()
+      drawStarPath(ctx, radius * 0.42, -radius * 0.4, radius * 0.38, radius * 0.16)
+      ctx.fillStyle = COLORS.coral
+      ctx.fill()
+      ctx.stroke()
+    } else if (type === 'portal' || type === 'rainbow-ring') {
+      ctx.lineWidth = 3 * scale
+      ctx.strokeStyle = type === 'portal' ? COLORS.blue : COLORS.coral
+      ctx.beginPath()
+      ctx.arc(0, 0, radius * 0.76, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.strokeStyle = type === 'portal' ? COLORS.yellow : COLORS.blue
+      ctx.beginPath()
+      ctx.arc(0, 0, radius * 0.44, 0, Math.PI * 2)
+      ctx.stroke()
+    } else if (type === 'lucky-chest') {
+      ctx.fillStyle = COLORS.cream
+      roundedRect(ctx, -radius * 0.82, -radius * 0.1, radius * 1.64, radius * 0.76, radius * 0.12)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = COLORS.coral
+      roundedRect(ctx, -radius * 0.78, -radius * 0.58, radius * 1.56, radius * 0.55, radius * 0.2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = COLORS.yellow
+      roundedRect(ctx, -radius * 0.14, -radius * 0.08, radius * 0.28, radius * 0.46, radius * 0.08)
+      ctx.fill()
+      ctx.stroke()
+    } else {
+      ctx.fillStyle = COLORS.yellow
+      ctx.beginPath()
+      ctx.moveTo(-radius * 0.72, radius * 0.46)
+      ctx.lineTo(-radius * 0.64, -radius * 0.44)
+      ctx.lineTo(-radius * 0.25, -radius * 0.06)
+      ctx.lineTo(0, -radius * 0.64)
+      ctx.lineTo(radius * 0.28, -radius * 0.06)
+      ctx.lineTo(radius * 0.68, -radius * 0.44)
+      ctx.lineTo(radius * 0.78, radius * 0.46)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
   drawPickupBurst(radius, progress, scale) {
     const ctx = this.ctx
     ctx.strokeStyle = COLORS.cream
@@ -1215,7 +1404,8 @@ class Renderer {
   drawActiveEffectAura(engine, layout, elapsedSeconds) {
     const effects = engine.activeEffects || {}
     if (!engine.bird || engine.state === GAME_STATE.REVIVING) return
-    if (!(effects.shieldHits > 0 || effects.lightFeatherRemaining > 0 || effects.hourglassRemaining > 0)) return
+    const active = getPrimaryActiveEffect(effects)
+    if (!active) return
     const ctx = this.ctx
     const scale = layout.scale
     const pulse = (Math.sin((elapsedSeconds || 0) * 5) + 1) / 2
@@ -1223,7 +1413,7 @@ class Renderer {
     ctx.translate(engine.bird.x, engine.bird.y)
     ctx.lineWidth = 2 * scale
     ctx.globalAlpha = 0.55
-    if (effects.shieldHits > 0) {
+    if (active.type === 'shield-bubble') {
       ctx.strokeStyle = COLORS.blue
       ctx.globalAlpha = 0.62 + pulse * 0.2
       ctx.beginPath()
@@ -1234,7 +1424,7 @@ class Renderer {
       ctx.beginPath()
       ctx.arc(0, 0, (42 - pulse * 3) * scale, -0.45, Math.PI * 0.95)
       ctx.stroke()
-    } else if (effects.lightFeatherRemaining > 0) {
+    } else if (active.type === 'light-feather' || active.type === 'updraft') {
       ctx.strokeStyle = COLORS.white
       for (let index = 0; index < 3; index += 1) {
         ctx.beginPath()
@@ -1242,10 +1432,32 @@ class Renderer {
         ctx.lineTo((index - 1) * 10 * scale - 8 * scale, 28 * scale)
         ctx.stroke()
       }
-    } else {
+    } else if (active.type === 'hourglass') {
       ctx.strokeStyle = COLORS.yellow
       ctx.beginPath()
       ctx.arc(0, 0, 31 * scale, 0, Math.PI * 2)
+      ctx.stroke()
+    } else if (active.type === 'ghost-mask') {
+      ctx.strokeStyle = COLORS.white
+      ctx.globalAlpha = 0.6
+      ctx.setLineDash([5 * scale, 4 * scale])
+      ctx.beginPath()
+      ctx.arc(0, 0, 34 * scale, elapsedSeconds * 2, elapsedSeconds * 2 + Math.PI * 1.55)
+      ctx.stroke()
+    } else if (active.type === 'lightning') {
+      ctx.strokeStyle = COLORS.yellow
+      ctx.globalAlpha = 0.75
+      ctx.beginPath()
+      ctx.moveTo(-24 * scale, -22 * scale)
+      ctx.lineTo(-4 * scale, -4 * scale)
+      ctx.lineTo(-12 * scale, 4 * scale)
+      ctx.lineTo(23 * scale, 23 * scale)
+      ctx.stroke()
+    } else {
+      ctx.strokeStyle = active.type === 'rainbow-ring' ? COLORS.coral : COLORS.blue
+      ctx.globalAlpha = 0.65
+      ctx.beginPath()
+      ctx.arc(0, 0, 33 * scale, 0, Math.PI * 2)
       ctx.stroke()
     }
     ctx.restore()
@@ -1259,6 +1471,7 @@ class Renderer {
     const pulse = (Math.sin((elapsedSeconds || 0) * 8 + (trap.phase || 0) * Math.PI * 2) + 1) / 2
     const sprite = this.sprites[trap.type]
     ctx.save()
+    if (trap.disabled) ctx.globalAlpha = 0.28
     if (sprite) {
       this.drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds)
       if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse)

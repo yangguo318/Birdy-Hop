@@ -1,12 +1,59 @@
 'use strict'
 
+const { ITEM_DEFINITIONS } = require('./items')
+
 const PICKUP_TYPE = Object.freeze({
   COIN: 'coin',
   GOLDEN_EGG: 'goldenEgg',
   MAGNET: 'magnet',
   SHIELD_BUBBLE: 'shield-bubble',
   LIGHT_FEATHER: 'light-feather',
-  HOURGLASS: 'hourglass'
+  HOURGLASS: 'hourglass',
+  GHOST_MASK: 'ghost-mask',
+  SHRINK_MOON: 'shrink-moon',
+  UPDRAFT: 'updraft',
+  LIGHTNING: 'lightning',
+  SPRING_SHOE: 'spring-shoe',
+  DOUBLE_STAR: 'double-star',
+  PORTAL: 'portal',
+  RAINBOW_RING: 'rainbow-ring',
+  LUCKY_CHEST: 'lucky-chest',
+  VICTORY_CROWN: 'victory-crown'
+})
+
+const ITEM_SPAWN_ORDER = Object.freeze([
+  PICKUP_TYPE.GOLDEN_EGG,
+  PICKUP_TYPE.MAGNET,
+  PICKUP_TYPE.SHIELD_BUBBLE,
+  PICKUP_TYPE.LIGHT_FEATHER,
+  PICKUP_TYPE.HOURGLASS,
+  PICKUP_TYPE.GHOST_MASK,
+  PICKUP_TYPE.SHRINK_MOON,
+  PICKUP_TYPE.UPDRAFT,
+  PICKUP_TYPE.LIGHTNING,
+  PICKUP_TYPE.SPRING_SHOE,
+  PICKUP_TYPE.DOUBLE_STAR,
+  PICKUP_TYPE.PORTAL,
+  PICKUP_TYPE.RAINBOW_RING,
+  PICKUP_TYPE.LUCKY_CHEST,
+  PICKUP_TYPE.VICTORY_CROWN
+])
+
+const ITEM_UNLOCK_CONFIG_KEYS = Object.freeze({
+  'shield-bubble': 'shieldUnlockScore',
+  'light-feather': 'lightFeatherUnlockScore',
+  hourglass: 'hourglassUnlockScore',
+  magnet: 'magnetUnlockScore',
+  'ghost-mask': 'ghostMaskUnlockScore',
+  'shrink-moon': 'shrinkMoonUnlockScore',
+  updraft: 'updraftUnlockScore',
+  lightning: 'lightningUnlockScore',
+  'spring-shoe': 'springShoeUnlockScore',
+  'double-star': 'doubleStarUnlockScore',
+  portal: 'portalUnlockScore',
+  'rainbow-ring': 'rainbowRingUnlockScore',
+  'lucky-chest': 'luckyChestUnlockScore',
+  'victory-crown': 'victoryCrownUnlockScore'
 })
 
 function getCoinRouteChance(score) {
@@ -89,24 +136,36 @@ function createCoinRoute(previousObstacle, nextObstacle, bounds, config, random,
 
 function createItemPickup(type, previousObstacle, nextObstacle, bounds, config) {
   if (!previousObstacle || !nextObstacle || isFlaggedChannel(previousObstacle, nextObstacle)) return null
+  const definition = ITEM_DEFINITIONS[type] || {}
   const radius = type === PICKUP_TYPE.SHIELD_BUBBLE
     ? config.shieldItemRadius || 20
     : type === PICKUP_TYPE.LIGHT_FEATHER
       ? config.featherItemRadius || 16
       : type === PICKUP_TYPE.HOURGLASS
         ? config.hourglassItemRadius || 16
-        : config.itemRadius || 15
+        : definition.portal || type === PICKUP_TYPE.LUCKY_CHEST || type === PICKUP_TYPE.VICTORY_CROWN
+          ? config.largeItemRadius || 20
+          : config.specialItemRadius || config.itemRadius || 15
   const geometry = getRouteGeometry(previousObstacle, nextObstacle, bounds, radius)
   return {
     type,
     x: (previousObstacle.x + previousObstacle.width + nextObstacle.x) / 2,
     y: getRouteY(geometry, 0.5),
+    targetY: clamp(nextObstacle.gapY, geometry.safeTop, geometry.safeBottom),
+    targetGapHeight: nextObstacle.gapHeight,
     radius,
     routeShape: geometry.shape,
     phase: (nextObstacle.decorationSeed || 0) * Math.PI,
     collected: false,
     collectElapsed: 0
   }
+}
+
+function getItemUnlockScore(type, config) {
+  const definition = ITEM_DEFINITIONS[type]
+  if (!definition) return Infinity
+  const key = ITEM_UNLOCK_CONFIG_KEYS[type]
+  return key && typeof config[key] === 'number' ? config[key] : definition.minimumScore || 0
 }
 
 function createChannelPickups(previousObstacle, nextObstacle, bounds, config, random, score, lives) {
@@ -116,12 +175,10 @@ function createChannelPickups(previousObstacle, nextObstacle, bounds, config, ra
   const contentRoll = roll()
   const itemChance = getItemChannelChance(currentScore)
   if (contentRoll < itemChance) {
-    const eligibleTypes = []
-    if (lives < (config.initialLives || 3)) eligibleTypes.push(PICKUP_TYPE.GOLDEN_EGG)
-    if (currentScore >= (config.magnetUnlockScore || 10)) eligibleTypes.push(PICKUP_TYPE.MAGNET)
-    if (currentScore >= (config.shieldUnlockScore || 8)) eligibleTypes.push(PICKUP_TYPE.SHIELD_BUBBLE)
-    if (currentScore >= (config.lightFeatherUnlockScore || 12)) eligibleTypes.push(PICKUP_TYPE.LIGHT_FEATHER)
-    if (currentScore >= (config.hourglassUnlockScore || 16)) eligibleTypes.push(PICKUP_TYPE.HOURGLASS)
+    const eligibleTypes = ITEM_SPAWN_ORDER.filter((type) => {
+      if (type === PICKUP_TYPE.GOLDEN_EGG && lives >= (config.initialLives || 3)) return false
+      return currentScore >= getItemUnlockScore(type, config)
+    })
     if (eligibleTypes.length) {
       const typeIndex = eligibleTypes.length === 1 ? 0 : Math.floor(roll() * eligibleTypes.length)
       const pickup = createItemPickup(eligibleTypes[typeIndex], previousObstacle, nextObstacle, bounds, config)
@@ -213,6 +270,7 @@ module.exports = {
   createChannelPickups,
   createCoinRoute,
   createItemPickup,
+  getItemUnlockScore,
   getCoinRouteChance,
   getItemChannelChance,
   seedChannelPickups,

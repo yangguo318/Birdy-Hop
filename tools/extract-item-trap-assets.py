@@ -40,6 +40,10 @@ TRAP_CELLS = {
     "falling-boulder.png": (2, 1),
 }
 
+BONUS_CELLS = {
+    "golden-egg.png": (2, 0),
+}
+
 
 def color_distance(first: tuple[int, int, int], second: tuple[int, int, int]) -> float:
     return sum((first[index] - second[index]) ** 2 for index in range(3)) ** 0.5
@@ -132,14 +136,22 @@ def extract_grid(source: Path, cells: dict[str, tuple[int, int]], rows: int, out
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Extract transparent Birdy Hop item and trap sprites from reference grids.")
-    parser.add_argument("--items-source", required=True, type=Path)
-    parser.add_argument("--score-source", required=True, type=Path)
-    parser.add_argument("--traps-source", required=True, type=Path)
+    parser.add_argument("--items-source", type=Path)
+    parser.add_argument("--score-source", type=Path)
+    parser.add_argument("--traps-source", type=Path)
+    parser.add_argument("--bonus-source", type=Path)
     parser.add_argument("--output-root", default=Path("assets"), type=Path)
     args = parser.parse_args()
-    extract_grid(args.items_source, ITEM_CELLS, 3, args.output_root / "items")
-    extract_grid(args.score_source, SCORE_CELLS, 3, args.output_root / "items")
-    extract_grid(args.traps_source, TRAP_CELLS, 2, args.output_root / "traps")
+    if not any((args.items_source, args.score_source, args.traps_source, args.bonus_source)):
+        parser.error("at least one source image is required")
+    if args.items_source:
+        extract_grid(args.items_source, ITEM_CELLS, 3, args.output_root / "items")
+    if args.score_source:
+        extract_grid(args.score_source, SCORE_CELLS, 3, args.output_root / "items")
+    if args.traps_source:
+        extract_grid(args.traps_source, TRAP_CELLS, 2, args.output_root / "traps")
+    if args.bonus_source:
+        extract_grid(args.bonus_source, BONUS_CELLS, 2, args.output_root / "items")
 
 
 if __name__ == "__main__":

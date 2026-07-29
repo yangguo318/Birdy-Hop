@@ -5,8 +5,20 @@ const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
 const Renderer = require('../game/renderer')
 const { CONFIG, GAME_STATE } = require('../game/config')
-const { applyItemEffect, consumeShield, createActiveEffects, getGravityMultiplier, getObstacleSpeedMultiplier, updateActiveEffects } = require('../game/item-effects')
-const { createItemPickup } = require('../game/pickups')
+const {
+  applyItemEffect,
+  consumeShield,
+  createActiveEffects,
+  getBirdRadiusMultiplier,
+  getCoinMultiplier,
+  getFlapVelocityMultiplier,
+  getGravityMultiplier,
+  getObstacleSpeedMultiplier,
+  getPrimaryActiveEffect,
+  updateActiveEffects
+} = require('../game/item-effects')
+const { ITEM_DEFINITIONS } = require('../game/items')
+const { PICKUP_TYPE, createChannelPickups, createItemPickup, getItemUnlockScore } = require('../game/pickups')
 const { createTrapForChannel, getTrapChannelChance, isSafeTrapChannel } = require('../game/trap-spawner')
 const { advanceTraps, getTrapGeometry } = require('../game/trap-motion')
 const { getTrapCollision } = require('../game/trap-collision')
@@ -60,6 +72,45 @@ test('shield consumes one collision and applies a short collision cooldown', () 
   assert.equal(effects.shieldHits, 0)
   assert.equal(effects.shieldCooldownRemaining, 0.25)
   assert.equal(consumeShield(effects, CONFIG), false)
+})
+
+test('second-wave item definitions unlock in score order and refresh their effects', () => {
+  const expected = [
+    'ghost-mask', 'shrink-moon', 'updraft', 'lightning', 'spring-shoe',
+    'double-star', 'portal', 'rainbow-ring', 'lucky-chest', 'victory-crown'
+  ]
+  expected.forEach((type) => assert.ok(ITEM_DEFINITIONS[type]))
+  assert.equal(getItemUnlockScore('ghost-mask', CONFIG), 18)
+  assert.equal(getItemUnlockScore('victory-crown', CONFIG), 68)
+  const channel = createChannel()
+  const crown = createChannelPickups(
+    channel[0],
+    channel[1],
+    { top: 0, bottom: 820 },
+    CONFIG,
+    (() => {
+      const rolls = [0, 0.999]
+      return () => rolls.shift()
+    })(),
+    68,
+    3
+  )
+  assert.equal(crown[0].type, PICKUP_TYPE.VICTORY_CROWN)
+
+  const effects = createActiveEffects()
+  applyItemEffect(effects, 'ghost-mask', CONFIG)
+  applyItemEffect(effects, 'shrink-moon', CONFIG)
+  applyItemEffect(effects, 'updraft', CONFIG)
+  applyItemEffect(effects, 'spring-shoe', CONFIG)
+  applyItemEffect(effects, 'double-star', CONFIG)
+  assert.equal(effects.ghostMaskRemaining, CONFIG.ghostMaskDuration)
+  assert.equal(getBirdRadiusMultiplier(effects, CONFIG), CONFIG.shrinkMoonRadiusMultiplier)
+  assert.equal(getGravityMultiplier(effects, CONFIG), CONFIG.updraftGravityMultiplier)
+  assert.equal(getFlapVelocityMultiplier(effects, CONFIG), CONFIG.springShoeFlapMultiplier)
+  assert.equal(getCoinMultiplier(effects), 2)
+  assert.equal(getPrimaryActiveEffect(effects).type, 'ghost-mask')
+  updateActiveEffects(effects, CONFIG.ghostMaskDuration)
+  assert.equal(effects.ghostMaskRemaining, 0)
 })
 
 test('trap channel chance and safe-route constraints are deterministic', () => {
@@ -184,6 +235,100 @@ test('engine applies new pickup effects and freezes them while paused', () => {
   assert.equal(engine.activeEffects.lightFeatherRemaining, remaining)
 })
 
+test('new items alter collision, flight, traps and portal position', () => {
+  const engine = new GameEngine({ random: () => 0.9 })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  engine.obstacles = [{ x: engine.bird.x - 10, gapY: 520, gapHeight: 180, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.bird.y = 200
+  engine.activeEffects.ghostMaskRemaining = 1
+  engine.update(0)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+  engine.activeEffects.ghostMaskRemaining = 0
+  engine.update(0)
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+
+  engine.reset()
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  engine.obstacles = [{ x: 500, gapY: 410, gapHeight: 700, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.pickups = [{ type: PICKUP_TYPE.UPDRAFT, x: engine.bird.x, y: engine.bird.y, radius: 16, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.activeEffects.updraftRemaining, CONFIG.updraftDuration)
+  assert.ok(engine.bird.velocityY <= -290)
+  engine.pickups = [{ type: PICKUP_TYPE.SHRINK_MOON, x: engine.bird.x, y: engine.bird.y, radius: 16, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.bird.radius, CONFIG.birdRadius * CONFIG.shrinkMoonRadiusMultiplier)
+  engine.activeEffects.springShoeRemaining = 1
+  engine.tap()
+  assert.equal(engine.bird.velocityY, CONFIG.flapVelocity * CONFIG.springShoeFlapMultiplier)
+
+  const channel = createChannel()
+  const trap = createTrapForChannel(channel[0], channel[1], { top: 0, bottom: 820 }, CONFIG, () => 0, 20, { force: true, type: 'windmill' })
+  trap.state = 'active'
+  trap.active = true
+  trap.x = engine.bird.x
+  engine.obstacles = []
+  engine.traps = [trap]
+  engine.bird.y = getTrapGeometry(trap).y
+  engine.activeEffects.lightningRemaining = 1
+  engine.update(0)
+  assert.equal(trap.disabled, true)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+
+  engine.activeEffects.lightningRemaining = 0
+  trap.disabled = false
+  engine.pickups = [{ type: PICKUP_TYPE.LIGHTNING, x: engine.bird.x, y: engine.bird.y, radius: 16, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(trap.disabled, true)
+  assert.equal(engine.state, GAME_STATE.PLAYING)
+
+  engine.traps = []
+  engine.pickups = [{ type: PICKUP_TYPE.PORTAL, x: engine.bird.x, y: engine.bird.y, radius: 20, targetY: 600, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.bird.y, 600)
+})
+
+test('rainbow rewards clears while chest, crown and combo reward collection', () => {
+  const engine = new GameEngine({ random: () => 0.99 })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  engine.activeEffects.rainbowRingRemaining = 1
+  engine.obstacles = [{ x: engine.bird.x - 60, gapY: 410, gapHeight: 700, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.update(0)
+  assert.equal(engine.score, 1)
+  assert.equal(engine.runCoins, CONFIG.rainbowRingCoinBonus)
+
+  engine.obstacles = [{ x: 500, gapY: 410, gapHeight: 700, width: 48, scored: false, styleVariant: 'classic' }]
+  engine.pickups = [{ type: PICKUP_TYPE.LUCKY_CHEST, x: engine.bird.x, y: engine.bird.y, radius: 20, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.runCoins, CONFIG.rainbowRingCoinBonus + CONFIG.luckyChestCoinReward)
+
+  engine.pickups = [{ type: PICKUP_TYPE.VICTORY_CROWN, x: engine.bird.x, y: engine.bird.y, radius: 20, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.score, 1 + ITEM_DEFINITIONS['victory-crown'].scoreBonus)
+  assert.equal(engine.runCoins, CONFIG.rainbowRingCoinBonus + CONFIG.luckyChestCoinReward + ITEM_DEFINITIONS['victory-crown'].coinBonus)
+
+  engine.score = CONFIG.comboUnlockScore
+  engine.activeEffects.rainbowRingRemaining = 0
+  engine.pickups = Array.from({ length: 4 }, () => ({
+    type: PICKUP_TYPE.COIN,
+    x: engine.bird.x,
+    y: engine.bird.y,
+    radius: CONFIG.coinRadius,
+    collected: false,
+    collectElapsed: 0
+  }))
+  const beforeCombo = engine.runCoins
+  engine.update(0)
+  assert.equal(engine.comboMultiplier, 2)
+  assert.equal(engine.runCoins - beforeCombo, 5)
+  engine.activeEffects.doubleStarRemaining = 1
+  engine.pickups = [{ type: PICKUP_TYPE.COIN, x: engine.bird.x, y: engine.bird.y, radius: CONFIG.coinRadius, collected: false, collectElapsed: 0 }]
+  engine.update(0)
+  assert.equal(engine.runCoins - beforeCombo, 9)
+})
+
 test('shield prevents the first trap collision from consuming a life', () => {
   const engine = new GameEngine({ random: () => 0.9 })
   engine.setViewport(390, 0, 820)
@@ -214,7 +359,7 @@ test('renderer draws new pickups, traps and effect aura with fallback canvas gly
   })
   const renderer = new Renderer(context, 390, 844)
   const layout = renderer.getLayout(GAME_STATE.PLAYING)
-  ;['shield-bubble', 'light-feather', 'hourglass'].forEach((type) => {
+  ;['shield-bubble', 'light-feather', 'hourglass', 'ghost-mask', 'shrink-moon', 'updraft', 'lightning', 'spring-shoe', 'double-star', 'portal', 'rainbow-ring', 'lucky-chest', 'victory-crown'].forEach((type) => {
     renderer.drawPickup({ type, x: 180, y: 360, radius: 12, phase: 0, collected: false, collectElapsed: 0 }, layout, 1, CONFIG)
   })
   const channel = createChannel()
@@ -246,12 +391,14 @@ test('renderer loads cropped item and trap sprites and calls them when available
   })
   assert.equal(images[0].src, '/assets/bird-flap.png')
   images[0].onload()
-  assert.equal(images.length, 25)
+  assert.equal(images.length, 26)
   images.slice(1).forEach((image) => image.onload())
   assert.ok(renderer.sprites['shield-bubble'])
+  assert.ok(renderer.sprites.goldenEgg)
   assert.ok(renderer.sprites['electric-gate'])
   const layout = renderer.getLayout(GAME_STATE.PLAYING)
   renderer.drawPickup({ type: 'shield-bubble', x: 180, y: 360, radius: 12, phase: 0, collected: false, collectElapsed: 0 }, layout, 1, CONFIG)
+  renderer.drawPickup({ type: PICKUP_TYPE.GOLDEN_EGG, x: 210, y: 360, radius: 12, phase: 0, collected: false, collectElapsed: 0 }, layout, 1, CONFIG)
   const channel = createChannel()
   const trap = createTrapForChannel(channel[0], channel[1], { top: 0, bottom: 820 }, CONFIG, () => 0, 20, { force: true, type: 'electric-gate' })
   trap.state = 'active'
