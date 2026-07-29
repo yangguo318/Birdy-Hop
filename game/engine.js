@@ -263,9 +263,14 @@ class GameEngine {
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
         this.reviveObstacle = collision.obstacle || null
-        this.reviveTrap = collision.trap || null
-        this.bird.y = collision.obstacle
-          ? collision.obstacle.gapY
+        this.reviveTrap = collision.trap || (collision.obstacle && collision.obstacle.trapId
+          ? this.traps.find((trap) => trap.id === collision.obstacle.trapId) || null
+          : null)
+        const bypass = collision.obstacle && collision.obstacle.electricGateBypass
+        this.bird.y = bypass
+          ? bypass.y + bypass.height / 2
+          : collision.obstacle
+            ? collision.obstacle.gapY
           : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
         this.bird.velocityY = 0
         this.bird.rotation = 0

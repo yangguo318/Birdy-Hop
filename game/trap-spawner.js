@@ -1,6 +1,7 @@
 'use strict'
 
 const { TRAP_DEFINITIONS } = require('./trap-config')
+const { getElectricGateBypass } = require('./obstacle-geometry')
 
 function getTrapChannelChance(score) {
   if (score < 8) return 0
@@ -34,19 +35,23 @@ function createTrapForChannel(previousObstacle, nextObstacle, bounds, config, ra
   const type = settings.type || getTrapType(currentScore, roll)
   const definition = TRAP_DEFINITIONS[type]
   if (!definition || !isSafeTrapChannel(previousObstacle, nextObstacle, definition)) return null
+  const electricGateBypass = type === 'electric-gate'
+    ? getElectricGateBypass(nextObstacle, bounds, definition)
+    : null
+  if (type === 'electric-gate' && !electricGateBypass) return null
   const gapY = (previousObstacle.gapY + nextObstacle.gapY) / 2
   const gapHeight = Math.min(previousObstacle.gapHeight, nextObstacle.gapHeight)
-  const side = roll() < 0.5 ? 'top' : 'bottom'
+  const channelCenterX = (previousObstacle.x + previousObstacle.width + nextObstacle.x) / 2
   const trap = {
     id: `trap-${nextObstacle.id || Math.round(nextObstacle.x)}-${type}`,
     type,
     obstacleId: nextObstacle.id,
     obstacle: nextObstacle,
-    x: (previousObstacle.x + previousObstacle.width + nextObstacle.x) / 2,
+    x: type === 'electric-gate' ? nextObstacle.x + nextObstacle.width / 2 : channelCenterX,
     y: gapY,
     gapY,
     gapHeight,
-    side,
+    side: electricGateBypass ? electricGateBypass.section : (roll() < 0.5 ? 'top' : 'bottom'),
     state: 'warning',
     stateElapsed: 0,
     angle: 0,
@@ -54,6 +59,7 @@ function createTrapForChannel(previousObstacle, nextObstacle, bounds, config, ra
     phase: roll()
   }
   nextObstacle.trapId = trap.id
+  if (electricGateBypass) nextObstacle.electricGateBypass = electricGateBypass
   return trap
 }
 

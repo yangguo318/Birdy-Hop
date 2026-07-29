@@ -1,6 +1,7 @@
 'use strict'
 
 const { getTrapCollision } = require('./trap-collision')
+const { getObstacleSolidRects } = require('./obstacle-geometry')
 
 function circleIntersectsRect(circle, rect) {
   const closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width))
@@ -70,21 +71,8 @@ function getCollision(bird, obstacles, bounds, ignoredObstacle, traps, ignoredTr
     if (flag && (circleIntersectsRect(bird, flag.pole) || circleIntersectsTriangle(bird, flag.points))) {
       return { type: 'flag', obstacle, section: flag.section }
     }
-    const topRect = {
-      x: obstacle.x,
-      y: bounds.top,
-      width: obstacle.width,
-      height: Math.max(0, obstacle.gapY - obstacle.gapHeight / 2 - bounds.top)
-    }
-    const bottomY = obstacle.gapY + obstacle.gapHeight / 2
-    const bottomRect = {
-      x: obstacle.x,
-      y: bottomY,
-      width: obstacle.width,
-      height: Math.max(0, bounds.bottom - bottomY)
-    }
-    if (circleIntersectsRect(bird, topRect)) return { type: 'obstacle', obstacle, section: 'top' }
-    if (circleIntersectsRect(bird, bottomRect)) return { type: 'obstacle', obstacle, section: 'bottom' }
+    const solidRect = getObstacleSolidRects(obstacle, bounds).find((rect) => circleIntersectsRect(bird, rect))
+    if (solidRect) return { type: 'obstacle', obstacle, section: solidRect.section }
   }
 
   return null

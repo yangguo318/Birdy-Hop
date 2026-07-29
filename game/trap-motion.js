@@ -46,14 +46,12 @@ function getTrapGeometry(trap) {
   if (trap.type === 'electric-gate') {
     const gapTop = trap.gapY - trap.gapHeight / 2
     const gapBottom = trap.gapY + trap.gapHeight / 2
-    const gateHeight = definition.gateHeight
-    const beamY = trap.side === 'top' ? gapTop + 18 : gapBottom - gateHeight - 18
     return {
       shape: 'rect',
       x: trap.x - definition.width / 2,
-      y: beamY,
+      y: gapTop + definition.capInset,
       width: definition.width,
-      height: gateHeight
+      height: gapBottom - gapTop - definition.capInset * 2
     }
   }
   const gapTop = trap.gapY - trap.gapHeight / 2

@@ -10,6 +10,7 @@ const { createItemPickup } = require('../game/pickups')
 const { createTrapForChannel, getTrapChannelChance, isSafeTrapChannel } = require('../game/trap-spawner')
 const { advanceTraps, getTrapGeometry } = require('../game/trap-motion')
 const { getTrapCollision } = require('../game/trap-collision')
+const { getCollision } = require('../game/collision')
 const { advanceObstacles } = require('../game/spawner')
 
 function createChannel() {
@@ -111,20 +112,48 @@ test('trap motion transitions warning, active and cooldown while preserving geom
   assert.equal(trap.x, initialX - 10)
 })
 
-test('electric gate uses a vertical collision column and windmills rotate in every state', () => {
+test('electric gate mounts between pillar caps and creates a roomy bypass in the better pillar', () => {
   const channel = createChannel()
   const bounds = { top: 0, bottom: 820 }
   const electricGate = createTrapForChannel(channel[0], channel[1], bounds, CONFIG, () => 0, 20, { force: true, type: 'electric-gate' })
   const gateGeometry = getTrapGeometry(electricGate)
-  assert.equal(gateGeometry.width, 12)
-  assert.equal(gateGeometry.height, 64)
-  assert.ok(gateGeometry.height > gateGeometry.width)
+  assert.equal(electricGate.x, channel[1].x + channel[1].width / 2)
+  assert.equal(gateGeometry.shape, 'rect')
+  assert.equal(gateGeometry.height, electricGate.gapHeight - 8)
+  assert.equal(channel[1].electricGateBypass.height, 112)
+  assert.equal(channel[1].electricGateBypass.section, 'top')
+  assert.equal(electricGate.side, 'top')
+  assert.ok(channel[1].electricGateBypass.y + channel[1].electricGateBypass.height < channel[1].gapY - channel[1].gapHeight / 2 - 40)
+  electricGate.state = 'active'
+  electricGate.active = true
+  assert.equal(getTrapCollision({ x: electricGate.x, y: channel[1].gapY, radius: 16 }, [electricGate]).trapType, 'electric-gate')
+  const bypass = channel[1].electricGateBypass
+  assert.equal(getCollision({ x: electricGate.x, y: bypass.y + bypass.height / 2, radius: 16 }, [channel[1]], bounds, null, [electricGate]), null)
+  assert.equal(getCollision({ x: electricGate.x, y: bypass.y - 12, radius: 16 }, [channel[1]], bounds, null, [electricGate]).type, 'obstacle')
 
   const windmillChannel = createChannel()
   const windmill = createTrapForChannel(windmillChannel[0], windmillChannel[1], bounds, CONFIG, () => 0, 20, { force: true, type: 'windmill' })
   const initialAngle = windmill.angle
   advanceTraps([windmill], 0, 0.2)
   assert.ok(windmill.angle > initialAngle)
+})
+
+test('electric gate collision revives the bird inside the pillar bypass', () => {
+  const engine = new GameEngine({ random: () => 0.9 })
+  engine.setViewport(390, 0, 820)
+  engine.start()
+  const channel = createChannel()
+  const trap = createTrapForChannel(channel[0], channel[1], { top: 0, bottom: 820 }, CONFIG, () => 0, 20, { force: true, type: 'electric-gate' })
+  trap.state = 'active'
+  trap.active = true
+  trap.x = engine.bird.x
+  engine.bird.y = trap.gapY
+  engine.obstacles = [channel[1]]
+  engine.traps = [trap]
+  engine.update(0)
+  assert.equal(engine.state, GAME_STATE.REVIVING)
+  assert.equal(engine.bird.y, channel[1].electricGateBypass.y + channel[1].electricGateBypass.height / 2)
+  assert.equal(engine.reviveTrap, trap)
 })
 
 test('warning traps do not collide, active traps return structured collision', () => {
@@ -232,7 +261,7 @@ test('renderer loads cropped item and trap sprites and calls them when available
   windmill.state = 'active'
   windmill.angle = 0.8
   renderer.drawTrap(windmill, layout, 1)
-  assert.ok(calls.filter(([method]) => method === 'drawImage').length >= 2)
+  assert.ok(calls.filter(([method]) => method === 'drawImage').length >= 3)
   assert.ok(calls.some(([method]) => method === 'rotate'))
   assert.ok(calls.some(([method]) => method === 'lineTo'))
 })

@@ -2,6 +2,7 @@
 
 const { GAME_STATE } = require('./config')
 const { getFlagGeometry } = require('./collision')
+const { getObstacleSolidRects } = require('./obstacle-geometry')
 const { getTrapGeometry } = require('./trap-motion')
 
 const COLORS = Object.freeze({
@@ -1260,28 +1261,12 @@ class Renderer {
     ctx.save()
     if (sprite) {
       this.drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds)
-      if (trap.state === 'warning') {
-        ctx.strokeStyle = COLORS.yellow
-        ctx.globalAlpha = 0.5 + pulse * 0.35
-        ctx.lineWidth = 2 * scale
-        ctx.setLineDash([5 * scale, 4 * scale])
-        ctx.beginPath()
-        if (geometry.shape === 'circle') ctx.arc(geometry.x, geometry.y, geometry.radius + 6 * scale, 0, Math.PI * 2)
-        else ctx.rect(geometry.x, geometry.y, geometry.width, Math.max(18 * scale, geometry.height + 18 * scale))
-        ctx.stroke()
-      }
+      if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse)
       ctx.restore()
       return
     }
     if (trap.state === 'warning') {
-      ctx.strokeStyle = COLORS.yellow
-      ctx.globalAlpha = 0.5 + pulse * 0.35
-      ctx.lineWidth = 2 * scale
-      ctx.setLineDash([5 * scale, 4 * scale])
-      ctx.beginPath()
-      if (geometry.shape === 'circle') ctx.arc(geometry.x, geometry.y, geometry.radius + 6 * scale, 0, Math.PI * 2)
-      else ctx.rect(geometry.x, geometry.y, geometry.width, Math.max(18 * scale, geometry.height + 18 * scale))
-      ctx.stroke()
+      this.drawTrapWarningOutline(geometry, scale, pulse)
       ctx.restore()
       return
     }
@@ -1319,6 +1304,21 @@ class Renderer {
     ctx.restore()
   }
 
+  drawTrapWarningOutline(geometry, scale, pulse) {
+    const ctx = this.ctx
+    ctx.strokeStyle = COLORS.yellow
+    ctx.globalAlpha = 0.5 + pulse * 0.35
+    ctx.lineWidth = 2 * scale
+    ctx.setLineDash([5 * scale, 4 * scale])
+    ctx.beginPath()
+    if (geometry.shape === 'circle') {
+      ctx.arc(geometry.x, geometry.y, geometry.radius + 6 * scale, 0, Math.PI * 2)
+    } else {
+      ctx.rect(geometry.x - 4 * scale, geometry.y, geometry.width + 8 * scale, Math.max(18 * scale, geometry.height))
+    }
+    ctx.stroke()
+  }
+
   drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds) {
     const ctx = this.ctx
     const elapsed = elapsedSeconds || 0
@@ -1334,12 +1334,12 @@ class Renderer {
       return
     }
     if (trap.type === 'electric-gate') {
-      const width = 82 * scale
-      const height = 54 * scale
+      const verticalLength = geometry.height
+      const horizontalSize = 50 * scale
       ctx.save()
       ctx.translate(geometry.x + geometry.width / 2, geometry.y + geometry.height / 2)
       ctx.rotate(Math.PI / 2)
-      ctx.drawImage(sprite, -width / 2, -height / 2, width, height)
+      ctx.drawImage(sprite, -verticalLength / 2, -horizontalSize / 2, verticalLength, horizontalSize)
       ctx.restore()
       this.drawElectricArc(trap, geometry, elapsed, scale)
       return
@@ -1415,8 +1415,24 @@ class Renderer {
     const capOverhang = 7 * scale
     const gapTop = obstacle.gapY - obstacle.gapHeight / 2
     const gapBottom = obstacle.gapY + obstacle.gapHeight / 2
-    const topHeight = gapTop - layout.playTop
-    const bottomHeight = layout.playBottom - gapBottom
+    const solidRects = getObstacleSolidRects(obstacle, { top: layout.playTop, bottom: layout.playBottom })
+    const topRects = solidRects.filter((rect) => rect.section === 'top')
+    const bottomRects = solidRects.filter((rect) => rect.section === 'bottom')
+    const drawBody = (rect) => {
+      ctx.fillStyle = COLORS.mint
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height)
+      ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
+      ctx.shadowColor = 'transparent'
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'
+      ctx.lineWidth = 2 * scale
+      ctx.beginPath()
+      ctx.moveTo(rect.x + rect.width * 0.24, rect.y)
+      ctx.lineTo(rect.x + rect.width * 0.24, rect.y + rect.height)
+      ctx.stroke()
+      ctx.shadowColor = COLORS.shadow
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 2.8 * scale
+    }
     ctx.save()
     ctx.fillStyle = COLORS.mint
     ctx.strokeStyle = COLORS.ink
@@ -1425,42 +1441,52 @@ class Renderer {
     ctx.shadowOffsetX = 5 * scale
     ctx.shadowOffsetY = 6 * scale
     ctx.shadowBlur = 0
-    if (topHeight > 0) {
-      ctx.fillRect(obstacle.x, layout.playTop - 3 * scale, obstacle.width, topHeight + 3 * scale)
-      ctx.strokeRect(obstacle.x, layout.playTop - 3 * scale, obstacle.width, topHeight + 3 * scale)
+    if (topRects.length) {
+      topRects.forEach(drawBody)
       roundedRect(ctx, obstacle.x - capOverhang, gapTop - capHeight, obstacle.width + capOverhang * 2, capHeight, 3 * scale)
       ctx.fillStyle = COLORS.coral
       ctx.fill()
       ctx.stroke()
-      ctx.shadowColor = 'transparent'
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)'
-      ctx.lineWidth = 2 * scale
-      ctx.beginPath()
-      ctx.moveTo(obstacle.x + obstacle.width * 0.24, layout.playTop)
-      ctx.lineTo(obstacle.x + obstacle.width * 0.24, gapTop - capHeight - 3 * scale)
-      ctx.stroke()
-      this.drawObstacleDecoration(obstacle, layout, 'top', layout.playTop, gapTop - capHeight, elapsedSeconds)
+      const closest = topRects.at(-1)
+      this.drawObstacleDecoration(obstacle, layout, 'top', closest.y, closest.y + closest.height - capHeight, elapsedSeconds)
     }
-    if (bottomHeight > 0) {
-      ctx.shadowColor = COLORS.shadow
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 2.8 * scale
-      ctx.fillStyle = COLORS.mint
-      ctx.fillRect(obstacle.x, gapBottom, obstacle.width, bottomHeight + 3)
-      ctx.strokeRect(obstacle.x, gapBottom, obstacle.width, bottomHeight + 3)
+    if (bottomRects.length) {
+      bottomRects.forEach(drawBody)
       roundedRect(ctx, obstacle.x - capOverhang, gapBottom, obstacle.width + capOverhang * 2, capHeight, 3 * scale)
       ctx.fillStyle = COLORS.coral
       ctx.fill()
       ctx.stroke()
-      ctx.shadowColor = 'transparent'
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)'
-      ctx.lineWidth = 2 * scale
-      ctx.beginPath()
-      ctx.moveTo(obstacle.x + obstacle.width * 0.24, gapBottom + capHeight + 3 * scale)
-      ctx.lineTo(obstacle.x + obstacle.width * 0.24, layout.playBottom)
-      ctx.stroke()
-      this.drawObstacleDecoration(obstacle, layout, 'bottom', gapBottom + capHeight, layout.playBottom, elapsedSeconds)
+      const closest = bottomRects[0]
+      this.drawObstacleDecoration(obstacle, layout, 'bottom', closest.y + capHeight, closest.y + closest.height, elapsedSeconds)
     }
+    if (obstacle.electricGateBypass) this.drawElectricGateBypass(obstacle, layout)
+    ctx.restore()
+  }
+
+  drawElectricGateBypass(obstacle, layout) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const bypass = obstacle.electricGateBypass
+    const capHeight = 14 * scale
+    const capOverhang = 5 * scale
+    ctx.save()
+    ctx.fillStyle = COLORS.coral
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2.3 * scale
+    roundedRect(ctx, obstacle.x - capOverhang, bypass.y - capHeight, obstacle.width + capOverhang * 2, capHeight, 3 * scale)
+    ctx.fill()
+    ctx.stroke()
+    roundedRect(ctx, obstacle.x - capOverhang, bypass.y + bypass.height, obstacle.width + capOverhang * 2, capHeight, 3 * scale)
+    ctx.fill()
+    ctx.stroke()
+    ctx.strokeStyle = COLORS.cream
+    ctx.lineWidth = 1.5 * scale
+    ctx.globalAlpha = 0.72
+    ctx.setLineDash([4 * scale, 3 * scale])
+    ctx.beginPath()
+    ctx.moveTo(obstacle.x + obstacle.width * 0.2, bypass.y + bypass.height / 2)
+    ctx.lineTo(obstacle.x + obstacle.width * 0.8, bypass.y + bypass.height / 2)
+    ctx.stroke()
     ctx.restore()
   }
 

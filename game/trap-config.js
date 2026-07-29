@@ -17,8 +17,11 @@ const TRAP_DEFINITIONS = Object.freeze({
     activeSeconds: 1.1,
     cooldownSeconds: 0.8,
     cycleSeconds: 2.4,
-    gateHeight: 64,
-    width: 12,
+    capInset: 4,
+    bypassHeight: 112,
+    bypassPosition: 0.58,
+    minimumPillarEdge: 28,
+    width: 16,
     thickness: 12,
     safeGap: 96
   }),
