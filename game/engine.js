@@ -42,6 +42,8 @@ class GameEngine {
     this.onCoinCollect = settings.onCoinCollect || function () {}
     this.onPowerUp = settings.onPowerUp || function () {}
     this.onLifeLost = settings.onLifeLost || function () {}
+    this.onRevive = settings.onRevive || function () {}
+    this.onTrapState = settings.onTrapState || function () {}
     this.onGameOver = settings.onGameOver || function () {}
     this.width = 390
     this.bounds = { top: 228, bottom: 810 }
@@ -247,6 +249,7 @@ class GameEngine {
         this.state = GAME_STATE.PLAYING
         flap(this.bird, this.getFlapVelocity())
         this.lastFlapElapsed = this.elapsedSeconds
+        this.onRevive()
       }
       return
     }
@@ -272,7 +275,11 @@ class GameEngine {
       this.score
     )
     advancePickups(this.pickups, distance, delta, this.config)
+    const trapStates = new Map(this.traps.map((trap) => [trap, trap.state]))
     advanceTraps(this.traps, distance, delta)
+    this.traps.forEach((trap) => {
+      if (trapStates.get(trap) !== trap.state) this.onTrapState({ type: trap.type, state: trap.state })
+    })
     this.traps.forEach((trap) => {
       trap.disabled = this.activeEffects.lightningRemaining > 0
     })

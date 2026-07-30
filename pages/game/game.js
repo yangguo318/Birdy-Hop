@@ -2,6 +2,7 @@
 
 const GameEngine = require('../../game/engine')
 const Renderer = require('../../game/renderer')
+const AudioManager = require('../../game/audio-manager')
 const { GAME_STATE } = require('../../game/config')
 
 const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
@@ -9,6 +10,7 @@ const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 const STORAGE_KEYS = Object.freeze({
   bestScore: 'birdyHop.bestScore',
   soundEnabled: 'birdyHop.soundEnabled',
+  musicEnabled: 'birdyHop.musicEnabled',
   totalCoins: 'birdyHop.totalCoins'
 })
 
@@ -21,6 +23,8 @@ Page({
   onLoad() {
     const storedSound = wx.getStorageSync(STORAGE_KEYS.soundEnabled)
     this.soundEnabled = storedSound === '' ? true : Boolean(storedSound)
+    const storedMusic = wx.getStorageSync(STORAGE_KEYS.musicEnabled)
+    this.musicEnabled = storedMusic === '' ? true : Boolean(storedMusic)
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
@@ -57,10 +61,12 @@ Page({
       this.engine = new GameEngine({
         bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
         totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
-        onScore: () => this.giveFeedback('light'),
+        onScore: () => {},
         onCoinCollect: () => this.giveCoinFeedback(),
         onPowerUp: (result) => this.givePowerUpFeedback(result),
         onLifeLost: () => this.giveFeedback('medium'),
+        onRevive: () => this.audioManager && this.audioManager.play('revive'),
+        onTrapState: (event) => this.handleTrapAudio(event),
         onGameOver: (resultData) => this.handleGameOver(resultData)
       })
       this.engine.setViewport(canvasInfo.width, layout.playTop, layout.playBottom)
@@ -87,7 +93,7 @@ Page({
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
-      this.renderer.render(this.engine, { soundEnabled: this.soundEnabled })
+      this.renderer.render(this.engine, { soundEnabled: this.soundEnabled, musicEnabled: this.musicEnabled })
       this.syncShareButton()
       this.animationFrame = this.canvas.requestAnimationFrame(frame)
     }
@@ -104,25 +110,34 @@ Page({
     const action = this.renderer.getActionAt(touchX, touchY)
 
     if (action === 'sound') {
-      this.soundEnabled = !this.soundEnabled
+      this.soundEnabled = this.audioManager ? this.audioManager.toggleSound() : !this.soundEnabled
       wx.setStorageSync(STORAGE_KEYS.soundEnabled, this.soundEnabled)
       this.giveFeedback('light')
       return
     }
     if (action === 'pause') {
-      if (this.engine.state === GAME_STATE.PLAYING) this.engine.pause()
-      else if (this.engine.state === GAME_STATE.PAUSED) this.engine.resume()
+      if (this.engine.state === GAME_STATE.PLAYING) {
+        this.engine.pause()
+        if (this.audioManager) this.audioManager.pauseMusic()
+      } else if (this.engine.state === GAME_STATE.PAUSED) {
+        this.engine.resume()
+        if (this.audioManager) this.audioManager.resumeMusic()
+      }
       this.giveFeedback('light')
       return
     }
     if (action === 'start') {
       this.setGameViewport(GAME_STATE.PLAYING)
       this.engine.start()
+      if (this.audioManager) {
+        this.audioManager.startMusic()
+      }
       this.giveFeedback('light')
       return
     }
     if (action === 'resume') {
       this.engine.resume()
+      if (this.audioManager) this.audioManager.resumeMusic()
       this.giveFeedback('light')
       return
     }
@@ -137,13 +152,20 @@ Page({
       return
     }
     if (action === 'share') return
-    if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
+    if (this.engine.state === GAME_STATE.PLAYING) {
+      this.engine.tap()
+    }
   },
 
   restartGame(startImmediately) {
     this.persistCoinProgress()
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
-    if (startImmediately) this.engine.start()
+    if (startImmediately) {
+      this.engine.start()
+      if (this.audioManager) {
+        this.audioManager.startMusic()
+      }
+    }
     this.setData({ shareVisible: false })
     this.giveFeedback('light')
   },
@@ -156,7 +178,8 @@ Page({
   handleGameOver(resultData) {
     wx.setStorageSync(STORAGE_KEYS.bestScore, resultData.bestScore)
     wx.setStorageSync(STORAGE_KEYS.totalCoins, resultData.totalCoins)
-    this.giveFeedback('medium')
+    if (this.audioManager) this.audioManager.play('gameOver')
+    if (wx.vibrateShort) wx.vibrateShort({ type: 'medium' })
   },
 
   persistCoinProgress() {
@@ -174,42 +197,33 @@ Page({
 
   giveCoinFeedback() {
     if (!this.soundEnabled) return
-    this.playTone(920, 0.04)
+    if (this.audioManager) this.audioManager.play('coin')
   },
 
   givePowerUpFeedback(result) {
     if (!this.soundEnabled) return
-    this.playTone(result && result.type === 'goldenEgg' ? 760 : 520, 0.1)
+    if (this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
     if (wx.vibrateShort) wx.vibrateShort({ type: 'light' })
   },
 
   initAudio() {
-    if (!wx.createWebAudioContext) return
-    try {
-      this.audioContext = wx.createWebAudioContext()
-    } catch (error) {
-      this.audioContext = null
-    }
+    this.audioManager = new AudioManager(wx, {
+      soundEnabled: this.soundEnabled,
+      musicEnabled: this.musicEnabled,
+      soundStorageKey: STORAGE_KEYS.soundEnabled,
+      musicStorageKey: STORAGE_KEYS.musicEnabled
+    }).init()
+    this.audioContext = this.audioManager.audioContext
   },
 
   playTone(frequency, duration) {
-    const audio = this.audioContext
-    if (!audio || !audio.createOscillator || !audio.createGain) return
-    try {
-      const oscillator = audio.createOscillator()
-      const gain = audio.createGain()
-      const now = audio.currentTime
-      oscillator.type = 'sine'
-      oscillator.frequency.setValueAtTime(frequency, now)
-      gain.gain.setValueAtTime(0.045, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-      oscillator.connect(gain)
-      gain.connect(audio.destination)
-      oscillator.start(now)
-      oscillator.stop(now + duration)
-    } catch (error) {
-      // Audio feedback is optional; gameplay must continue on unsupported devices.
-    }
+    if (this.audioManager && this.soundEnabled) this.audioManager.playFallback(frequency > 700 ? 'coin' : 'ui', { duration })
+  },
+
+  handleTrapAudio(event) {
+    if (!this.audioManager || !event || event.type !== 'electric-gate') return
+    if (event.state === 'warning') this.audioManager.play('electricWarning')
+    if (event.state === 'active') this.audioManager.play('electricArc')
   },
 
   syncShareButton() {
@@ -234,12 +248,14 @@ Page({
       this.engine.pause()
       this.hiddenBySystem = true
     }
+    if (this.audioManager) this.audioManager.pauseMusic()
   },
 
   onShow() {
     if (this.hiddenBySystem) {
       this.hiddenBySystem = false
       this.lastFrameTime = 0
+      if (this.engine && this.engine.state === GAME_STATE.PAUSED && this.audioManager) this.audioManager.resumeMusic()
     }
   },
 
@@ -249,7 +265,7 @@ Page({
       this.canvas.cancelAnimationFrame(this.animationFrame)
     }
     this.canvas = null
-    if (this.audioContext && this.audioContext.close) this.audioContext.close()
+    if (this.audioManager) this.audioManager.destroy()
     this.audioContext = null
   },
 

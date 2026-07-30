@@ -2,12 +2,14 @@
 
 const GameEngine = require('./engine')
 const Renderer = require('./renderer')
+const AudioManager = require('./audio-manager')
 const { GAME_STATE } = require('./config')
 
 const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 const STORAGE_KEYS = Object.freeze({
   bestScore: 'birdyHop.bestScore',
   soundEnabled: 'birdyHop.soundEnabled',
+  musicEnabled: 'birdyHop.musicEnabled',
   totalCoins: 'birdyHop.totalCoins'
 })
 
@@ -55,6 +57,7 @@ class WechatGameRuntime {
     this.width = width
     this.height = height
     this.soundEnabled = this.readSoundSetting()
+    this.musicEnabled = this.readMusicSetting()
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
@@ -77,10 +80,12 @@ class WechatGameRuntime {
     this.engine = new this.GameEngineClass({
       bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
-      onScore: () => this.giveFeedback('light'),
+      onScore: () => {},
       onCoinCollect: () => this.giveCoinFeedback(),
       onPowerUp: (result) => this.givePowerUpFeedback(result),
       onLifeLost: () => this.giveFeedback('medium'),
+      onRevive: () => this.audioManager && this.audioManager.play('revive'),
+      onTrapState: (event) => this.handleTrapAudio(event),
       onGameOver: (result) => this.handleGameOver(result)
     })
     this.engine.setViewport(width, layout.playTop, layout.playBottom)
@@ -139,7 +144,7 @@ class WechatGameRuntime {
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
-      this.renderer.render(this.engine, { soundEnabled: this.soundEnabled })
+      this.renderer.render(this.engine, { soundEnabled: this.soundEnabled, musicEnabled: this.musicEnabled })
       this.animationFrame = this.requestNextFrame(frame)
     }
     this.animationFrame = this.requestNextFrame(frame)
@@ -168,25 +173,34 @@ class WechatGameRuntime {
     const action = this.renderer.getActionAt(touchX, touchY)
 
     if (action === 'sound') {
-      this.soundEnabled = !this.soundEnabled
+      this.soundEnabled = this.audioManager ? this.audioManager.toggleSound() : !this.soundEnabled
       this.platform.setStorageSync(STORAGE_KEYS.soundEnabled, this.soundEnabled)
       this.giveFeedback('light')
       return
     }
     if (action === 'pause') {
-      if (this.engine.state === GAME_STATE.PLAYING) this.engine.pause()
-      else if (this.engine.state === GAME_STATE.PAUSED) this.engine.resume()
+      if (this.engine.state === GAME_STATE.PLAYING) {
+        this.engine.pause()
+        if (this.audioManager) this.audioManager.pauseMusic()
+      } else if (this.engine.state === GAME_STATE.PAUSED) {
+        this.engine.resume()
+        if (this.audioManager) this.audioManager.resumeMusic()
+      }
       this.giveFeedback('light')
       return
     }
     if (action === 'start') {
       this.setGameViewport(GAME_STATE.PLAYING)
       this.engine.start()
+      if (this.audioManager) {
+        this.audioManager.startMusic()
+      }
       this.giveFeedback('light')
       return
     }
     if (action === 'resume') {
       this.engine.resume()
+      if (this.audioManager) this.audioManager.resumeMusic()
       this.giveFeedback('light')
       return
     }
@@ -204,12 +218,20 @@ class WechatGameRuntime {
       return
     }
     if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
+    if (this.engine.state === GAME_STATE.PLAYING && this.audioManager) {
+      this.audioManager.startMusic()
+    }
   }
 
   restartGame(startImmediately) {
     this.persistCoinProgress()
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
-    if (startImmediately) this.engine.start()
+    if (startImmediately) {
+      this.engine.start()
+      if (this.audioManager) {
+        this.audioManager.startMusic()
+      }
+    }
     this.giveFeedback('light')
   }
 
@@ -221,7 +243,8 @@ class WechatGameRuntime {
   handleGameOver(result) {
     this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
     this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
-    this.giveFeedback('medium')
+    if (this.audioManager) this.audioManager.play('gameOver')
+    if (this.platform.vibrateShort) this.platform.vibrateShort({ type: 'medium' })
   }
 
   persistCoinProgress() {
@@ -233,48 +256,44 @@ class WechatGameRuntime {
 
   giveFeedback(type) {
     if (!this.soundEnabled) return
-    this.playTone(type === 'medium' ? 180 : 620, type === 'medium' ? 0.16 : 0.045)
+    if (this.audioManager) this.audioManager.play(type === 'medium' ? 'collision' : 'ui')
     if (this.platform.vibrateShort) this.platform.vibrateShort({ type: type || 'light' })
   }
 
   giveCoinFeedback() {
     if (!this.soundEnabled) return
-    this.playTone(920, 0.04)
+    if (this.audioManager) this.audioManager.play('coin')
   }
 
   givePowerUpFeedback(result) {
     if (!this.soundEnabled) return
-    this.playTone(result && result.type === 'goldenEgg' ? 760 : 520, 0.1)
+    if (this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
     if (this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
   }
 
   initAudio() {
-    if (!this.platform.createWebAudioContext) return
-    try {
-      this.audioContext = this.platform.createWebAudioContext()
-    } catch (error) {
-      this.audioContext = null
-    }
+    this.audioManager = new AudioManager(this.platform, {
+      soundEnabled: this.soundEnabled,
+      musicEnabled: this.musicEnabled,
+      soundStorageKey: STORAGE_KEYS.soundEnabled,
+      musicStorageKey: STORAGE_KEYS.musicEnabled
+    }).init()
+    this.audioContext = this.audioManager.audioContext
   }
 
   playTone(frequency, duration) {
-    const audio = this.audioContext
-    if (!audio || !audio.createOscillator || !audio.createGain) return
-    try {
-      const oscillator = audio.createOscillator()
-      const gain = audio.createGain()
-      const now = audio.currentTime
-      oscillator.type = 'sine'
-      oscillator.frequency.setValueAtTime(frequency, now)
-      gain.gain.setValueAtTime(0.045, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-      oscillator.connect(gain)
-      gain.connect(audio.destination)
-      oscillator.start(now)
-      oscillator.stop(now + duration)
-    } catch (error) {
-      // Audio feedback is optional on unsupported devices.
-    }
+    if (this.audioManager && this.soundEnabled) this.audioManager.playFallback(frequency > 700 ? 'coin' : 'ui', { duration })
+  }
+
+  readMusicSetting() {
+    const storedMusic = this.platform.getStorageSync(STORAGE_KEYS.musicEnabled)
+    return storedMusic === '' || typeof storedMusic === 'undefined' ? true : Boolean(storedMusic)
+  }
+
+  handleTrapAudio(event) {
+    if (!this.audioManager || !event || event.type !== 'electric-gate') return
+    if (event.state === 'warning') this.audioManager.play('electricWarning')
+    if (event.state === 'active') this.audioManager.play('electricArc')
   }
 
   getSharePayload() {
@@ -294,12 +313,14 @@ class WechatGameRuntime {
       this.engine.pause()
       this.hiddenBySystem = true
     }
+    if (this.audioManager) this.audioManager.pauseMusic()
   }
 
   onShow() {
     if (this.hiddenBySystem) {
       this.hiddenBySystem = false
       this.lastFrameTime = 0
+      if (this.engine && this.engine.state === GAME_STATE.PAUSED && this.audioManager) this.audioManager.resumeMusic()
     }
   }
 
@@ -312,7 +333,7 @@ class WechatGameRuntime {
     if (wx.offHide) wx.offHide(this.onHideHandler)
     if (wx.offShow) wx.offShow(this.onShowHandler)
     if (wx.offShareAppMessage) wx.offShareAppMessage(this.onShareHandler)
-    if (this.audioContext && this.audioContext.close) this.audioContext.close()
+    if (this.audioManager) this.audioManager.destroy()
     this.canvas = null
     this.audioContext = null
   }

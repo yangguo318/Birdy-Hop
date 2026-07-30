@@ -1,0 +1,224 @@
+'use strict'
+
+const AUDIO_ASSETS = Object.freeze({
+  bgm: 'assets/audio/bgm-main.mp3',
+  coin: 'assets/audio/sfx-coin.mp3',
+  ui: 'assets/audio/sfx-ui.mp3',
+  powerup: 'assets/audio/sfx-powerup.mp3',
+  shield: 'assets/audio/sfx-shield.mp3',
+  collision: 'assets/audio/sfx-collision.mp3',
+  revive: 'assets/audio/sfx-revive.mp3',
+  gameOver: 'assets/audio/sfx-game-over.mp3',
+  electricWarning: 'assets/audio/sfx-electric-warning.mp3',
+  electricArc: 'assets/audio/sfx-electric-arc.mp3'
+})
+
+const SFX_RULES = Object.freeze({
+  coin: { minInterval: 0.045, volume: 0.52 },
+  ui: { minInterval: 0.08, volume: 0.42 },
+  powerup: { minInterval: 0.08, volume: 0.58 },
+  shield: { minInterval: 0.12, volume: 0.62 },
+  collision: { minInterval: 0.18, volume: 0.84 },
+  revive: { minInterval: 0.18, volume: 0.6 },
+  gameOver: { minInterval: 0.3, volume: 0.7 },
+  electricWarning: { minInterval: 0.42, volume: 0.54 },
+  electricArc: { minInterval: 0.24, volume: 0.66 }
+})
+
+const FALLBACK_PATTERNS = Object.freeze({
+  coin: [[880, 0.045, 'triangle'], [1320, 0.07, 'sine']],
+  ui: [[620, 0.045, 'sine']],
+  powerup: [[440, 0.07, 'triangle'], [660, 0.08, 'triangle'], [990, 0.1, 'sine']],
+  shield: [[180, 0.08, 'sine'], [420, 0.12, 'triangle']],
+  collision: [[180, 0.14, 'sine'], [120, 0.22, 'triangle'], [72, 0.26, 'sine']],
+  revive: [[330, 0.09, 'sine'], [520, 0.1, 'triangle'], [780, 0.15, 'sine']],
+  gameOver: [[330, 0.16, 'sine'], [247, 0.2, 'triangle'], [196, 0.3, 'sine']],
+  electricWarning: [[220, 0.08, 'square'], [330, 0.08, 'square'], [220, 0.08, 'square']],
+  electricArc: [[95, 0.055, 'sawtooth'], [720, 0.035, 'square'], [160, 0.08, 'sawtooth']]
+})
+
+class AudioManager {
+  constructor(platform, options) {
+    const settings = options || {}
+    this.platform = platform || {}
+    this.assetPaths = { ...AUDIO_ASSETS, ...(settings.assetPaths || {}) }
+    this.soundEnabled = settings.soundEnabled !== false
+    this.musicEnabled = settings.musicEnabled !== false
+    this.soundStorageKey = settings.soundStorageKey || 'birdyHop.soundEnabled'
+    this.musicStorageKey = settings.musicStorageKey || 'birdyHop.musicEnabled'
+    this.audioContext = null
+    this.musicAudio = null
+    this.sfxAudio = Object.create(null)
+    this.lastPlayedAt = Object.create(null)
+    this.musicStarted = false
+  }
+
+  init() {
+    this.soundEnabled = this.readSetting(this.soundStorageKey, this.soundEnabled)
+    this.musicEnabled = this.readSetting(this.musicStorageKey, this.musicEnabled)
+    if (this.platform.createWebAudioContext) {
+      try {
+        this.audioContext = this.platform.createWebAudioContext()
+      } catch (error) {
+        this.audioContext = null
+      }
+    }
+    if (this.platform.createInnerAudioContext) {
+      try {
+        this.musicAudio = this.platform.createInnerAudioContext()
+        if (this.musicAudio) {
+          this.musicAudio.src = this.assetPaths.bgm
+          this.musicAudio.loop = true
+          this.musicAudio.volume = 0.2
+        }
+      } catch (error) {
+        this.musicAudio = null
+      }
+    }
+    return this
+  }
+
+  readSetting(key, fallback) {
+    if (!this.platform.getStorageSync) return fallback
+    const value = this.platform.getStorageSync(key)
+    return value === '' || typeof value === 'undefined' ? fallback : Boolean(value)
+  }
+
+  persistSetting(key, value) {
+    if (this.platform.setStorageSync) this.platform.setStorageSync(key, value)
+  }
+
+  setSoundEnabled(enabled) {
+    this.soundEnabled = Boolean(enabled)
+    this.persistSetting(this.soundStorageKey, this.soundEnabled)
+    if (this.soundEnabled) this.resumeMusic()
+    else this.pauseMusic()
+    return this.soundEnabled
+  }
+
+  toggleSound() {
+    return this.setSoundEnabled(!this.soundEnabled)
+  }
+
+  setMusicEnabled(enabled) {
+    this.musicEnabled = Boolean(enabled)
+    this.persistSetting(this.musicStorageKey, this.musicEnabled)
+    if (this.musicEnabled) this.startMusic()
+    else this.stopMusic()
+    return this.musicEnabled
+  }
+
+  toggleMusic() {
+    return this.setMusicEnabled(!this.musicEnabled)
+  }
+
+  startMusic() {
+    if (!this.musicEnabled || !this.soundEnabled || !this.musicAudio || typeof this.musicAudio.play !== 'function') return false
+    try {
+      this.musicAudio.play()
+      this.musicStarted = true
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  pauseMusic() {
+    if (!this.musicAudio || typeof this.musicAudio.pause !== 'function') return
+    try { this.musicAudio.pause() } catch (error) {}
+  }
+
+  resumeMusic() {
+    if (this.musicEnabled) this.startMusic()
+  }
+
+  stopMusic() {
+    if (!this.musicAudio) return
+    try {
+      if (typeof this.musicAudio.stop === 'function') this.musicAudio.stop()
+      else if (typeof this.musicAudio.pause === 'function') this.musicAudio.pause()
+      this.musicStarted = false
+    } catch (error) {}
+  }
+
+  play(name, options) {
+    if (!this.soundEnabled || !name) return false
+    const rule = SFX_RULES[name] || { minInterval: 0.05, volume: 0.5 }
+    const now = this.audioContext && Number.isFinite(this.audioContext.currentTime)
+      ? this.audioContext.currentTime
+      : Date.now() / 1000
+    if (now - (this.lastPlayedAt[name] || -Infinity) < rule.minInterval) return false
+    this.lastPlayedAt[name] = now
+
+    const audio = this.getSfxAudio(name, rule.volume)
+    if (audio && typeof audio.play === 'function') {
+      try {
+        if (typeof audio.stop === 'function') audio.stop()
+        audio.volume = options && Number.isFinite(options.volume) ? options.volume : rule.volume
+        audio.play()
+        return true
+      } catch (error) {}
+    }
+    return this.playFallback(name, options)
+  }
+
+  getSfxAudio(name, volume) {
+    if (!this.platform.createInnerAudioContext || !this.assetPaths[name]) return null
+    if (!this.sfxAudio[name]) {
+      try {
+        const audio = this.platform.createInnerAudioContext()
+        audio.src = this.assetPaths[name]
+        audio.loop = false
+        audio.volume = volume
+        this.sfxAudio[name] = audio
+      } catch (error) {
+        return null
+      }
+    }
+    return this.sfxAudio[name]
+  }
+
+  playFallback(name, options) {
+    const audio = this.audioContext
+    const pattern = FALLBACK_PATTERNS[name]
+    if (!audio || !pattern || !audio.createOscillator || !audio.createGain) return false
+    try {
+      let offset = 0
+      pattern.forEach(([frequency, duration, type]) => {
+        const oscillator = audio.createOscillator()
+        const gain = audio.createGain()
+        const now = audio.currentTime + offset
+        oscillator.type = type
+        oscillator.frequency.setValueAtTime(frequency, now)
+        gain.gain.setValueAtTime(0.045 * ((options && options.volume) || 1), now)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
+        oscillator.connect(gain)
+        gain.connect(audio.destination)
+        oscillator.start(now)
+        oscillator.stop(now + duration)
+        offset += duration * 0.78
+      })
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  destroy() {
+    Object.values(this.sfxAudio).forEach((audio) => {
+      try { if (audio.stop) audio.stop() } catch (error) {}
+      try { if (audio.destroy) audio.destroy() } catch (error) {}
+    })
+    this.stopMusic()
+    try { if (this.musicAudio && this.musicAudio.destroy) this.musicAudio.destroy() } catch (error) {}
+    try { if (this.audioContext && this.audioContext.close) this.audioContext.close() } catch (error) {}
+    this.sfxAudio = Object.create(null)
+    this.musicAudio = null
+    this.audioContext = null
+  }
+}
+
+AudioManager.AUDIO_ASSETS = AUDIO_ASSETS
+AudioManager.SFX_RULES = SFX_RULES
+
+module.exports = AudioManager
