@@ -19,7 +19,7 @@ function circleIntersectsCircle(first, second) {
 
 function getTrapCollision(bird, traps, ignoredTrap) {
   for (const trap of traps || []) {
-    if (!trap || trap === ignoredTrap || trap.disabled || trap.state !== 'active') continue
+    if (!trap || trap === ignoredTrap || trap.disabled || trap.effectOnly || trap.state !== 'active') continue
     const geometry = getTrapGeometry(trap)
     if (!geometry) continue
     const hit = geometry.shape === 'circle'

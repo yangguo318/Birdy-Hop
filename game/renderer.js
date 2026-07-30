@@ -1474,12 +1474,12 @@ class Renderer {
     if (trap.disabled) ctx.globalAlpha = 0.28
     if (sprite) {
       this.drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds)
-      if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse)
+      if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse, trap)
       ctx.restore()
       return
     }
     if (trap.state === 'warning') {
-      this.drawTrapWarningOutline(geometry, scale, pulse)
+      this.drawTrapWarningOutline(geometry, scale, pulse, trap)
       ctx.restore()
       return
     }
@@ -1488,26 +1488,10 @@ class Renderer {
     ctx.fillStyle = trap.type === 'electric-gate' ? COLORS.blue : COLORS.coral
     ctx.lineWidth = 2.4 * scale
     if (geometry.shape === 'circle') {
-      ctx.translate(geometry.x, geometry.y)
-      ctx.rotate(trap.angle || 0)
-      ctx.beginPath()
-      ctx.arc(0, 0, geometry.radius * 0.38, 0, Math.PI * 2)
-      ctx.fillStyle = COLORS.ink
-      ctx.fill()
-      for (let index = 0; index < 4; index += 1) {
-        ctx.save()
-        ctx.rotate(index * Math.PI / 2)
-        ctx.fillStyle = COLORS.coral
-        ctx.beginPath()
-        ctx.moveTo(0, -4 * scale)
-        ctx.lineTo(geometry.radius, -6 * scale)
-        ctx.lineTo(geometry.radius * 0.72, 6 * scale)
-        ctx.lineTo(0, 4 * scale)
-        ctx.closePath()
-        ctx.fill()
-        ctx.stroke()
-        ctx.restore()
-      }
+      if (trap.type === 'headwind-cloud') this.drawHeadwindFallback(trap, geometry, scale, elapsedSeconds)
+      else if (trap.type === 'pendulum-ball') this.drawPendulumFallback(trap, geometry, scale)
+      else if (trap.type === 'falling-boulder') this.drawBoulderFallback(trap, geometry, scale, elapsedSeconds)
+      else this.drawWindmillFallback(trap, geometry, scale)
     } else if (geometry.height > 0) {
       roundedRect(ctx, geometry.x, geometry.y, geometry.width, geometry.height, 3 * scale)
       ctx.fill()
@@ -1517,7 +1501,7 @@ class Renderer {
     ctx.restore()
   }
 
-  drawTrapWarningOutline(geometry, scale, pulse) {
+  drawTrapWarningOutline(geometry, scale, pulse, trap) {
     const ctx = this.ctx
     ctx.strokeStyle = COLORS.yellow
     ctx.globalAlpha = 0.5 + pulse * 0.35
@@ -1530,6 +1514,27 @@ class Renderer {
       ctx.rect(geometry.x - 4 * scale, geometry.y, geometry.width + 8 * scale, Math.max(18 * scale, geometry.height))
     }
     ctx.stroke()
+    if (trap && trap.type === 'falling-boulder' && typeof trap.impactY === 'number') {
+      ctx.globalAlpha = 0.45 + pulse * 0.35
+      ctx.setLineDash([3 * scale, 5 * scale])
+      ctx.beginPath()
+      ctx.moveTo(trap.x, Math.min(trap.startY, trap.impactY))
+      ctx.lineTo(trap.x, Math.max(trap.startY, trap.impactY))
+      ctx.stroke()
+      ctx.setLineDash([])
+      ctx.beginPath()
+      ctx.arc(trap.x, trap.impactY, geometry.radius + 8 * scale + pulse * 3 * scale, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+    if (trap && trap.type === 'pendulum-ball' && geometry.anchorX !== undefined) {
+      ctx.globalAlpha = 0.5 + pulse * 0.3
+      ctx.setLineDash([3 * scale, 4 * scale])
+      ctx.beginPath()
+      ctx.moveTo(geometry.anchorX, geometry.anchorY)
+      ctx.lineTo(geometry.x, geometry.y)
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
   }
 
   drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds) {
@@ -1543,6 +1548,46 @@ class Renderer {
       ctx.translate(geometry.x, geometry.y + sway)
       ctx.rotate(trap.angle || 0)
       ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+      ctx.restore()
+      return
+    }
+    if (trap.type === 'headwind-cloud') {
+      const size = 96 * scale
+      const sway = Math.sin(elapsed * 4 + (trap.phase || 0) * Math.PI * 2) * 4 * scale
+      ctx.save()
+      ctx.translate(geometry.x + sway, geometry.y)
+      ctx.scale(1 + Math.sin(elapsed * 5) * 0.035, 1 - Math.sin(elapsed * 5) * 0.035)
+      ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+      this.drawHeadwindLines(0, 0, scale, elapsed, trap.phase)
+      ctx.restore()
+      return
+    }
+    if (trap.type === 'pendulum-ball') {
+      const size = 64 * scale
+      ctx.save()
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 2 * scale
+      ctx.globalAlpha = trap.state === 'warning' ? 0.45 : 0.85
+      ctx.setLineDash([4 * scale, 3 * scale])
+      ctx.beginPath()
+      ctx.moveTo(geometry.anchorX, geometry.anchorY)
+      ctx.lineTo(geometry.x, geometry.y)
+      ctx.stroke()
+      ctx.setLineDash([])
+      ctx.translate(geometry.x, geometry.y)
+      ctx.rotate(Math.sin(trap.angle || 0) * 0.12)
+      ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+      ctx.restore()
+      return
+    }
+    if (trap.type === 'falling-boulder') {
+      const size = 64 * scale
+      const rotation = (trap.stateElapsed || 0) * 3.5 * (trap.side === 'top' ? 1 : -1)
+      ctx.save()
+      ctx.translate(geometry.x, geometry.y)
+      ctx.rotate(rotation)
+      ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+      if (trap.state === 'active' && geometry.progress >= 1) this.drawImpactDust(0, size * 0.42, scale, elapsed)
       ctx.restore()
       return
     }
@@ -1564,6 +1609,115 @@ class Renderer {
     ctx.translate(trap.x + warningShake, geometry.y + geometry.height / 2 + extensionBounce)
     ctx.scale(1, trap.side === 'top' ? -1 : 1)
     ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+    ctx.restore()
+  }
+
+  drawWindmillFallback(trap, geometry, scale) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.translate(geometry.x, geometry.y)
+    ctx.rotate(trap.angle || 0)
+    ctx.beginPath()
+    ctx.arc(0, 0, geometry.radius * 0.38, 0, Math.PI * 2)
+    ctx.fillStyle = COLORS.ink
+    ctx.fill()
+    for (let index = 0; index < 4; index += 1) {
+      ctx.save()
+      ctx.rotate(index * Math.PI / 2)
+      ctx.fillStyle = COLORS.coral
+      ctx.beginPath()
+      ctx.moveTo(0, -4 * scale)
+      ctx.lineTo(geometry.radius, -6 * scale)
+      ctx.lineTo(geometry.radius * 0.72, 6 * scale)
+      ctx.lineTo(0, 4 * scale)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+    }
+    ctx.restore()
+  }
+
+  drawHeadwindFallback(trap, geometry, scale, elapsedSeconds) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.translate(geometry.x, geometry.y)
+    this.drawCloud(0, 0, 0.92 * scale, 0.9)
+    this.drawHeadwindLines(0, 0, scale, elapsedSeconds, trap.phase)
+    ctx.restore()
+  }
+
+  drawHeadwindLines(x, y, scale, elapsedSeconds, phase) {
+    const ctx = this.ctx
+    const offset = ((elapsedSeconds * 34 + (phase || 0) * 30) % 28) * scale
+    ctx.save()
+    ctx.strokeStyle = COLORS.blue
+    ctx.lineWidth = 2.2 * scale
+    ctx.lineCap = 'round'
+    ctx.globalAlpha = 0.7
+    for (let index = 0; index < 3; index += 1) {
+      const lineY = y + (index - 1) * 12 * scale
+      ctx.beginPath()
+      ctx.moveTo(x + 18 * scale - offset, lineY)
+      ctx.quadraticCurveTo(x + 4 * scale - offset, lineY - 4 * scale, x - 18 * scale - offset, lineY)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  drawPendulumFallback(trap, geometry, scale) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2 * scale
+    ctx.beginPath()
+    ctx.moveTo(geometry.anchorX, geometry.anchorY)
+    ctx.lineTo(geometry.x, geometry.y)
+    ctx.stroke()
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.arc(geometry.x, geometry.y, geometry.radius, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.yellow
+    ctx.beginPath()
+    ctx.arc(geometry.x - geometry.radius * 0.25, geometry.y - geometry.radius * 0.25, geometry.radius * 0.2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  drawBoulderFallback(trap, geometry, scale, elapsedSeconds) {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.translate(geometry.x, geometry.y)
+    ctx.rotate((elapsedSeconds || 0) * 3.5 * (trap.side === 'top' ? 1 : -1))
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.arc(0, 0, geometry.radius, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.cream
+    ctx.beginPath()
+    ctx.arc(-geometry.radius * 0.3, -geometry.radius * 0.2, geometry.radius * 0.2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+    if (trap.state === 'active' && geometry.progress >= 1) this.drawImpactDust(geometry.x, geometry.y + geometry.radius, scale, elapsedSeconds)
+  }
+
+  drawImpactDust(x, y, scale, elapsedSeconds) {
+    const ctx = this.ctx
+    const pulse = (Math.sin((elapsedSeconds || 0) * 15) + 1) / 2
+    ctx.save()
+    ctx.strokeStyle = COLORS.yellow
+    ctx.lineWidth = 2 * scale
+    ctx.globalAlpha = 0.45 + pulse * 0.35
+    for (let index = 0; index < 4; index += 1) {
+      const direction = index % 2 === 0 ? -1 : 1
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + direction * (10 + index * 5) * scale, y - (5 + index * 2) * scale)
+      ctx.stroke()
+    }
     ctx.restore()
   }
 

@@ -19,8 +19,8 @@ const {
 } = require('../game/item-effects')
 const { ITEM_DEFINITIONS } = require('../game/items')
 const { PICKUP_TYPE, createChannelPickups, createItemPickup, getItemUnlockScore } = require('../game/pickups')
-const { createTrapForChannel, getTrapChannelChance, isSafeTrapChannel } = require('../game/trap-spawner')
-const { advanceTraps, getTrapGeometry } = require('../game/trap-motion')
+const { createTrapForChannel, getTrapChannelChance, getTrapType, isSafeTrapChannel } = require('../game/trap-spawner')
+const { advanceTraps, getHeadwindGravityMultiplier, getTrapGeometry } = require('../game/trap-motion')
 const { getTrapCollision } = require('../game/trap-collision')
 const { getCollision } = require('../game/collision')
 const { advanceObstacles } = require('../game/spawner')
@@ -123,6 +123,76 @@ test('trap channel chance and safe-route constraints are deterministic', () => {
   assert.equal(isSafeTrapChannel({ ...previous, styleVariant: 'flagged' }, next, { safeGap: 96 }), false)
   assert.equal(isSafeTrapChannel(previous, { ...next, verticalChallenge: true }, { safeGap: 96 }), false)
   assert.equal(isSafeTrapChannel(previous, { ...next, channelPlan: { forbidTrap: true } }, { safeGap: 96 }), false)
+})
+
+test('extended traps unlock in a readable progression and keep their unique geometry', () => {
+  assert.equal(getTrapType(23, () => 0.99), 'windmill')
+  assert.equal(getTrapType(24, () => 0.99), 'headwind-cloud')
+  assert.equal(getTrapType(30, () => 0.99), 'falling-boulder')
+  assert.equal(getTrapType(36, () => 0.99), 'pendulum-ball')
+
+  const bounds = { top: 0, bottom: 820 }
+  const channel = createChannel()
+  const headwind = createTrapForChannel(channel[0], channel[1], bounds, CONFIG, () => 0, 24, {
+    force: true,
+    type: 'headwind-cloud'
+  })
+  const boulder = createTrapForChannel(createChannel()[0], createChannel()[1], bounds, CONFIG, () => 0, 30, {
+    force: true,
+    type: 'falling-boulder'
+  })
+  const pendulum = createTrapForChannel(createChannel()[0], createChannel()[1], bounds, CONFIG, () => 0, 36, {
+    force: true,
+    type: 'pendulum-ball'
+  })
+
+  assert.equal(getTrapGeometry(headwind).shape, 'circle')
+  assert.equal(headwind.effectOnly, true)
+  assert.equal(getTrapGeometry(boulder).y, boulder.startY)
+  assert.ok(boulder.impactY > boulder.startY)
+  assert.equal(getTrapGeometry(pendulum).x, pendulum.anchorX)
+  assert.equal(getTrapGeometry(pendulum).anchorX, pendulum.x)
+})
+
+test('headwind changes flight gravity without dealing damage, while boulder and pendulum collide', () => {
+  const bounds = { top: 0, bottom: 820 }
+  const headwindChannel = createChannel()
+  const headwind = createTrapForChannel(headwindChannel[0], headwindChannel[1], bounds, CONFIG, () => 0, 24, {
+    force: true,
+    type: 'headwind-cloud'
+  })
+  headwind.state = 'active'
+  headwind.active = true
+  const headwindGeometry = getTrapGeometry(headwind)
+  const bird = { x: headwindGeometry.x, y: headwindGeometry.y, radius: 16 }
+  assert.equal(getHeadwindGravityMultiplier(bird, [headwind]), 1.32)
+  assert.equal(getTrapCollision(bird, [headwind]), null)
+  headwind.disabled = true
+  assert.equal(getHeadwindGravityMultiplier(bird, [headwind]), 1)
+
+  const boulderChannel = createChannel()
+  const boulder = createTrapForChannel(boulderChannel[0], boulderChannel[1], bounds, CONFIG, () => 0, 30, {
+    force: true,
+    type: 'falling-boulder'
+  })
+  boulder.state = 'active'
+  boulder.active = true
+  boulder.stateElapsed = 1
+  const boulderGeometry = getTrapGeometry(boulder)
+  assert.equal(getTrapCollision({ x: boulderGeometry.x, y: boulderGeometry.y, radius: 16 }, [boulder]).trapType, 'falling-boulder')
+
+  const pendulumChannel = createChannel()
+  const pendulum = createTrapForChannel(pendulumChannel[0], pendulumChannel[1], bounds, CONFIG, () => 0, 36, {
+    force: true,
+    type: 'pendulum-ball'
+  })
+  pendulum.state = 'active'
+  pendulum.active = true
+  const pendulumGeometry = getTrapGeometry(pendulum)
+  assert.equal(getTrapCollision({ x: pendulumGeometry.x, y: pendulumGeometry.y, radius: 16 }, [pendulum]).trapType, 'pendulum-ball')
+  const anchorX = pendulum.anchorX
+  advanceTraps([pendulum], 18, 0.2)
+  assert.equal(pendulum.anchorX, anchorX - 18)
 })
 
 test('new channel content is created beyond the right edge before it becomes visible', () => {
@@ -410,6 +480,17 @@ test('renderer loads cropped item and trap sprites and calls them when available
   windmill.state = 'active'
   windmill.angle = 0.8
   renderer.drawTrap(windmill, layout, 1)
+  ;['headwind-cloud', 'falling-boulder', 'pendulum-ball'].forEach((type) => {
+    const channel = createChannel()
+    const trap = createTrapForChannel(channel[0], channel[1], { top: 0, bottom: 820 }, CONFIG, () => 0, 40, {
+      force: true,
+      type
+    })
+    trap.state = type === 'falling-boulder' ? 'active' : 'warning'
+    trap.active = trap.state === 'active'
+    trap.stateElapsed = type === 'falling-boulder' ? 1 : 0
+    renderer.drawTrap(trap, layout, 1.2)
+  })
   assert.ok(calls.filter(([method]) => method === 'drawImage').length >= 3)
   assert.ok(calls.some(([method]) => method === 'rotate'))
   assert.ok(calls.some(([method]) => method === 'lineTo'))

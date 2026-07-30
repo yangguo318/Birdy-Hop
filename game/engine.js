@@ -6,7 +6,7 @@ const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
 const { createTrapForChannel } = require('./trap-spawner')
-const { advanceTraps } = require('./trap-motion')
+const { advanceTraps, getHeadwindGravityMultiplier } = require('./trap-motion')
 const {
   applyItemEffect,
   consumeShield,
@@ -255,7 +255,12 @@ class GameEngine {
     updateActiveEffects(this.activeEffects, delta)
     this.syncBirdRadius()
     this.updateCombo(delta)
-    updateBird(this.bird, delta, this.config.gravity * getGravityMultiplier(this.activeEffects, this.config))
+    const headwindMultiplier = getHeadwindGravityMultiplier(this.bird, this.traps)
+    updateBird(
+      this.bird,
+      delta,
+      this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier
+    )
     const distance = this.getSpeed() * delta
     const spawnedObstacles = advanceObstacles(
       this.obstacles,

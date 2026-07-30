@@ -43,6 +43,7 @@ function createTrapForChannel(previousObstacle, nextObstacle, bounds, config, ra
   const gapY = (previousObstacle.gapY + nextObstacle.gapY) / 2
   const gapHeight = Math.min(previousObstacle.gapHeight, nextObstacle.gapHeight)
   const channelCenterX = (previousObstacle.x + previousObstacle.width + nextObstacle.x) / 2
+  const side = electricGateBypass ? electricGateBypass.section : (roll() < 0.5 ? 'top' : 'bottom')
   const trap = {
     id: `trap-${nextObstacle.id || Math.round(nextObstacle.x)}-${type}`,
     type,
@@ -52,12 +53,26 @@ function createTrapForChannel(previousObstacle, nextObstacle, bounds, config, ra
     y: gapY,
     gapY,
     gapHeight,
-    side: electricGateBypass ? electricGateBypass.section : (roll() < 0.5 ? 'top' : 'bottom'),
+    side,
     state: 'warning',
     stateElapsed: 0,
     angle: 0,
     active: false,
     phase: roll()
+  }
+  if (type === 'headwind-cloud') {
+    trap.effectOnly = true
+  } else if (type === 'falling-boulder') {
+    trap.startY = side === 'top' ? bounds.top - definition.radius * 2 : bounds.bottom + definition.radius * 2
+    trap.impactY = side === 'top'
+      ? nextObstacle.gapY - nextObstacle.gapHeight / 2 + definition.impactInset
+      : nextObstacle.gapY + nextObstacle.gapHeight / 2 - definition.impactInset
+  } else if (type === 'pendulum-ball') {
+    trap.anchorY = side === 'top'
+      ? nextObstacle.gapY - nextObstacle.gapHeight / 2 - 10
+      : nextObstacle.gapY + nextObstacle.gapHeight / 2 + 10
+    trap.anchorX = trap.x
+    trap.angle = trap.phase * Math.PI * 2
   }
   nextObstacle.trapId = trap.id
   nextObstacle.channelPressure = 'trap'

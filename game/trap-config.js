@@ -33,6 +33,39 @@ const TRAP_DEFINITIONS = Object.freeze({
     angularSpeed: 1.4,
     radius: 20,
     safeGap: 96
+  }),
+  'headwind-cloud': Object.freeze({
+    minimumScore: 24,
+    warningSeconds: 0.65,
+    activeSeconds: 1.35,
+    cooldownSeconds: 1.1,
+    cycleSeconds: 3.1,
+    radius: 52,
+    gravityMultiplier: 1.32,
+    safeGap: 100,
+    effectOnly: true
+  }),
+  'falling-boulder': Object.freeze({
+    minimumScore: 30,
+    warningSeconds: 0.75,
+    activeSeconds: 0.7,
+    cooldownSeconds: 0.85,
+    cycleSeconds: 2.3,
+    radius: 24,
+    fallSeconds: 0.42,
+    impactInset: 30,
+    safeGap: 108
+  }),
+  'pendulum-ball': Object.freeze({
+    minimumScore: 36,
+    warningSeconds: 0.65,
+    activeSeconds: Infinity,
+    cooldownSeconds: 0,
+    angularSpeed: 2.1,
+    radius: 23,
+    swingAmplitude: 52,
+    ropeLength: 78,
+    safeGap: 112
   })
 })
 
