@@ -4,7 +4,7 @@ const GameEngine = require('./engine')
 const Renderer = require('./renderer')
 const AudioManager = require('./audio-manager')
 const { GAME_STATE } = require('./config')
-const { normalizeOwnedSkins, purchaseSkin, selectSkin } = require('./skins')
+const { SKIN_DEFINITIONS, normalizeOwnedSkins, purchaseSkin, selectSkin } = require('./skins')
 
 const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 const STORAGE_KEYS = Object.freeze({
@@ -65,6 +65,7 @@ class WechatGameRuntime {
     this.musicEnabled = this.readMusicSetting()
     this.settingsOpen = false
     this.shopOpen = false
+    this.shopPage = 0
     this.ownedSkins = this.readOwnedSkins()
     this.selectedSkin = this.readSelectedSkin()
     this.hiddenBySystem = false
@@ -179,6 +180,7 @@ class WechatGameRuntime {
         musicEnabled: this.musicEnabled,
         settingsOpen: this.settingsOpen,
         shopOpen: this.shopOpen,
+        shopPage: this.shopPage,
         totalCoins: this.engine.totalCoins,
         ownedSkins: this.ownedSkins,
         selectedSkin: this.selectedSkin
@@ -239,12 +241,17 @@ class WechatGameRuntime {
     if (action === 'shop' && this.engine.state === GAME_STATE.READY) {
       this.shopOpen = true
       this.settingsOpen = false
+      this.shopPage = 0
       this.giveFeedback('light')
       return
     }
     if (action === 'shop-dismiss' || action === 'shop-close') {
       this.shopOpen = false
       this.giveFeedback('light')
+      return
+    }
+    if (action === 'shop-prev' || action === 'shop-next') {
+      this.changeShopPage(action === 'shop-next' ? 1 : -1)
       return
     }
     if (typeof action === 'string' && action.startsWith('skin-buy:')) {
@@ -296,6 +303,7 @@ class WechatGameRuntime {
       this.persistCoinProgress()
       this.settingsOpen = false
       this.shopOpen = false
+      this.shopPage = 0
       this.setGameViewport(GAME_STATE.READY)
       if (this.audioManager) this.audioManager.startMenuMusic()
       return
@@ -314,6 +322,7 @@ class WechatGameRuntime {
     this.persistCoinProgress()
     this.settingsOpen = false
     this.shopOpen = false
+    this.shopPage = 0
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
       this.engine.start()
@@ -378,6 +387,14 @@ class WechatGameRuntime {
     }
     this.selectedSkin = nextSkin
     this.persistSkinState()
+    this.giveFeedback('light')
+    return true
+  }
+
+  changeShopPage(delta) {
+    if (!this.engine || this.engine.state !== GAME_STATE.READY || !this.shopOpen) return false
+    const pageCount = Math.max(1, Math.ceil(SKIN_DEFINITIONS.length / 6))
+    this.shopPage = (this.shopPage + delta + pageCount) % pageCount
     this.giveFeedback('light')
     return true
   }

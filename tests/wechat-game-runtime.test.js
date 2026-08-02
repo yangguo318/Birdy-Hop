@@ -193,6 +193,12 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   touch()
   assert.equal(runtime.shopOpen, true)
   assert.equal(runtime.settingsOpen, false)
+  runtime.renderer.action = 'shop-next'
+  touch()
+  assert.equal(runtime.shopPage, 1)
+  runtime.renderer.action = 'shop-prev'
+  touch()
+  assert.equal(runtime.shopPage, 0)
   runtime.renderer.action = 'skin-buy:sunset'
   touch()
   assert.equal(runtime.engine.totalCoins, 5)

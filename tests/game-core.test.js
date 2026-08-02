@@ -80,6 +80,27 @@ test('renderer reports sprite readiness and keeps a fallback when loading fails'
   assert.equal(canvasRenderer.birdSprite, canvasImage)
 })
 
+test('renderer keeps the original animated sprite as classic and uses equipped skin sprites', () => {
+  const calls = []
+  const context = new Proxy({}, {
+    get(target, property) {
+      if (!(property in target)) target[property] = (...args) => calls.push([property, ...args])
+      return target[property]
+    }
+  })
+  const renderer = new Renderer(context, 390, 844)
+  const originalSprite = {}
+  renderer.birdSprite = originalSprite
+  renderer.drawBird({ x: 120, y: 220, rotation: 0 }, 0, 0, GAME_STATE.PLAYING, 1, 'classic')
+  assert.ok(calls.some(([method, image]) => method === 'drawImage' && image === originalSprite))
+
+  calls.length = 0
+  const sunsetSprite = {}
+  renderer.skinSprites.sunset = sunsetSprite
+  renderer.drawBird({ x: 120, y: 220, rotation: 0 }, 0, 0, GAME_STATE.PLAYING, 1, 'sunset')
+  assert.ok(calls.some(([method, image]) => method === 'drawImage' && image === sunsetSprite))
+})
+
 test('renderer keeps the ready scene framed and expands active states to fullscreen', () => {
   const renderer = new Renderer({}, 384, 847, { safeTop: 24 })
   const ready = renderer.getLayout(GAME_STATE.READY)
@@ -148,6 +169,12 @@ test('renderer exposes the coin shop and skin purchase controls on the ready scr
   assert.ok(renderer.getTarget('skin-buy:sky'))
   assert.ok(renderer.getTarget('skin-buy:mint'))
   assert.ok(renderer.getTarget('shop-close'))
+  assert.ok(renderer.getTarget('shop-prev'))
+  assert.ok(renderer.getTarget('shop-next'))
+
+  renderer.targets = []
+  renderer.drawReady(layout, { ...settings, shopPage: 2 })
+  assert.ok(renderer.getTarget('skin-buy:watermelon'))
   assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '金币商店'))
 })
 
