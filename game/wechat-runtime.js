@@ -4,6 +4,7 @@ const GameEngine = require('./engine')
 const Renderer = require('./renderer')
 const AudioManager = require('./audio-manager')
 const { GAME_STATE } = require('./config')
+const { normalizeOwnedSkins, purchaseSkin, selectSkin } = require('./skins')
 
 const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 const STORAGE_KEYS = Object.freeze({
@@ -11,7 +12,9 @@ const STORAGE_KEYS = Object.freeze({
   soundEnabled: 'birdyHop.soundEnabled',
   vibrationEnabled: 'birdyHop.vibrationEnabled',
   musicEnabled: 'birdyHop.musicEnabled',
-  totalCoins: 'birdyHop.totalCoins'
+  totalCoins: 'birdyHop.totalCoins',
+  ownedSkins: 'birdyHop.ownedSkins',
+  selectedSkin: 'birdyHop.selectedSkin'
 })
 
 class WechatGameRuntime {
@@ -61,6 +64,9 @@ class WechatGameRuntime {
     this.vibrationEnabled = this.readVibrationSetting()
     this.musicEnabled = this.readMusicSetting()
     this.settingsOpen = false
+    this.shopOpen = false
+    this.ownedSkins = this.readOwnedSkins()
+    this.selectedSkin = this.readSelectedSkin()
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
@@ -121,6 +127,20 @@ class WechatGameRuntime {
     return storedVibration === '' || typeof storedVibration === 'undefined' ? true : Boolean(storedVibration)
   }
 
+  readOwnedSkins() {
+    return normalizeOwnedSkins(this.platform.getStorageSync(STORAGE_KEYS.ownedSkins))
+  }
+
+  readSelectedSkin() {
+    const storedSkin = this.platform.getStorageSync(STORAGE_KEYS.selectedSkin)
+    return selectSkin(this.ownedSkins || ['classic'], storedSkin)
+  }
+
+  persistSkinState() {
+    this.platform.setStorageSync(STORAGE_KEYS.ownedSkins, JSON.stringify(this.ownedSkins))
+    this.platform.setStorageSync(STORAGE_KEYS.selectedSkin, this.selectedSkin)
+  }
+
   registerPlatformEvents() {
     const wx = this.platform
     if (wx.onTouchStart) wx.onTouchStart(this.onTouchStartHandler)
@@ -157,7 +177,11 @@ class WechatGameRuntime {
         soundEnabled: this.soundEnabled,
         vibrationEnabled: this.vibrationEnabled,
         musicEnabled: this.musicEnabled,
-        settingsOpen: this.settingsOpen
+        settingsOpen: this.settingsOpen,
+        shopOpen: this.shopOpen,
+        totalCoins: this.engine.totalCoins,
+        ownedSkins: this.ownedSkins,
+        selectedSkin: this.selectedSkin
       })
       this.animationFrame = this.requestNextFrame(frame)
     }
@@ -212,6 +236,25 @@ class WechatGameRuntime {
       this.giveFeedback('light')
       return
     }
+    if (action === 'shop' && this.engine.state === GAME_STATE.READY) {
+      this.shopOpen = true
+      this.settingsOpen = false
+      this.giveFeedback('light')
+      return
+    }
+    if (action === 'shop-dismiss' || action === 'shop-close') {
+      this.shopOpen = false
+      this.giveFeedback('light')
+      return
+    }
+    if (typeof action === 'string' && action.startsWith('skin-buy:')) {
+      this.buySkin(action.slice('skin-buy:'.length))
+      return
+    }
+    if (typeof action === 'string' && action.startsWith('skin-select:')) {
+      this.equipSkin(action.slice('skin-select:'.length))
+      return
+    }
 
     if (action === 'sound') {
       this.soundEnabled = this.audioManager ? this.audioManager.toggleSound() : !this.soundEnabled
@@ -252,6 +295,7 @@ class WechatGameRuntime {
     if (action === 'home') {
       this.persistCoinProgress()
       this.settingsOpen = false
+      this.shopOpen = false
       this.setGameViewport(GAME_STATE.READY)
       if (this.audioManager) this.audioManager.startMenuMusic()
       return
@@ -269,6 +313,7 @@ class WechatGameRuntime {
   restartGame(startImmediately) {
     this.persistCoinProgress()
     this.settingsOpen = false
+    this.shopOpen = false
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
       this.engine.start()
@@ -302,6 +347,39 @@ class WechatGameRuntime {
     const result = this.engine.settleRunCoins()
     if (result.addedCoins > 0) this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
     return result
+  }
+
+  buySkin(skinId) {
+    if (!this.engine || this.engine.state !== GAME_STATE.READY) return false
+    const result = purchaseSkin({
+      totalCoins: this.engine.totalCoins,
+      ownedSkins: this.ownedSkins,
+      skinId
+    })
+    if (!result.success) {
+      this.giveFeedback('light')
+      return false
+    }
+    this.engine.totalCoins = result.totalCoins
+    this.ownedSkins = result.ownedSkins
+    this.selectedSkin = skinId
+    this.platform.setStorageSync(STORAGE_KEYS.totalCoins, this.engine.totalCoins)
+    this.persistSkinState()
+    this.giveFeedback('light')
+    return true
+  }
+
+  equipSkin(skinId) {
+    if (!this.engine || this.engine.state !== GAME_STATE.READY) return false
+    const nextSkin = selectSkin(this.ownedSkins, skinId)
+    if (nextSkin !== skinId) {
+      this.giveFeedback('light')
+      return false
+    }
+    this.selectedSkin = nextSkin
+    this.persistSkinState()
+    this.giveFeedback('light')
+    return true
   }
 
   giveFeedback(type) {

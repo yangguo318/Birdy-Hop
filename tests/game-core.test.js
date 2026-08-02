@@ -125,6 +125,32 @@ test('renderer exposes the ready-screen settings panel controls', () => {
   assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '设置'))
 })
 
+test('renderer exposes the coin shop and skin purchase controls on the ready screen', () => {
+  const calls = []
+  const context = new Proxy({}, {
+    get(target, property) {
+      if (!(property in target)) target[property] = (...args) => calls.push([property, ...args])
+      return target[property]
+    }
+  })
+  const renderer = new Renderer(context, 390, 844)
+  const layout = renderer.getLayout(GAME_STATE.READY)
+  const settings = {
+    shopOpen: true,
+    totalCoins: 25,
+    ownedSkins: ['classic'],
+    selectedSkin: 'classic'
+  }
+  renderer.drawHeader({ state: GAME_STATE.READY, score: 0, bestScore: 0, elapsedSeconds: 0 }, settings, layout)
+  renderer.drawReady(layout, settings)
+  assert.ok(renderer.getTarget('shop'))
+  assert.ok(renderer.getTarget('skin-buy:sunset'))
+  assert.ok(renderer.getTarget('skin-buy:sky'))
+  assert.ok(renderer.getTarget('skin-buy:mint'))
+  assert.ok(renderer.getTarget('shop-close'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '金币商店'))
+})
+
 test('renderer draws pickups, collection burst and active magnet status', () => {
   const calls = []
   const context = new Proxy({}, {

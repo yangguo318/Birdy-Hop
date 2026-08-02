@@ -5,6 +5,7 @@ const { getFlagGeometry } = require('./collision')
 const { getObstacleSolidRects } = require('./obstacle-geometry')
 const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
 const { getTrapGeometry } = require('./trap-motion')
+const { SKIN_DEFINITIONS, getSkinDefinition } = require('./skins')
 
 const COLORS = Object.freeze({
   paper: '#f8dfb4',
@@ -229,6 +230,7 @@ class Renderer {
 
   render(engine, settings) {
     const ctx = this.ctx
+    const ui = settings || {}
     const layout = this.getLayout(engine.state)
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
@@ -237,12 +239,12 @@ class Renderer {
     this.drawTexture(0, 0, this.width, this.height, 0.09)
 
     if (engine.state === GAME_STATE.READY) {
-      this.drawHeader(engine, settings, layout)
-      this.drawPlayField(engine, layout)
-      this.drawReady(layout, settings)
+      this.drawHeader(engine, ui, layout)
+      this.drawPlayField(engine, layout, ui)
+      this.drawReady(layout, ui)
     } else {
-      this.drawPlayField(engine, layout)
-      this.drawGameplayHud(engine, settings, layout)
+      this.drawPlayField(engine, layout, ui)
+      this.drawGameplayHud(engine, ui, layout)
     }
     if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout)
     if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout)
@@ -369,9 +371,9 @@ class Renderer {
     const controlRadius = 20 * scale
     const ready = engine.state === GAME_STATE.READY
     this.drawCircleButton(soundX, layout.controlY, controlRadius, ready ? 'settings' : 'sound', ready || settings.soundEnabled)
-    this.drawCircleButton(pauseX, layout.controlY, controlRadius, 'pause', true)
+    this.drawCircleButton(pauseX, layout.controlY, controlRadius, ready ? 'shop' : 'pause', true)
     this.addTarget(ready ? 'settings' : 'sound', { x: soundX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
-    this.addTarget('pause', { x: pauseX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
+    this.addTarget(ready ? 'shop' : 'pause', { x: pauseX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
 
     if (engine.state === GAME_STATE.READY) this.drawGameBadge(layout)
     this.drawTitle(layout)
@@ -795,6 +797,18 @@ class Renderer {
         ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer)
         ctx.stroke()
       }
+    } else if (icon === 'shop') {
+      roundedRect(ctx, x - 9 * scale, y - 5 * scale, 18 * scale, 14 * scale, 2 * scale)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(x, y - 5 * scale, 5 * scale, Math.PI, 0)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(x - 5 * scale, y - 5 * scale)
+      ctx.lineTo(x - 5 * scale, y + 9 * scale)
+      ctx.moveTo(x + 5 * scale, y - 5 * scale)
+      ctx.lineTo(x + 5 * scale, y + 9 * scale)
+      ctx.stroke()
     } else if (icon === 'pause') {
       ctx.fillRect(x - 6 * scale, y - 8 * scale, 4 * scale, 16 * scale)
       ctx.fillRect(x + 3 * scale, y - 8 * scale, 4 * scale, 16 * scale)
@@ -822,7 +836,7 @@ class Renderer {
     ctx.restore()
   }
 
-  drawPlayField(engine, layout) {
+  drawPlayField(engine, layout, settings) {
     const ctx = this.ctx
     const scale = layout.scale
     const x = layout.fullscreen ? 0 : 15 * scale
@@ -859,13 +873,14 @@ class Renderer {
       this.drawMagnetAura(engine.bird, layout, engine.elapsedSeconds)
     }
     this.drawActiveEffectAura(engine, layout, engine.elapsedSeconds)
-    if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout)
+    if (engine.state === GAME_STATE.REVIVING) this.drawReviveAnimation(engine, layout, settings && settings.selectedSkin)
     else this.drawBird(
       engine.bird,
       engine.elapsedSeconds,
       engine.lastFlapElapsed,
       engine.state,
-      scale * getBirdRadiusMultiplier(engine.activeEffects, engine.config)
+      scale * getBirdRadiusMultiplier(engine.activeEffects, engine.config),
+      settings && settings.selectedSkin
     )
     ctx.restore()
 
@@ -2006,8 +2021,9 @@ class Renderer {
     ctx.restore()
   }
 
-  drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale) {
+  drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale, skinId) {
     const ctx = this.ctx
+    const skin = getSkinDefinition(skinId)
     ctx.save()
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
@@ -2055,12 +2071,20 @@ class Renderer {
         BIRD_SPRITE.drawWidth,
         BIRD_SPRITE.drawHeight
       )
+      if (skin.tint) {
+        ctx.save()
+        ctx.globalCompositeOperation = 'source-atop'
+        ctx.fillStyle = skin.tint
+        ctx.fillRect(BIRD_SPRITE.drawX, BIRD_SPRITE.drawY, BIRD_SPRITE.drawWidth, BIRD_SPRITE.drawHeight)
+        ctx.restore()
+      }
+      this.drawBirdSkinAccessory(skin)
       this.drawBirdAlert(state, bird.rotation)
       ctx.restore()
       return
     }
 
-    ctx.fillStyle = COLORS.yellow
+    ctx.fillStyle = skin.body
     ctx.beginPath()
     ctx.moveTo(-10, -16)
     ctx.quadraticCurveTo(-15, -27, -7, -24)
@@ -2069,17 +2093,17 @@ class Renderer {
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = COLORS.yellow
+    ctx.fillStyle = skin.body
     ctx.beginPath()
     ctx.ellipse(0, 0, 28, 24, 0, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
-    ctx.fillStyle = COLORS.coral
+    ctx.fillStyle = skin.accent
     ctx.beginPath()
     ctx.ellipse(-14, 9, 14, 9, -0.25, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
-    ctx.fillStyle = COLORS.blue
+    ctx.fillStyle = skin.wing
     ctx.beginPath()
     ctx.moveTo(-25, 1)
     ctx.quadraticCurveTo(-3, 7, 20, 2)
@@ -2101,7 +2125,7 @@ class Renderer {
     ctx.beginPath()
     ctx.arc(16, -9, 1, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = COLORS.coral
+    ctx.fillStyle = skin.accent
     ctx.beginPath()
     ctx.moveTo(25, -2)
     ctx.lineTo(35, 2)
@@ -2111,7 +2135,7 @@ class Renderer {
     ctx.stroke()
 
     // Keep the original vector bird as a loading and unsupported-canvas fallback.
-    ctx.fillStyle = COLORS.skySoft
+    ctx.fillStyle = skin.wing
     ctx.beginPath()
     ctx.moveTo(-25, 3)
     if (wingFrame === 0) {
@@ -2137,11 +2161,61 @@ class Renderer {
     ctx.fill()
     ctx.stroke()
 
+    this.drawBirdSkinAccessory(skin)
     this.drawBirdAlert(state, bird.rotation)
     ctx.restore()
   }
 
-  drawReviveAnimation(engine, layout) {
+  drawBirdSkinAccessory(skin) {
+    if (!skin || skin.accessory === 'none') return
+    const ctx = this.ctx
+    ctx.save()
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    if (skin.accessory === 'cap') {
+      ctx.fillStyle = skin.accent
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.arc(-1, -20, 14, Math.PI, Math.PI * 2)
+      ctx.lineTo(14, -19)
+      ctx.quadraticCurveTo(6, -15, -3, -17)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(-13, -19)
+      ctx.quadraticCurveTo(1, -14, 15, -18)
+      ctx.stroke()
+    } else if (skin.accessory === 'leaf') {
+      ctx.fillStyle = skin.accent
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.ellipse(-4, -27, 7, 12, -0.52, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(-7, -18)
+      ctx.lineTo(-1, -35)
+      ctx.stroke()
+    } else if (skin.accessory === 'scarf') {
+      ctx.strokeStyle = skin.accent
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      ctx.moveTo(-18, 14)
+      ctx.quadraticCurveTo(-3, 20, 13, 14)
+      ctx.stroke()
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(7, 16)
+      ctx.lineTo(15, 28)
+      ctx.lineTo(8, 25)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  drawReviveAnimation(engine, layout, skinId) {
     const ctx = this.ctx
     const scale = layout.scale
     const duration = (engine.config && engine.config.reviveDuration) || 1.55
@@ -2167,7 +2241,7 @@ class Renderer {
     const birdY = y + 10 * scale - hatch * 34 * scale
     const birdScale = scale * (0.73 + hatch * 0.38)
     const flapElapsed = engine.reviveElapsed % BIRD_SPRITE.flapDuration
-    this.drawBird({ x, y: birdY, rotation: -0.06 * hatch }, flapElapsed, 0, GAME_STATE.PLAYING, birdScale)
+    this.drawBird({ x, y: birdY, rotation: -0.06 * hatch }, flapElapsed, 0, GAME_STATE.PLAYING, birdScale, skinId)
     this.drawEggShell(x, y, scale, hatch, true)
     this.drawEggShell(x, y, scale, hatch, false)
 
@@ -2317,7 +2391,8 @@ class Renderer {
     ctx.restore()
     const edge = 15 * scale
     this.addTarget('start', { x: edge, y: layout.playTop, width: this.width - edge * 2, height: layout.playBottom - layout.playTop })
-    if (settings && settings.settingsOpen) this.drawSettingsPanel(layout, settings)
+    if (settings && settings.shopOpen) this.drawShopPanel(layout, settings)
+    else if (settings && settings.settingsOpen) this.drawSettingsPanel(layout, settings)
   }
 
   drawSettingsPanel(layout, settings) {
@@ -2383,6 +2458,176 @@ class Renderer {
       height: rowHeight
     })
     this.addTarget('settings-close', { x: closeX - 6 * scale, y: closeY - 6 * scale, width: closeWidth + 12 * scale, height: closeHeight + 12 * scale })
+  }
+
+  drawShopPanel(layout, settings) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const panelWidth = Math.min(this.width - 24 * scale, 354 * scale)
+    const panelHeight = 430 * scale
+    const panelX = (this.width - panelWidth) / 2
+    const panelY = Math.max(layout.playTop + 8 * scale, this.height * 0.2)
+    const gap = 12 * scale
+    const cardWidth = (panelWidth - 44 * scale) / 2
+    const cardHeight = 140 * scale
+    const cardsTop = panelY + 58 * scale
+
+    ctx.save()
+    ctx.fillStyle = 'rgba(23, 21, 18, 0.28)'
+    ctx.fillRect(0, 0, this.width, this.height)
+    ctx.restore()
+    this.addTarget('shop-dismiss', { x: 0, y: 0, width: this.width, height: this.height })
+    this.drawPanel(panelX, panelY, panelWidth, panelHeight, scale)
+
+    ctx.save()
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `900 ${20 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('金币商店', panelX + 18 * scale, panelY + 28 * scale)
+    ctx.fillStyle = COLORS.yellow
+    roundedRect(ctx, panelX + panelWidth - 112 * scale, panelY + 13 * scale, 94 * scale, 30 * scale, 9 * scale)
+    ctx.fill()
+    ctx.lineWidth = 2 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `900 ${13 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'center'
+    ctx.fillText(`金币 ${Math.max(0, Math.floor(Number(settings.totalCoins) || 0))}`, panelX + panelWidth - 65 * scale, panelY + 28 * scale)
+    ctx.restore()
+
+    const owned = Array.isArray(settings.ownedSkins) ? settings.ownedSkins : ['classic']
+    SKIN_DEFINITIONS.forEach((skin, index) => {
+      const column = index % 2
+      const row = Math.floor(index / 2)
+      const cardX = panelX + 16 * scale + column * (cardWidth + gap)
+      const cardY = cardsTop + row * (cardHeight + gap)
+      this.drawShopCard(cardX, cardY, cardWidth, cardHeight, skin, owned, settings.selectedSkin, settings.totalCoins, scale)
+    })
+
+    const closeWidth = 82 * scale
+    const closeHeight = 32 * scale
+    const closeX = panelX + panelWidth - closeWidth - 18 * scale
+    const closeY = panelY + panelHeight - closeHeight - 16 * scale
+    roundedRect(ctx, closeX, closeY, closeWidth, closeHeight, 8 * scale)
+    ctx.fillStyle = COLORS.coral
+    ctx.fill()
+    ctx.lineWidth = 2.5 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.save()
+    ctx.fillStyle = COLORS.white
+    ctx.font = `900 ${12 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('关闭', closeX + closeWidth / 2, closeY + closeHeight / 2)
+    ctx.restore()
+    this.addTarget('shop-close', { x: closeX - 6 * scale, y: closeY - 6 * scale, width: closeWidth + 12 * scale, height: closeHeight + 12 * scale })
+  }
+
+  drawShopCard(x, y, width, height, skin, ownedSkins, selectedSkin, totalCoins, scale) {
+    const ctx = this.ctx
+    const owned = ownedSkins.includes(skin.id)
+    const selected = selectedSkin === skin.id
+    const affordable = Math.max(0, Math.floor(Number(totalCoins) || 0)) >= skin.price
+    ctx.save()
+    roundedRect(ctx, x, y, width, height, 8 * scale)
+    ctx.fillStyle = selected ? '#e2f2d8' : COLORS.white
+    ctx.fill()
+    ctx.lineWidth = selected ? 3 * scale : 2 * scale
+    ctx.strokeStyle = selected ? COLORS.green : COLORS.ink
+    ctx.stroke()
+    ctx.restore()
+
+    this.drawSkinPreview(x + width / 2, y + 38 * scale, 22 * scale, skin)
+    ctx.save()
+    ctx.fillStyle = COLORS.ink
+    ctx.font = `900 ${13 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(skin.name, x + width / 2, y + 73 * scale)
+    const buttonX = x + 9 * scale
+    const buttonY = y + height - 39 * scale
+    const buttonWidth = width - 18 * scale
+    const buttonHeight = 29 * scale
+    roundedRect(ctx, buttonX, buttonY, buttonWidth, buttonHeight, 7 * scale)
+    ctx.fillStyle = selected ? COLORS.green : owned ? COLORS.blue : affordable ? COLORS.coral : '#b9a995'
+    ctx.fill()
+    ctx.lineWidth = 2 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.fillStyle = COLORS.white
+    ctx.font = `900 ${11 * scale}px ${BODY_FONT}`
+    const label = selected ? '已装备' : owned ? '装备' : affordable ? `购买 ${skin.price}` : `需要 ${skin.price}`
+    ctx.fillText(label, x + width / 2, buttonY + buttonHeight / 2)
+    ctx.restore()
+    this.addTarget(owned ? `skin-select:${skin.id}` : affordable ? `skin-buy:${skin.id}` : `skin-buy:${skin.id}`, {
+      x: buttonX,
+      y: buttonY,
+      width: buttonWidth,
+      height: buttonHeight
+    })
+  }
+
+  drawSkinPreview(x, y, radius, skin) {
+    const ctx = this.ctx
+    const scale = radius / 22
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.fillStyle = skin.body
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2.3 * scale
+    ctx.beginPath()
+    ctx.ellipse(2 * scale, 2 * scale, 18 * scale, 15 * scale, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = skin.wing
+    ctx.beginPath()
+    ctx.moveTo(-12 * scale, 4 * scale)
+    ctx.quadraticCurveTo(-24 * scale, -2 * scale, -18 * scale, 12 * scale)
+    ctx.quadraticCurveTo(-11 * scale, 15 * scale, -5 * scale, 8 * scale)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.white
+    ctx.beginPath()
+    ctx.arc(9 * scale, -5 * scale, 5 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.ink
+    ctx.beginPath()
+    ctx.arc(11 * scale, -5 * scale, 1.8 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = skin.accent
+    ctx.beginPath()
+    ctx.moveTo(19 * scale, -1 * scale)
+    ctx.lineTo(27 * scale, 2 * scale)
+    ctx.lineTo(19 * scale, 5 * scale)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    if (skin.accessory === 'cap') {
+      ctx.fillStyle = skin.accent
+      ctx.beginPath()
+      ctx.arc(0, -14 * scale, 10 * scale, Math.PI, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    } else if (skin.accessory === 'leaf') {
+      ctx.fillStyle = skin.accent
+      ctx.beginPath()
+      ctx.ellipse(-1 * scale, -16 * scale, 5 * scale, 9 * scale, -0.5, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    } else if (skin.accessory === 'scarf') {
+      ctx.strokeStyle = skin.accent
+      ctx.lineWidth = 4 * scale
+      ctx.beginPath()
+      ctx.moveTo(-15 * scale, 13 * scale)
+      ctx.quadraticCurveTo(0, 18 * scale, 17 * scale, 13 * scale)
+      ctx.stroke()
+    }
+    ctx.restore()
   }
 
   drawSettingsToggle(x, y, enabled, scale) {

@@ -189,6 +189,24 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   touch()
   assert.equal(runtime.settingsOpen, false)
 
+  runtime.renderer.action = 'shop'
+  touch()
+  assert.equal(runtime.shopOpen, true)
+  assert.equal(runtime.settingsOpen, false)
+  runtime.renderer.action = 'skin-buy:sunset'
+  touch()
+  assert.equal(runtime.engine.totalCoins, 5)
+  assert.deepEqual(runtime.ownedSkins, ['classic', 'sunset'])
+  assert.equal(runtime.selectedSkin, 'sunset')
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 5)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.selectedSkin), 'sunset')
+  runtime.renderer.action = 'skin-select:classic'
+  touch()
+  assert.equal(runtime.selectedSkin, 'classic')
+  runtime.renderer.action = 'shop-close'
+  touch()
+  assert.equal(runtime.shopOpen, false)
+
   runtime.renderer.action = 'start'
   touch()
   assert.equal(runtime.engine.state, GAME_STATE.PLAYING)
@@ -204,15 +222,15 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   handlers.hide()
   assert.equal(runtime.engine.state, GAME_STATE.PAUSED)
   assert.equal(runtime.hiddenBySystem, true)
-  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 28)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 8)
   handlers.show()
   assert.equal(runtime.hiddenBySystem, false)
 
   runtime.persistCoinProgress()
-  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 28)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 8)
   runtime.engine.runCoins = 5
   runtime.persistCoinProgress()
-  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 30)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 10)
 
   runtime.renderer.action = 'sound'
   touch()
