@@ -50,6 +50,7 @@ test('audio manager loads local BGM and SFX assets with persisted independent to
   manager.destroy()
   assert.equal(manager.musicAudio, null)
   assert.equal(fs.existsSync(path.join(root, 'assets', 'audio', 'bgm-main.mp3')), true)
+  assert.equal(fs.existsSync(path.join(root, 'assets', 'audio', 'bgm-menu.mp3')), true)
 })
 
 test('audio manager throttles repeated SFX and resumes music after pause', () => {
@@ -63,5 +64,26 @@ test('audio manager throttles repeated SFX and resumes music after pause', () =>
   manager.pauseMusic()
   manager.resumeMusic()
   assert.equal(manager.musicAudio.playCount, 2)
+  manager.destroy()
+})
+
+test('audio manager switches between menu and gameplay music', () => {
+  const { platform } = createAudioHarness()
+  const manager = new AudioManager(platform).init()
+
+  assert.equal(manager.startMenuMusic(), true)
+  assert.equal(manager.menuMusicAudio.src, 'assets/audio/bgm-menu.mp3')
+  assert.equal(manager.menuMusicAudio.loop, true)
+  assert.equal(manager.menuMusicAudio.volume, 0.16)
+  assert.equal(manager.musicAudio.playCount, 0)
+
+  assert.equal(manager.startMusic(), true)
+  assert.equal(manager.menuMusicAudio.stopCount, 1)
+  assert.equal(manager.musicAudio.playCount, 1)
+  assert.equal(manager.musicMode, 'gameplay')
+
+  manager.stopMusic()
+  assert.equal(manager.musicAudio.stopCount, 1)
+  assert.equal(manager.musicStarted, false)
   manager.destroy()
 })

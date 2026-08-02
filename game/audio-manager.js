@@ -2,6 +2,7 @@
 
 const AUDIO_ASSETS = Object.freeze({
   bgm: 'assets/audio/bgm-main.mp3',
+  menuBgm: 'assets/audio/bgm-menu.mp3',
   coin: 'assets/audio/sfx-coin.mp3',
   ui: 'assets/audio/sfx-ui.mp3',
   powerup: 'assets/audio/sfx-powerup.mp3',
@@ -33,8 +34,8 @@ const FALLBACK_PATTERNS = Object.freeze({
   collision: [[180, 0.14, 'sine'], [120, 0.22, 'triangle'], [72, 0.26, 'sine']],
   revive: [[330, 0.09, 'sine'], [520, 0.1, 'triangle'], [780, 0.15, 'sine']],
   gameOver: [[330, 0.16, 'sine'], [247, 0.2, 'triangle'], [196, 0.3, 'sine']],
-  electricWarning: [[220, 0.08, 'square'], [330, 0.08, 'square'], [220, 0.08, 'square']],
-  electricArc: [[95, 0.055, 'sawtooth'], [720, 0.035, 'square'], [160, 0.08, 'sawtooth']]
+  electricWarning: [[260, 0.08, 'sine'], [340, 0.08, 'triangle'], [260, 0.08, 'sine']],
+  electricArc: [[140, 0.07, 'sine'], [520, 0.055, 'triangle'], [220, 0.11, 'sine']]
 })
 
 class AudioManager {
@@ -48,9 +49,11 @@ class AudioManager {
     this.musicStorageKey = settings.musicStorageKey || 'birdyHop.musicEnabled'
     this.audioContext = null
     this.musicAudio = null
+    this.menuMusicAudio = null
     this.sfxAudio = Object.create(null)
     this.lastPlayedAt = Object.create(null)
     this.musicStarted = false
+    this.musicMode = null
   }
 
   init() {
@@ -64,18 +67,30 @@ class AudioManager {
       }
     }
     if (this.platform.createInnerAudioContext) {
-      try {
-        this.musicAudio = this.platform.createInnerAudioContext()
-        if (this.musicAudio) {
-          this.musicAudio.src = this.assetPaths.bgm
-          this.musicAudio.loop = true
-          this.musicAudio.volume = 0.2
-        }
-      } catch (error) {
-        this.musicAudio = null
-      }
+      this.musicAudio = this.createMusicAudio(this.assetPaths.bgm, 0.2)
     }
     return this
+  }
+
+  createMusicAudio(source, volume) {
+    if (!this.platform.createInnerAudioContext || !source) return null
+    try {
+      const audio = this.platform.createInnerAudioContext()
+      if (!audio) return null
+      audio.src = source
+      audio.loop = true
+      audio.volume = volume
+      return audio
+    } catch (error) {
+      return null
+    }
+  }
+
+  getMenuMusicAudio() {
+    if (!this.menuMusicAudio) {
+      this.menuMusicAudio = this.createMusicAudio(this.assetPaths.menuBgm, 0.16)
+    }
+    return this.menuMusicAudio
   }
 
   readSetting(key, fallback) {
@@ -104,7 +119,10 @@ class AudioManager {
     this.musicEnabled = Boolean(enabled)
     this.persistSetting(this.musicStorageKey, this.musicEnabled)
     if (this.musicEnabled) this.startMusic()
-    else this.stopMusic()
+    else {
+      this.stopMusic(true)
+      this.stopMenuMusic(true)
+    }
     return this.musicEnabled
   }
 
@@ -114,9 +132,25 @@ class AudioManager {
 
   startMusic() {
     if (!this.musicEnabled || !this.soundEnabled || !this.musicAudio || typeof this.musicAudio.play !== 'function') return false
+    this.stopMenuMusic()
     try {
       this.musicAudio.play()
       this.musicStarted = true
+      this.musicMode = 'gameplay'
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  startMenuMusic() {
+    const audio = this.getMenuMusicAudio()
+    if (!this.musicEnabled || !this.soundEnabled || !audio || typeof audio.play !== 'function') return false
+    this.stopMusic()
+    try {
+      audio.play()
+      this.musicStarted = true
+      this.musicMode = 'menu'
       return true
     } catch (error) {
       return false
@@ -124,20 +158,39 @@ class AudioManager {
   }
 
   pauseMusic() {
-    if (!this.musicAudio || typeof this.musicAudio.pause !== 'function') return
-    try { this.musicAudio.pause() } catch (error) {}
+    ;[this.musicAudio, this.menuMusicAudio].forEach((audio) => {
+      if (!audio || typeof audio.pause !== 'function') return
+      try { audio.pause() } catch (error) {}
+    })
   }
 
   resumeMusic() {
-    if (this.musicEnabled) this.startMusic()
+    if (!this.musicEnabled) return
+    if (this.musicMode === 'menu') this.startMenuMusic()
+    else if (this.musicMode === 'gameplay') this.startMusic()
   }
 
-  stopMusic() {
-    if (!this.musicAudio) return
+  stopMusic(force) {
+    if (!this.musicAudio || (!force && this.musicMode !== 'gameplay')) return
     try {
       if (typeof this.musicAudio.stop === 'function') this.musicAudio.stop()
       else if (typeof this.musicAudio.pause === 'function') this.musicAudio.pause()
-      this.musicStarted = false
+      if (this.musicMode === 'gameplay') {
+        this.musicStarted = false
+        this.musicMode = null
+      }
+    } catch (error) {}
+  }
+
+  stopMenuMusic(force) {
+    if (!this.menuMusicAudio || (!force && this.musicMode !== 'menu')) return
+    try {
+      if (typeof this.menuMusicAudio.stop === 'function') this.menuMusicAudio.stop()
+      else if (typeof this.menuMusicAudio.pause === 'function') this.menuMusicAudio.pause()
+      if (this.musicMode === 'menu') {
+        this.musicStarted = false
+        this.musicMode = null
+      }
     } catch (error) {}
   }
 
@@ -209,11 +262,14 @@ class AudioManager {
       try { if (audio.stop) audio.stop() } catch (error) {}
       try { if (audio.destroy) audio.destroy() } catch (error) {}
     })
-    this.stopMusic()
+    this.stopMusic(true)
+    this.stopMenuMusic(true)
     try { if (this.musicAudio && this.musicAudio.destroy) this.musicAudio.destroy() } catch (error) {}
+    try { if (this.menuMusicAudio && this.menuMusicAudio.destroy) this.menuMusicAudio.destroy() } catch (error) {}
     try { if (this.audioContext && this.audioContext.close) this.audioContext.close() } catch (error) {}
     this.sfxAudio = Object.create(null)
     this.musicAudio = null
+    this.menuMusicAudio = null
     this.audioContext = null
   }
 }

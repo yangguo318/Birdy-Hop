@@ -12,6 +12,7 @@ function createHarness() {
   const storage = new Map([
     [WechatGameRuntime.STORAGE_KEYS.bestScore, 7],
     [WechatGameRuntime.STORAGE_KEYS.soundEnabled, true],
+    [WechatGameRuntime.STORAGE_KEYS.vibrationEnabled, true],
     [WechatGameRuntime.STORAGE_KEYS.totalCoins, 25]
   ])
   const context = {
@@ -34,6 +35,23 @@ function createHarness() {
     }),
     getMenuButtonBoundingClientRect: () => ({ left: 285, right: 372, top: 24, bottom: 56 }),
     createCanvas: () => canvas,
+    createInnerAudioContext: () => {
+      const audio = {
+        src: '',
+        loop: false,
+        volume: 0,
+        playCount: 0,
+        stopCount: 0,
+        pauseCount: 0,
+        play() { this.playCount += 1 },
+        stop() { this.stopCount += 1 },
+        pause() { this.pauseCount += 1 },
+        destroy() { this.destroyed = true }
+      }
+      handlers.audioContexts = handlers.audioContexts || []
+      handlers.audioContexts.push(audio)
+      return audio
+    },
     createImage: () => {
       handlers.imageCreates = (handlers.imageCreates || 0) + 1
       return platformImage
@@ -128,6 +146,8 @@ test('project is configured with WeChat Mini Game root entry files', () => {
 test('mini game runtime creates the screen canvas, image factory and avoids the menu capsule', () => {
   const { canvas, context, handlers, platformImage, runtime } = createHarness()
   runtime.start()
+  assert.equal(runtime.audioManager.menuMusicAudio.src, 'assets/audio/bgm-menu.mp3')
+  assert.equal(runtime.audioManager.menuMusicAudio.playCount, 1)
   assert.equal(canvas.width, 780)
   assert.equal(canvas.height, 1688)
   assert.deepEqual(context.scaleCalls, [[2, 2]])
@@ -158,10 +178,23 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   runtime.loading = false
   const touch = () => handlers.touchStart({ changedTouches: [{ clientX: 120, clientY: 360 }] })
 
+  runtime.renderer.action = 'settings'
+  touch()
+  assert.equal(runtime.settingsOpen, true)
+  runtime.renderer.action = 'settings-vibration'
+  touch()
+  assert.equal(runtime.vibrationEnabled, false)
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.vibrationEnabled), false)
+  runtime.renderer.action = 'settings-close'
+  touch()
+  assert.equal(runtime.settingsOpen, false)
+
   runtime.renderer.action = 'start'
   touch()
   assert.equal(runtime.engine.state, GAME_STATE.PLAYING)
   assert.deepEqual(runtime.engine.viewport, { width: 390, top: 0, bottom: 844 })
+  assert.equal(runtime.audioManager.menuMusicAudio.stopCount, 1)
+  assert.equal(runtime.audioManager.musicAudio.playCount, 1)
 
   runtime.renderer.action = null
   touch()
@@ -194,6 +227,7 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   runtime.handleGameOver({ bestScore: 12, totalCoins: 34 })
   assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.bestScore), 12)
   assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.totalCoins), 34)
+  assert.equal(runtime.audioManager.musicAudio.stopCount, 1)
   runtime.destroy()
   assert.equal(handlers.offTouchStart, handlers.touchStart)
   assert.equal(handlers.offHide, handlers.hide)

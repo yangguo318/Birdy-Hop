@@ -9,6 +9,7 @@ const LOADING_DURATION = Object.freeze({ minimum: 1.2, maximum: 3 })
 const STORAGE_KEYS = Object.freeze({
   bestScore: 'birdyHop.bestScore',
   soundEnabled: 'birdyHop.soundEnabled',
+  vibrationEnabled: 'birdyHop.vibrationEnabled',
   musicEnabled: 'birdyHop.musicEnabled',
   totalCoins: 'birdyHop.totalCoins'
 })
@@ -57,13 +58,16 @@ class WechatGameRuntime {
     this.width = width
     this.height = height
     this.soundEnabled = this.readSoundSetting()
+    this.vibrationEnabled = this.readVibrationSetting()
     this.musicEnabled = this.readMusicSetting()
+    this.settingsOpen = false
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
     this.loadingStartTime = 0
     this.lastFrameTime = 0
     this.initAudio()
+    if (this.audioManager) this.audioManager.startMenuMusic()
 
     this.renderer = new this.RendererClass(ctx, width, height, {
       safeTop,
@@ -112,6 +116,11 @@ class WechatGameRuntime {
     return storedSound === '' || typeof storedSound === 'undefined' ? true : Boolean(storedSound)
   }
 
+  readVibrationSetting() {
+    const storedVibration = this.platform.getStorageSync(STORAGE_KEYS.vibrationEnabled)
+    return storedVibration === '' || typeof storedVibration === 'undefined' ? true : Boolean(storedVibration)
+  }
+
   registerPlatformEvents() {
     const wx = this.platform
     if (wx.onTouchStart) wx.onTouchStart(this.onTouchStartHandler)
@@ -144,7 +153,12 @@ class WechatGameRuntime {
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
-      this.renderer.render(this.engine, { soundEnabled: this.soundEnabled, musicEnabled: this.musicEnabled })
+      this.renderer.render(this.engine, {
+        soundEnabled: this.soundEnabled,
+        vibrationEnabled: this.vibrationEnabled,
+        musicEnabled: this.musicEnabled,
+        settingsOpen: this.settingsOpen
+      })
       this.animationFrame = this.requestNextFrame(frame)
     }
     this.animationFrame = this.requestNextFrame(frame)
@@ -171,6 +185,33 @@ class WechatGameRuntime {
     const touchX = typeof touch.clientX === 'number' ? touch.clientX : touch.pageX
     const touchY = typeof touch.clientY === 'number' ? touch.clientY : touch.pageY
     const action = this.renderer.getActionAt(touchX, touchY)
+
+    if (action === 'settings' && this.engine.state === GAME_STATE.READY) {
+      this.settingsOpen = !this.settingsOpen
+      this.giveFeedback('light')
+      return
+    }
+    if (action === 'settings-dismiss') {
+      this.settingsOpen = false
+      return
+    }
+    if (action === 'settings-close') {
+      this.settingsOpen = false
+      this.giveFeedback('light')
+      return
+    }
+    if (action === 'settings-sound') {
+      this.soundEnabled = this.audioManager ? this.audioManager.toggleSound() : !this.soundEnabled
+      this.platform.setStorageSync(STORAGE_KEYS.soundEnabled, this.soundEnabled)
+      this.giveFeedback('light')
+      return
+    }
+    if (action === 'settings-vibration') {
+      this.vibrationEnabled = !this.vibrationEnabled
+      this.platform.setStorageSync(STORAGE_KEYS.vibrationEnabled, this.vibrationEnabled)
+      this.giveFeedback('light')
+      return
+    }
 
     if (action === 'sound') {
       this.soundEnabled = this.audioManager ? this.audioManager.toggleSound() : !this.soundEnabled
@@ -210,7 +251,9 @@ class WechatGameRuntime {
     }
     if (action === 'home') {
       this.persistCoinProgress()
+      this.settingsOpen = false
       this.setGameViewport(GAME_STATE.READY)
+      if (this.audioManager) this.audioManager.startMenuMusic()
       return
     }
     if (action === 'share') {
@@ -225,12 +268,15 @@ class WechatGameRuntime {
 
   restartGame(startImmediately) {
     this.persistCoinProgress()
+    this.settingsOpen = false
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
       this.engine.start()
       if (this.audioManager) {
         this.audioManager.startMusic()
       }
+    } else if (this.audioManager) {
+      this.audioManager.startMenuMusic()
     }
     this.giveFeedback('light')
   }
@@ -243,8 +289,12 @@ class WechatGameRuntime {
   handleGameOver(result) {
     this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
     this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
-    if (this.audioManager) this.audioManager.play('gameOver')
-    if (this.platform.vibrateShort) this.platform.vibrateShort({ type: 'medium' })
+    if (this.audioManager) {
+      this.audioManager.stopMusic()
+      this.audioManager.stopMenuMusic()
+      this.audioManager.play('gameOver')
+    }
+    if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: 'medium' })
   }
 
   persistCoinProgress() {
@@ -255,9 +305,8 @@ class WechatGameRuntime {
   }
 
   giveFeedback(type) {
-    if (!this.soundEnabled) return
-    if (this.audioManager) this.audioManager.play(type === 'medium' ? 'collision' : 'ui')
-    if (this.platform.vibrateShort) this.platform.vibrateShort({ type: type || 'light' })
+    if (this.soundEnabled && this.audioManager) this.audioManager.play(type === 'medium' ? 'collision' : 'ui')
+    if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: type || 'light' })
   }
 
   giveCoinFeedback() {
@@ -266,9 +315,8 @@ class WechatGameRuntime {
   }
 
   givePowerUpFeedback(result) {
-    if (!this.soundEnabled) return
-    if (this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
-    if (this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
+    if (this.soundEnabled && this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
+    if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
   }
 
   initAudio() {
@@ -321,6 +369,7 @@ class WechatGameRuntime {
       this.hiddenBySystem = false
       this.lastFrameTime = 0
       if (this.engine && this.engine.state === GAME_STATE.PAUSED && this.audioManager) this.audioManager.resumeMusic()
+      if (this.engine && this.engine.state === GAME_STATE.READY && this.audioManager) this.audioManager.startMenuMusic()
     }
   }
 

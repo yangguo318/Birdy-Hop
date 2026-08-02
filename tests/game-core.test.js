@@ -101,6 +101,30 @@ test('renderer moves ready controls to the left when the Mini Game menu capsule 
   assert.equal(renderer.getLayout(GAME_STATE.READY).controlY, 40)
 })
 
+test('renderer exposes the ready-screen settings panel controls', () => {
+  const calls = []
+  const context = new Proxy({}, {
+    get(target, property) {
+      if (!(property in target)) target[property] = (...args) => calls.push([property, ...args])
+      return target[property]
+    }
+  })
+  const renderer = new Renderer(context, 390, 844)
+  const layout = renderer.getLayout(GAME_STATE.READY)
+  const settings = {
+    settingsOpen: true,
+    soundEnabled: true,
+    vibrationEnabled: false
+  }
+  renderer.drawHeader({ state: GAME_STATE.READY, score: 0, bestScore: 0, elapsedSeconds: 0 }, settings, layout)
+  renderer.drawReady(layout, settings)
+  assert.ok(renderer.getTarget('settings'))
+  assert.ok(renderer.getTarget('settings-sound'))
+  assert.ok(renderer.getTarget('settings-vibration'))
+  assert.ok(renderer.getTarget('settings-close'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '设置'))
+})
+
 test('renderer draws pickups, collection burst and active magnet status', () => {
   const calls = []
   const context = new Proxy({}, {

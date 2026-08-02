@@ -239,7 +239,7 @@ class Renderer {
     if (engine.state === GAME_STATE.READY) {
       this.drawHeader(engine, settings, layout)
       this.drawPlayField(engine, layout)
-      this.drawReady(layout)
+      this.drawReady(layout, settings)
     } else {
       this.drawPlayField(engine, layout)
       this.drawGameplayHud(engine, settings, layout)
@@ -367,9 +367,10 @@ class Renderer {
     const soundX = controls.soundX
     const pauseX = controls.pauseX
     const controlRadius = 20 * scale
-    this.drawCircleButton(soundX, layout.controlY, controlRadius, 'sound', settings.soundEnabled)
+    const ready = engine.state === GAME_STATE.READY
+    this.drawCircleButton(soundX, layout.controlY, controlRadius, ready ? 'settings' : 'sound', ready || settings.soundEnabled)
     this.drawCircleButton(pauseX, layout.controlY, controlRadius, 'pause', true)
-    this.addTarget('sound', { x: soundX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
+    this.addTarget(ready ? 'settings' : 'sound', { x: soundX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
     this.addTarget('pause', { x: pauseX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
 
     if (engine.state === GAME_STATE.READY) this.drawGameBadge(layout)
@@ -781,7 +782,20 @@ class Renderer {
     ctx.lineWidth = 3 * scale
     ctx.lineCap = 'round'
 
-    if (icon === 'pause') {
+    if (icon === 'settings') {
+      ctx.beginPath()
+      ctx.arc(x, y, 6 * scale, 0, Math.PI * 2)
+      ctx.stroke()
+      for (let tooth = 0; tooth < 8; tooth += 1) {
+        const angle = tooth * Math.PI / 4
+        const inner = 8 * scale
+        const outer = 11 * scale
+        ctx.beginPath()
+        ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner)
+        ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer)
+        ctx.stroke()
+      }
+    } else if (icon === 'pause') {
       ctx.fillRect(x - 6 * scale, y - 8 * scale, 4 * scale, 16 * scale)
       ctx.fillRect(x + 3 * scale, y - 8 * scale, 4 * scale, 16 * scale)
     } else {
@@ -2265,7 +2279,7 @@ class Renderer {
     ctx.restore()
   }
 
-  drawReady(layout) {
+  drawReady(layout, settings) {
     const ctx = this.ctx
     const scale = layout.scale
     const centerX = this.width / 2
@@ -2303,6 +2317,117 @@ class Renderer {
     ctx.restore()
     const edge = 15 * scale
     this.addTarget('start', { x: edge, y: layout.playTop, width: this.width - edge * 2, height: layout.playBottom - layout.playTop })
+    if (settings && settings.settingsOpen) this.drawSettingsPanel(layout, settings)
+  }
+
+  drawSettingsPanel(layout, settings) {
+    const ctx = this.ctx
+    const scale = layout.scale
+    const panelWidth = Math.min(this.width - 44 * scale, 302 * scale)
+    const panelHeight = 214 * scale
+    const panelX = (this.width - panelWidth) / 2
+    const panelY = Math.max(layout.playTop + 24 * scale, this.height * 0.27)
+    const rowHeight = 48 * scale
+
+    ctx.save()
+    ctx.fillStyle = 'rgba(23, 21, 18, 0.26)'
+    ctx.fillRect(0, 0, this.width, this.height)
+    ctx.restore()
+    this.addTarget('settings-dismiss', { x: 0, y: 0, width: this.width, height: this.height })
+
+    this.drawPanel(panelX, panelY, panelWidth, panelHeight, scale)
+    ctx.save()
+    ctx.fillStyle = COLORS.ink
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.font = `900 ${20 * scale}px ${BODY_FONT}`
+    ctx.fillText('设置', panelX + 22 * scale, panelY + 30 * scale)
+    ctx.font = `900 ${15 * scale}px ${BODY_FONT}`
+    ctx.fillText('音效', panelX + 58 * scale, panelY + 78 * scale)
+    ctx.fillText('震动', panelX + 58 * scale, panelY + 126 * scale)
+    ctx.restore()
+
+    this.drawCircleButton(panelX + 30 * scale, panelY + 78 * scale, 15 * scale, 'sound', settings.soundEnabled)
+    this.drawVibrationIcon(panelX + 30 * scale, panelY + 126 * scale, 15 * scale, settings.vibrationEnabled)
+    this.drawSettingsToggle(panelX + panelWidth - 88 * scale, panelY + 78 * scale, settings.soundEnabled, scale)
+    this.drawSettingsToggle(panelX + panelWidth - 88 * scale, panelY + 126 * scale, settings.vibrationEnabled, scale)
+
+    const closeWidth = 82 * scale
+    const closeHeight = 32 * scale
+    const closeX = panelX + panelWidth - closeWidth - 18 * scale
+    const closeY = panelY + panelHeight - closeHeight - 16 * scale
+    roundedRect(ctx, closeX, closeY, closeWidth, closeHeight, 8 * scale)
+    ctx.fillStyle = COLORS.coral
+    ctx.fill()
+    ctx.lineWidth = 2.5 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.save()
+    ctx.fillStyle = COLORS.white
+    ctx.font = `900 ${12 * scale}px ${BODY_FONT}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('关闭', closeX + closeWidth / 2, closeY + closeHeight / 2)
+    ctx.restore()
+
+    this.addTarget('settings-sound', {
+      x: panelX + 14 * scale,
+      y: panelY + 53 * scale,
+      width: panelWidth - 28 * scale,
+      height: rowHeight
+    })
+    this.addTarget('settings-vibration', {
+      x: panelX + 14 * scale,
+      y: panelY + 101 * scale,
+      width: panelWidth - 28 * scale,
+      height: rowHeight
+    })
+    this.addTarget('settings-close', { x: closeX - 6 * scale, y: closeY - 6 * scale, width: closeWidth + 12 * scale, height: closeHeight + 12 * scale })
+  }
+
+  drawSettingsToggle(x, y, enabled, scale) {
+    const ctx = this.ctx
+    const width = 62 * scale
+    const height = 26 * scale
+    roundedRect(ctx, x, y - height / 2, width, height, height / 2)
+    ctx.fillStyle = enabled ? COLORS.green : '#b9a995'
+    ctx.fill()
+    ctx.lineWidth = 2 * scale
+    ctx.strokeStyle = COLORS.ink
+    ctx.stroke()
+    ctx.fillStyle = COLORS.white
+    ctx.beginPath()
+    ctx.arc(x + (enabled ? width - height / 2 : height / 2), y, 8 * scale, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+  }
+
+  drawVibrationIcon(x, y, radius, enabled) {
+    const ctx = this.ctx
+    const scale = radius / 15
+    ctx.save()
+    ctx.strokeStyle = enabled ? COLORS.ink : '#928574'
+    ctx.lineWidth = 2.3 * scale
+    ctx.lineCap = 'round'
+    roundedRect(ctx, x - 5 * scale, y - 9 * scale, 10 * scale, 18 * scale, 3 * scale)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(x - 10 * scale, y - 6 * scale)
+    ctx.lineTo(x - 13 * scale, y - 3 * scale)
+    ctx.moveTo(x - 10 * scale, y + 6 * scale)
+    ctx.lineTo(x - 13 * scale, y + 3 * scale)
+    ctx.moveTo(x + 10 * scale, y - 6 * scale)
+    ctx.lineTo(x + 13 * scale, y - 3 * scale)
+    ctx.moveTo(x + 10 * scale, y + 6 * scale)
+    ctx.lineTo(x + 13 * scale, y + 3 * scale)
+    ctx.stroke()
+    if (!enabled) {
+      ctx.beginPath()
+      ctx.moveTo(x - 12 * scale, y - 12 * scale)
+      ctx.lineTo(x + 12 * scale, y + 12 * scale)
+      ctx.stroke()
+    }
+    ctx.restore()
   }
 
   drawPanel(x, y, width, height, scale) {
