@@ -15,7 +15,7 @@ function scan(file) {
   const folder = file.startsWith('assets/') ? path.posix.dirname(file) : 'game'
   groups[folder] = (groups[folder] || 0) + info.size
 }
-for (const entry of ['game.js', 'game.json', 'game', 'assets']) scan(entry)
+for (const entry of ['game.js', 'game.json', 'game', 'open-data', 'assets']) scan(entry)
 const total = Object.values(groups).reduce((a,b) => a+b,0)
 console.table(groups)
 console.log('Runtime inputs before WeChat packaging:', total, 'bytes,', (total / 1048576).toFixed(2), 'MiB')

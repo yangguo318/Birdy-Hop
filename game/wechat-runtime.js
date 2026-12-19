@@ -1,5 +1,8 @@
 'use strict'
 
+const Progress = require('./progress')
+const makeCard = require('./share-card')
+const { stages } = require('./worlds')
 const GameEngine = require('./engine')
 const Renderer = require('./renderer')
 const AudioManager = require('./audio-manager')
@@ -14,6 +17,7 @@ const STORAGE_KEYS = Object.freeze({
   musicEnabled: 'birdyHop.musicEnabled',
   totalCoins: 'birdyHop.totalCoins',
   ownedSkins: 'birdyHop.ownedSkins',
+  progress: 'birdyHop.progress',
   randomSkin: 'birdyHop.randomSkin',
   selectedSkin: 'birdyHop.selectedSkin'
 })
@@ -71,6 +75,8 @@ class WechatGameRuntime {
     this.selectedSkin = this.readSelectedSkin()
     this.randomSkin = wx.getStorageSync(STORAGE_KEYS.randomSkin) === true
     this.previewSkin = null
+    this.clubTab = null
+    this.progress = Progress.load(wx.getStorageSync(STORAGE_KEYS.progress))
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
@@ -97,7 +103,8 @@ class WechatGameRuntime {
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
       onStage: (stage) => {
         if (!this.audioManager) return
-        this.audioManager.stopMusic()
+        if (stage === 'transition' || stage === 'space') this.audioManager.stopMusic()
+        else this.audioManager.startMusic()
         this.audioManager.play(stage === 'transition' ? 'powerup' : 'ui')
       },
       onCoinCollect: () => this.giveCoinFeedback(),
@@ -166,6 +173,12 @@ class WechatGameRuntime {
   startLoop() {
     const frame = (timestamp) => {
       if (!this.started || !this.canvas || !this.engine || !this.renderer) return
+      if (this.hiddenBySystem || (this.renderedPause && this.engine.state === GAME_STATE.PAUSED)) {
+        this.animationFrame = this.requestNextFrame(frame)
+        this.lastFrameTime = 0
+        return
+      }
+      this.renderedPause = this.engine.state === GAME_STATE.PAUSED
       if (this.loading) {
         if (!this.loadingStartTime) this.loadingStartTime = timestamp
         const loadingElapsed = (timestamp - this.loadingStartTime) / 1000
@@ -182,6 +195,14 @@ class WechatGameRuntime {
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
+      if (this.clubTab && (!this.dayCheck || timestamp-this.dayCheck > 1000)) {
+        this.dayCheck = timestamp
+        const day = Progress.dayKey(new Date())
+        if (day > this.progress.day) {
+          this.progress = Progress.load(this.progress)
+          this.rewardNote = ''
+        }
+      }
       this.renderer.render(this.engine, {
         menuTime: timestamp / 1000,
         soundEnabled: this.soundEnabled,
@@ -190,6 +211,12 @@ class WechatGameRuntime {
         settingsOpen: this.settingsOpen,
         shopOpen: this.shopOpen,
         shopPage: this.shopPage,
+        progress: this.progress,
+        bestScore: this.engine.bestScore,
+        clubTab: this.clubTab,
+        rankCanvas: this.rankCanvas,
+        rankError: this.rankError,
+        rewardNote: this.rewardNote,
         totalCoins: this.engine.totalCoins,
         ownedSkins: this.ownedSkins,
         previewSkin: this.previewSkin,
@@ -223,6 +250,7 @@ class WechatGameRuntime {
     const touchY = typeof touch.clientY === 'number' ? touch.clientY : touch.pageY
     const action = this.renderer.getActionAt(touchX, touchY)
 
+    if (this.engine.state === GAME_STATE.READY && this.handleClubAction(action)) return
     if (action === 'settings' && this.engine.state === GAME_STATE.READY) {
       this.settingsOpen = !this.settingsOpen
       this.giveFeedback('light')
@@ -309,7 +337,7 @@ class WechatGameRuntime {
       this.giveFeedback('light')
       return
     }
-    if (action === 'start') {
+    if (action === 'start' && this.engine.state === GAME_STATE.READY) {
       this.setGameViewport(GAME_STATE.PLAYING)
       this.startFlight()
       if (this.audioManager) {
@@ -344,6 +372,61 @@ class WechatGameRuntime {
     if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
   }
 
+  handleClubAction(action) {
+    if (typeof action !== 'string') return false
+    if (action.startsWith('club:') || action === 'club-close' || action === 'club-dismiss') {
+      this.clubTab = action.startsWith('club:') ? action.slice(5) : null
+      this.progress = Progress.load(this.progress)
+      this.rewardNote = ''
+      if (this.clubTab !== 'rank') {
+        if (this.rankDomain) this.rankDomain.postMessage({type:'close'})
+        this.rankCanvas = null
+        this.rankError = ''
+        this.rankDomain = null
+      }
+      this.giveFeedback('light')
+      return true
+    }
+    if (!this.clubTab) return false
+    if (action.startsWith('claim:') && ['daily','badges'].includes(this.clubTab)) {
+      const result = Progress.claim(this.progress,this.engine.bestScore,this.ownedSkins.length,
+        action.slice(6),this.clubTab === 'badges')
+      if (result) {
+        const value = this.engine.totalCoins + result.reward
+        this.platform.setStorageSync(STORAGE_KEYS.progress,result.data)
+        this.progress = result.data
+        this.platform.setStorageSync(STORAGE_KEYS.totalCoins,value)
+        this.engine.totalCoins = value
+        this.rewardNote = '领取成功  +'+result.reward+' 金币'
+        this.giveCoinFeedback()
+      }
+    }
+    if (action === 'sync-rank' && this.clubTab === 'rank') {
+      try {
+        const domain = this.platform.getOpenDataContext()
+        this.rankDomain = domain
+        this.rankCanvas = domain.canvas
+        this.rankCanvas.width = 620
+        this.rankCanvas.height = 550
+        domain.postMessage({type:'rank', best:this.engine.bestScore})
+      } catch (_) {
+        this.rankCanvas = this.rankDomain = null
+        this.rankError = '暂时无法连接微信好友榜'
+      }
+    }
+    if (action.startsWith('practice:') && this.clubTab === 'routes') {
+      const stage = stages.find(item => item.id === action.slice(9))
+      if (stage) {
+        this.clubTab = null
+        this.setGameViewport(GAME_STATE.PLAYING)
+        if (this.audioManager) this.audioManager.stopMenuMusic()
+        this.startFlight(stage.id)
+        if (this.audioManager && stage.id === 'cloud') this.audioManager.startMusic()
+      }
+    }
+    return true
+  }
+
   startFlight(practice) {
     this.runSkin = this.randomSkin
       ? this.ownedSkins[Math.floor(Math.random() * this.ownedSkins.length)] : this.selectedSkin
@@ -360,7 +443,7 @@ class WechatGameRuntime {
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
       this.startFlight(practice)
-      if (this.audioManager) {
+      if (this.audioManager && (!practice || practice === 'cloud')) {
         this.audioManager.startMusic()
       }
     } else if (this.audioManager) {
@@ -376,6 +459,8 @@ class WechatGameRuntime {
 
   handleGameOver(result) {
     if (!result.practice) {
+      this.progress = Progress.record(this.progress,result)
+      this.platform.setStorageSync(STORAGE_KEYS.progress,this.progress)
       this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
       this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
     }
@@ -486,7 +571,11 @@ class WechatGameRuntime {
   }
 
   shareScore() {
-    if (this.platform.shareAppMessage) this.platform.shareAppMessage(this.getSharePayload())
+    if (!this.platform.shareAppMessage || this.engine.practice) return
+    const payload = this.getSharePayload()
+    const imageUrl = makeCard(this)
+    if (imageUrl) payload.imageUrl = imageUrl
+    this.platform.shareAppMessage(payload)
   }
 
   onHide() {
@@ -500,6 +589,8 @@ class WechatGameRuntime {
   }
 
   onShow() {
+    this.renderedPause = false
+    this.progress = Progress.load(this.progress)
     if (this.hiddenBySystem) {
       this.hiddenBySystem = false
       this.lastFrameTime = 0
@@ -517,6 +608,7 @@ class WechatGameRuntime {
     if (wx.offShow) wx.offShow(this.onShowHandler)
     if (wx.offShareAppMessage) wx.offShareAppMessage(this.onShareHandler)
     if (this.audioManager) this.audioManager.destroy()
+    this.shareCanvas = this.rankCanvas = null
     this.canvas = null
     this.audioContext = null
   }

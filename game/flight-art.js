@@ -5,7 +5,7 @@ const { SKIN_DEFINITIONS } = require('./skins')
 
 // Eye coordinates are in the same 120-unit design space as tools/draw-flock.js.
 const markings = {
-  classic:[80,43,10,'#ffe474'], sunset:[78,51,11,'#ff8364'], sky:[81,50,8,'#a8eeff'],
+  classic:[80,49,10,'#ffe474'], sunset:[78,51,11,'#ff8364'], sky:[81,50,8,'#a8eeff'],
   mint:[71,41,8.6,'#6dffc8'], strawberry:[75,32,8,'#ff93c7'], sailor:[72,48,9,'#6aecff'],
   starlight:[84,39,8,'#d1a4ff'], pumpkin:[74,44,10,'#ffac42'], snow:[69,43,9,'#dcfeff'],
   royal:[77,45,10,'#ffda67'], pirate:[79,34,7,'#ff8268'], bolt:[68,46,9,'#61f7ef'],
@@ -94,7 +94,7 @@ function notice(ctx, engine, layout, width) {
   const item = engine.lastPickup
   if (!item || !itemNames[item.type]) return
   const age = engine.elapsedSeconds - item.time
-  if (age >= 1.15 || engine.transitionRemaining || ((engine.level !== 'cloud' || engine.practice) && engine.elapsedSeconds-engine.spaceStart<2.3)) return
+  if (age >= 1.15 || engine.transitionRemaining || ((engine.level !== 'cloud' || engine.practice) && engine.elapsedSeconds-engine.spaceStart<1.15)) return
   const s = layout.scale
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)

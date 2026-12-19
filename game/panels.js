@@ -1,6 +1,8 @@
 'use strict'
 
 const { SKIN_DEFINITIONS, getSkinDefinition } = require('./skins')
+const progress = require('./progress')
+const { stages } = require('./worlds')
 const { grade, trail } = require('./flight-art')
 const ink = '#241d37', paper = '#fff3d6', mint = '#137957', coral = '#db4c39'
 
@@ -118,4 +120,83 @@ function shop(renderer, ui) {
   })
 }
 
-module.exports = { box, label, button, modal, shop }
+const tabs = [['daily','每日'],['badges','成就'],['routes','航线'],['rank','好友榜']]
+function toolbar(renderer, layout, ui) {
+  const s = layout.scale, c = renderer.ctx
+  const y = layout.playBottom - 77*s
+  c.save()
+  c.translate(renderer.width/2-170*s,y)
+  c.scale(s,s)
+  tabs.forEach(([id,text],i) => {
+    const x = 86*i
+    button(c,text,x,0,80,43,i === 2 ? '#ffce59' : '#fff5dc',ink,16)
+    if (id === 'daily' && ui.progress && !ui.progress.claimed.includes('check')) {
+      box(c,x+67,-3,12,12,6,coral)
+    }
+    renderer.addTarget('club:'+id,{x:renderer.width/2+(x-172)*s,y:y-4*s,width:84*s,height:54*s})
+  })
+  c.restore()
+}
+function club(renderer,ui) {
+  const p = ui.progress || progress.load(null)
+  const best = ui.bestScore || 0
+  const tab = ui.clubTab
+  modal(renderer,'club','飞行俱乐部',(c,hit) => {
+    label(c,(ui.totalCoins||0)+' 金币',281,30,14,mint,'right',121)
+    tabs.forEach(([id,text],i)=>{
+      const x = 14+82*i
+      button(c,text,x,59,76,35,tab === id ? mint : '#fffdf1',tab === id ? 'white' : ink,14)
+      hit('club:'+id,x-2,54,80,47)
+    })
+    if (tab === 'routes') {
+      label(c,'自由练习不累计金币、任务和纪录',175,124,14)
+      stages.forEach((stage,i) => {
+        const y = 148+i*82
+        box(c,14,y,322,72,12,'#fffdf1')
+        box(c,24,y+10,47,52,10,stage.accent,null)
+        label(c,'0'+(i+1),47,y+36,21,'white')
+        label(c,stage.title,82,y+22,16,ink,'left',96)
+        label(c,stage.mark+' 分',235,y+22,13,stage.accent,'right',52)
+        label(c,stage.hint,82,y+48,11,ink,'left',159)
+        button(c,'练习',252,y+15,73,39,stage.accent)
+        hit('practice:'+stage.id,246,y+4,86,64)
+      })
+      return
+    }
+    if (tab === 'rank') {
+      label(c,'我的本机纪录   '+best+' 分',175,129,19)
+      box(c,14,155,322,287,15,'#fffdf1')
+      if (ui.rankCanvas) c.drawImage(ui.rankCanvas,20,161,310,275)
+      else {
+        label(c,ui.rankError || '好友榜暂未同步',175,267,18,ink)
+        label(c,'显示同玩好友的前六名',175,306,14,mint)
+      }
+      label(c,'同步时会把最高分保存至微信并读取同玩好友排名',175,471,12)
+      button(c,'同步并查看好友榜',65,502,220,49)
+      hit('sync-rank',61,495,228,63)
+      return
+    }
+    const badges = tab === 'badges'
+    const items = progress.rows(p,best,(ui.ownedSkins || ['classic']).length,badges)
+    if (!badges) {
+      box(c,14,114,322,77,12,'#ffdb80')
+      label(c,'今日飞行  '+p.runs+' 局',28,137,18,ink,'left')
+      label(c,'今日最高 '+p.score+' 分     ·     已赚 '+p.coins+' 金币',28,169,14,ink,'left')
+    }
+    items.forEach(({id,title,value,goal,reward,done},i) => {
+      const y = badges ? 113+i*62 : 205+i*79
+      const h = badges ? 55 : 70
+      const unlocked = value >= goal
+      box(c,14,y,322,h,12,done ? '#dbebd5' : '#fffdf1')
+      label(c,title,26,y+h/2-10,14,ink,'left',196)
+      const status = id === 'check' ? '七天循环' : Math.min(value,goal)+' / '+goal
+      label(c,status+'   ·   +'+reward+' 金币',26,y+h/2+12,12,mint,'left',192)
+      button(c,done ? '已领取' : unlocked ? '领取' : '未完成',237,y+h/2-17,88,32,
+        done ? '#c2dfba' : unlocked ? mint : '#e6d8c0',unlocked&&!done?'white':ink)
+      if (unlocked && !done) hit('claim:'+id,225,y+2,106,h-4)
+    })
+    label(c,ui.rewardNote || (badges ? '每项成就仅可领取一次' : '按本机日期更新，正式局结束后计入进度'),175,552,12,mint)
+  })
+}
+
+module.exports = { box, label, button, modal, shop, toolbar, club }

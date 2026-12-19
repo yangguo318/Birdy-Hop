@@ -482,14 +482,14 @@ class Renderer {
     this.drawComboCounter(engine, layout)
     if (engine.practice || (engine.level && engine.level !== 'cloud')) {
       const ctx = this.ctx
-      const intro = engine.elapsedSeconds - engine.spaceStart < 2.3 && engine.state === GAME_STATE.PLAYING
+      const intro = engine.elapsedSeconds - engine.spaceStart < 1.15 && engine.state === GAME_STATE.PLAYING
       const stage = worlds[engine.level]
       const text = intro ? (engine.practice ? '自由练习' : 'STAGE ' + stage.number) + '  ·  ' + stage.title :
         engine.practice ? '练习' : 'S' + stage.number
-      const x = intro ? this.width / 2 : this.width - 103 * scale
+      const x = intro ? 109 * scale : this.width - 103 * scale
       const y = intro ? layout.statsY + 113 * scale : layout.statsY + 64 * scale
       ctx.save()
-      ctx.font = '900 ' + (intro ? 20 : 14) * scale + 'px ' + BODY_FONT
+      ctx.font = '900 ' + (intro ? 17 : 14) * scale + 'px ' + BODY_FONT
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.lineWidth = 4 * scale
@@ -2135,7 +2135,7 @@ class Renderer {
   drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale, skinId) {
     const ctx = this.ctx
     const skin = getSkinDefinition(skinId)
-    if (this.skinLoader) this.loadSkinSprites(this.skinLoader, [skin])
+    if (this.skinLoader && skin.sprite && !(skin.id in this.skinSprites)) this.loadSkinSprites(this.skinLoader, [skin])
     const skinSprite = this.skinSprites[skin.id]
     ctx.save()
     ctx.translate(bird.x, bird.y)
@@ -2480,7 +2480,9 @@ class Renderer {
     ctx.restore()
     const edge = 15 * scale
     this.addTarget('start', { x: edge, y: layout.playTop, width: this.width - edge * 2, height: layout.playBottom - layout.playTop })
-    if (settings && settings.shopOpen) this.drawShopPanel(layout, settings)
+    Panels.toolbar(this, layout, settings || {})
+    if (settings && settings.clubTab) Panels.club(this, settings)
+    else if (settings && settings.shopOpen) this.drawShopPanel(layout, settings)
     else if (settings && settings.settingsOpen) this.drawSettingsPanel(layout, settings)
   }
 
