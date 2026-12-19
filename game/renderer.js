@@ -46,6 +46,7 @@ const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 const GAMEPLAY_SPRITES = Object.freeze({
   archipelago: 'assets/ui/archipelago.jpg',
   title: 'assets/ui/title.png',
+  vistas: 'assets/ui/vistas.jpg',
   'meteor-0': 'assets/hazards/meteor-0.png',
   'meteor-1': 'assets/hazards/meteor-1.png',
   'meteor-2': 'assets/hazards/meteor-2.png',
@@ -1559,14 +1560,16 @@ class Renderer {
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
     const wingFrame = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed)
-    if (state === GAME_STATE.READY && scale >= 1.3) {
+    if (state === GAME_STATE.READY && (scale >= 1.3 || skin.id === 'classic')) {
       ctx.rotate(bird.rotation)
       ctx.save()
       ctx.scale(76/120,76/120)
       ctx.translate(-60,-60)
-      this.flock.draw(skin.id,wingFrame)
+      // Continuous wing sweep for portraits. Gameplay keeps its tap-driven frames.
+      const phase = this.menuTime * Math.PI * 2 / 0.96
+      const lift = Math.sin(phase - 0.23 * Math.cos(phase))
+      this.flock.draw(skin.id,1-lift,art.blinking(this.menuTime))
       ctx.restore()
-      art.expression(ctx,skin.id,this.menuTime,state)
       ctx.restore()
       return
     }

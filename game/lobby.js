@@ -1,6 +1,6 @@
 'use strict'
 
-const { ink,box,label,oval,gradient,circle,shell,symbol,star } = require('./ui-kit')
+const { ink,box,label,oval,gradient,circle,shell,symbol,timber,bolt,path,round } = require('./ui-kit')
 const { sparkle } = require('./scenery')
 const { trail } = require('./flight-art')
 const progress = require('./progress')
@@ -69,7 +69,7 @@ function sky(c,r,ui,l) {
     sparkle(c,dx,dy,radius,'#ffcb33')
   }
   c.restore()
-  const bird={x,y,rotation:-0.07+0.045*Math.sin(t*3.2)}
+  const bird={x,y,rotation:-0.074+0.053*Math.sin(t*3.2)}
   trail(c,bird,t,ui.selectedSkin,k*0.76)
   r.drawBird(bird,t%0.93,0,'READY',k,ui.selectedSkin)
 }
@@ -89,10 +89,24 @@ function header(r,engine,ui,l) {
   targets(r,'shop',left+45*s,y,109*s,40*s)
   const bestY=top+room*0.72
   const h=Math.min(34*s,room*0.066)
-  box(c,mid-73*s,bestY-h/2,146*s,h,h/2,'#214478e8','#fff5c6',2*s)
-  symbol(c,'trophy',mid-55*s,bestY-2*s,h*0.62)
-  label(c,'最佳',mid-18*s,bestY,14*s,'#ffea95')
-  label(c,engine.bestScore || 0,mid+31*s,bestY,18*s,'white','center',60*s)
+  c.save()
+  c.translate(mid,bestY)
+  c.scale(h/34,h/34)
+  for (const d of [-1,1]) {
+    c.save()
+    c.scale(d,1)
+    path(c,[55,-10,91,-6,82,5,90,17,54,14],gradient(c,-8,25,'#1888cd','#144691'),ink,2)
+    path(c,[58,0,70,13,60,19],'#152250',ink,2)
+    path(c,[68,-7,87,-5,85,-3,70,-4],'#91eaff')
+    c.restore()
+  }
+  box(c,-71,-17,142,35,12,'#be6419',ink,2)
+  box(c,-71,-19,142,35,12,gradient(c,-19,35,'#fff59e','#ffac26'),ink,2)
+  box(c,-68,-16,136,29,10,gradient(c,-16,29,'#3077bc','#183c72'))
+  symbol(c,'trophy',-51,-4,22)
+  label(c,'最佳',-15,-1,14,'#ffea95')
+  label(c,engine.bestScore || 0,31,-1,18,'white','center',54)
+  c.restore()
   c.restore()
 }
 function dockBar(r,l,ui) {
@@ -103,19 +117,29 @@ function dockBar(r,l,ui) {
     (ui.ownedSkins || ['classic']).length,badges).some(item=>!item.done && item.value>=item.goal)
   c.save()
   const base=dock+13*s
-  box(c,-3,base,w+6,h-base+32,25*s,gradient(c,base,96*s,'#299ee9','#1c70d0','#2253ad'),ink,2.5*s)
-  box(c,0,base+3*s,w,h-base+32,23*s,null,'#88e5ff',3*s)
+  timber(c,-3,base,w+6,h-base+32,19*s)
+  box(c,-2,base+7*s,w+4,35*s,12*s,gradient(c,base,43*s,'#e79643','#a54c26'),'#783621',1.6*s)
+  path(c,[0,base+44*s,w,base+44*s],null,'#ffc16f99',2*s)
+  for(const d of [-1.5,-0.5,0.5,1.5]) {
+    const x=w/2+width*d/5
+    bolt(c,x,base+16*s,3*s)
+    path(c,[x-1,base+51*s,x-1,base+70*s],null,'#f8b4614f',2*s)
+    path(c,[x,base+50*s,x,base+69*s],null,'#6132289c',2*s)
+  }
   for (const [i,[action,key,title]] of navigation.entries()) {
     const x=w/2+width*(i-2)/5
     const focus=i===2
     const y=base+(focus ? 10 : 22)*s
-    if (focus) shell(c,x-31*s,y-31*s,62*s,62*s,'gold',25*s,4*s)
-    else oval(c,x,y+20*s,18*s,3.5*s,'#16478961')
-    symbol(c,key,x,y,(focus ? 27 : 24)*s)
+    if (focus) {
+      oval(c,x,y+3*s,34*s,34*s,'#582634',ink,1.8*s)
+      shell(c,x-32*s,y-32*s,64*s,64*s,'gold',32*s,4*s)
+      for (const side of [-1,1]) sparkle(c,x+side*26*s,y-side*16*s,5*s,'#fffbe0')
+    } else oval(c,x,y+20*s,20*s,4.5*s,'#54143861')
+    symbol(c,key,x,y,(focus ? 27 : 25)*s)
     if ((i===0 && pending(false)) || (i===1 && pending(true))) {
       oval(c,x+19*s,y-15*s,7*s,7*s,'#ff404b','#fff',1.8*s)
     }
-    label(c,title,x,base+61*s,15*s,'#fff','center',width*0.187,'#164581',3*s)
+    label(c,title,x,base+61*s,15*s,'#fff','center',width*0.187,'#572637',3*s)
     const upper=base+(focus ? -22 : -4)*s
     const bottom=base+76*s
     targets(r,action,x,(upper+bottom)/2,width/5-2,bottom-upper)
@@ -130,10 +154,23 @@ function start(r,l,ui) {
   c.save()
   c.translate(mid,y)
   c.scale(k,k)
-  shell(c,-123,-34,246,68,'mint',33,7)
-  symbol(c,'play',-78,0,23)
+  oval(c,0,41,112,8,'#175e883b')
+  box(c,-128,-38,256,82,39,'#f8ffdf',ink,3)
+  shell(c,-124,-35,248,68,'mint',34,7)
+  const gleam=(r.menuTime % 4.8)-1.4
+  if (gleam>0 && gleam<1) {
+    c.save()
+    round(c,-121,-32,242,62,31)
+    c.clip()
+    const u=gleam*355-155
+    path(c,[u,-35,u+24,-35,u-23,35,u-48,35],'#fffdc744')
+    path(c,[u+29,-35,u+36,-35,u-11,35,u-18,35],'#ffffff42')
+    c.restore()
+  }
+  symbol(c,'play',-79,0,24)
+  label(c,'开始飞行',19,2,30,'#147942','center',157,'#147942',6)
   label(c,'开始飞行',19,0,30,'#fff','center',157,'#15713f',5)
-  sparkle(c,100,-23,6+3*Math.cos(4*r.menuTime),'#fff')
+  sparkle(c,102,-26,7+3*Math.cos(4*r.menuTime),'#fff')
   c.restore()
   targets(r,'start',mid,(top+dock-24*s)/2,w,dock-24*s-top)
   dockBar(r,l,ui)

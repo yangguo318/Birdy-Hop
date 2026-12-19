@@ -108,6 +108,10 @@ async function renderScenes(width,height,safeTop,rightInset) {
   engine.state=GAME_STATE.GAME_OVER
   engine.newBest=true
   engine.score=engine.bestScore=213
+  engine.pendingLevel='space'
+  engine.updateTransition(0.8)
+  advanceGates(engine,width*0.26)
+  engine.elapsedSeconds=164
   engine.runCoins=297
   engine.totalCoins=642
   frame('record',{selectedSkin:'sunset'})
@@ -165,17 +169,18 @@ async function flock() {
       ctx.fill()
       const phase = animate ? (f + (i % 6) * 2 + row * 3) % 16 : 1
       const offset = animate ? Math.sin(phase * Math.PI / 8) * 6 : 0
+      renderer.menuTime=phase*0.96/16
       renderer.drawBird({ x, y:y-offset, rotation:0 }, phase * 0.08 + 0.01, 0, GAME_STATE.READY, 1.62, skin.id)
       ctx.fillStyle = '#241f38'
       ctx.font = 'bold 17px "Microsoft YaHei", sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText(skin.name, x, y+71)
     }
-    if (f === 0 && !animate) fs.writeFileSync('output/review/flock.png', canvas.toBuffer('image/png'))
+    if (f === 0) fs.writeFileSync('output/review/flock.png', canvas.toBuffer('image/png'))
     if (animate) frames.push(canvas.toBuffer('image/png'))
   }
   if (animate) {
-    require('node:child_process').execFileSync('ffmpeg', ['-v','error','-y','-framerate','12.5',
+    require('node:child_process').execFileSync('ffmpeg', ['-v','error','-y','-framerate','50/3',
       '-f','image2pipe','-vcodec','png','-i','pipe:0','-filter_complex',
       'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
       '-loop','0','output/review/flock.gif'], { input:Buffer.concat(frames) })

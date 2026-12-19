@@ -151,6 +151,45 @@ function beacon() {
   for(let j=0;j<3;j++) oval(-2,-70+j*24,3,4,'#455e96')
   haze(-8,-98,22,'#fff59f')
 }
+// Near foliage frames the controls on the landing screen. It sits below
+// the crop used by the in-flight sky, so the playable corridor stays clear.
+function garden(x,y,s,mirror) {
+  at(x,y,s,()=>{
+    c.scale(mirror,1)
+    function leaf(x,y,k,a,light) {
+      at(x,y,k,()=>{
+        const blade='M0 2Q-23 -12 -17 -34L-11 -29Q-15 -40 0 -64Q16 -45 13 -26L18 -31Q20 -9 0 2Z'
+        shape(blade,light?ramp(-62,64,'#eaff66','#70ce39','#1d9a50'):ramp(-62,64,'#80eb59','#1cba6c','#087078'),'#146766',2.2)
+        shape('M0 0Q-4 -40 0 -60Q-10 -42 -8 -26L-15 -30Q-16 -12 0 0Z','#fcff914f')
+        shape('M0 -4Q-3 -24 0 -49L2 -29L9 -39L2 -23Z','#11645854')
+        oval(-5,-39,5,1.8,'#fffaa886',-1.14)
+      },a)
+    }
+    function blossom(x,y,k,col) {
+      at(x,y,k,()=>{
+        for (let i=0;i<5;i++) {
+          c.rotate(pi*2/5)
+          shape('M0 0Q-11 -3 -6 -12Q-1 -19 5 -13Q12 -5 0 0Z',col,'#a3504e',1)
+          oval(-1,-11,3,1.5,'#fffce1b8',-0.4)
+        }
+        oval(0,0,6,6,'#d96b2b')
+        oval(0,-1,5,4.8,'#ffe026')
+        oval(-1,-3,2,1,'#fffbbd')
+      },0.29)
+    }
+    shape('M-18 -61Q38 11 89 8Q33 24 -2 73L-22 91Z',ramp(-24,99,'#6cbb37','#0a815c','#1784a5'),'#167263',2)
+    for (const v of [[6,-62,1.12,-0.28],[7,-43,1.23,0.51,1],[24,-19,1.1,0.93],[0,-4,1.12,0.15],[46,5,0.92,1.28,1]]) leaf(...v)
+    blossom(12,-74,0.92,'#ff7466')
+    blossom(42,-39,0.54,'#fffadc')
+    for (const v of [[15,8,1,-0.55,1],[19,7,0.85,0.52,1],[27,20,0.83,1],[68,14,0.76,1.45]]) leaf(...v)
+    blossom(13,-19,0.69,'#fffde5')
+    blossom(59,-9,0.88,'#ff8267')
+    for(const [a,b,r] of [[22,-113,3],[31,-94,2],[67,-51,3.2],[53,-65,2.2],[81,-27,1.7]]) {
+      haze(a,b,r*2.4,'#fffca495')
+      oval(a,b,r,r,'#fff68e')
+    }
+  })
+}
 function backdrop() {
   setup(400,800,2)
   rect(0,0,400,800,ramp(0,800,'#177bdb','#36b9f7','#7ee0fb','#dcfafa','#ffebbc','#90dcff'))
@@ -177,8 +216,12 @@ function backdrop() {
   bank(-27,627,1.6)
   bank(402,607,1.5)
   for(const [x,y,s] of [[0,753,2.1],[395,739,2.4],[176,779,2.3]]) bank(x,y,s)
+  garden(-1,694,1,1)
+  garden(402,704,1.16,-1)
+  bank(5,751,0.97)
+  bank(394,771,1.16)
   rect(0,737,400,63,ramp(737,63,'#d2efff00','#84d6fd'))
-  fs.writeFileSync(root+'archipelago.jpg',canvas.toBuffer('image/jpeg',91))
+  fs.writeFileSync(root+'archipelago.jpg',canvas.toBuffer('image/jpeg',86))
 }
 backdrop()
 
@@ -210,6 +253,7 @@ function logo() {
     const feather = 'M81 111C110 108 133 91 150 88Q161 96 133 114Q155 116 121 129Q140 138 101 144L79 142Z'
     shape(feather,blue,'#fffef0',12)
     shape(feather,'#93d7ff',blue,6)
+    shape('M92 116Q135 109 153 91Q151 109 123 116L140 117L122 126L106 129Z','#529add')
     shape('M89 114Q124 105 149 91Q148 104 113 116L133 117Q130 124 106 130L120 132Q105 139 88 137Z','#fffef9')
     c.restore()
   }
@@ -224,7 +268,11 @@ function logo() {
       c.save()
       c.clip(p,'evenodd')
       shape('M-10 -6H71L63 25Q17 11 -5 38Z',upper?'#fff9a05c':'#ffbea142')
-      shape('M-4 66Q31 55 67 45L67 78H-4Z','#a4384221')
+      shape('M-4 66Q31 55 67 45L67 78H-4Z','#a438422a')
+      // Offset inner edges leave a lit upper bevel and a warm lower lip.
+      at(0,-2.3,1,()=>shape(p,null,upper?'#eb7c1d99':'#b7195290',4))
+      at(0,2.3,1,()=>shape(p,null,upper?'#fffdb17a':'#ffd58e75',3.2))
+      shape('M-4 36L66 13V16L-4 38Z','#fff7ab39')
       c.restore()
       shape(p,undefined,upper?'#ffef80':'#ffae6b',1.5)
       if (key === 'O') oval(16,10,7,3,'#ffe3ce',-0.67)
@@ -240,3 +288,115 @@ function logo() {
   fs.writeFileSync(root+'title.png',canvas.toBuffer('image/png'))
 }
 logo()
+
+// One strip for the five route illustrations. Each cell has a 2-unit
+// vertical bleed so scaled previews never sample a neighbouring world.
+function vistas() {
+  setup(112,400,2)
+  const skies=[
+    ['#38abfc','#96e8ff','#fff2b6'],
+    ['#17184b','#4e3ba1','#ec86c6'],
+    ['#54f8f1','#129fe3','#035494'],
+    ['#702360','#fd5544','#ffca58'],
+    ['#142673','#1daec6','#e4f5ff']
+  ]
+  function stars(count) {
+    for(let i=0;i<count;i++) {
+      const x=random()*97,y=random()*76
+      if(i%7===0) at(x,y,0.52+random()*0.6,()=>shape('M-3 0L-1 -1L0 -5L1 -1L3 0L1 1L0 5L-1 1Z','#fffac4'))
+      else oval(x,y,0.4+random()*0.75,0.7,'#fffde8be')
+    }
+  }
+  function meadow() {
+    haze(54,15,31,'#fff68bc1')
+    oval(54,15,10,10,'#fff59d')
+    for(const [x,y,k] of [[8,30,0.32],[78,41,0.51],[34,67,0.66]]) bank(x,y,k)
+    island(35,47,0.30,mill)
+    bank(7,78,0.38)
+  }
+  function orbit() {
+    shape('M-5 35L88 -5H110L-9 47Z','#ff98ef22')
+    shape('M-5 44L88 -4L-6 51Z','#ff89f62e')
+    stars(51)
+    haze(34,36,34,'#fda1e386')
+    at(34,36,1,()=>{
+      const ring='M-34 -1C-35 -12 34 -12 34 0C34 13 -34 13 -34 -1Z'
+      shape(ring,null,'#ffe5a7',3.6)
+      const globe=new Path2D('M-21 0A21 21 0 1 0 21 0A21 21 0 1 0 -21 0Z')
+      shape(globe,ramp(-20,39,'#ffef91','#ff8063','#97339b'),'#ffdf99',1)
+      c.save()
+      c.clip(globe)
+      shape('M-22 -12Q-3 -6 23 -13L23 -8Q-5 0 -22 -9Z M-21 1Q2 6 23 0L19 4Q2 11 -23 6Z','#ac235c77')
+      shape('M-8 -23Q8 -19 14 -5Q23 17 -8 23Q22 29 25 -4L19 -20Z','#57146354')
+      oval(-5,-16,5,1.3,'#fffbcc',-0.1)
+      c.restore()
+      shape('M-34 -1C-35 12 34 12 34 0',null,'#ff942a',5)
+      shape('M-34 -1C-35 11 34 11 34 0',null,'#fff9b7',3)
+    },-0.39)
+    for(const [x,y,k] of [[13,14,0.7],[56,60,1]]) at(x,y,k,()=>{
+      oval(0,0,7,7,ramp(-7,14,'#8eeaff','#695bd4'))
+      oval(-2,-2,2.5,2,'#3e489aa3')
+      oval(2,2,1,1,'#404a9980')
+    })
+  }
+  function reef() {
+    shape('M21 -5L-6 54L38 -5Z M50 -5L12 72L59 -5Z M66 -4L42 59L97 -4Z','#d5ffff44')
+    for(const [x,y,k] of [[1,79,0.91],[55,83,0.7],[70,76,0.85]]) at(x,y,k,()=>{
+      shape('M7 0Q4 -20 14 -26L14 -37M9 -18Q0 -18 -2 -26V-32M10 -23Q22 -26 21 -38',null,'#963871',7)
+      shape('M6 0Q3 -20 13 -26L13 -37M8 -18Q-1 -18 -3 -26V-32M9 -23Q21 -26 20 -38',null,'#ff7465',4.6)
+    })
+    for (const x of [21,28,35,42]) at(x,38,1,()=>{
+      shape('M0 -3Q5 2 0 8Q-5 14 1 18',null,'#6c429c',5)
+      shape('M0 -3Q5 2 0 8Q-5 14 1 18',null,'#ffafeb',3)
+    })
+    shape('M14 34C14 8 48 5 50 33Q50 43 41 39Q34 46 28 40Q23 44 20 40Q13 40 14 34Z',ramp(15,29,'#ffd2d9','#ff7da5','#db54bd'),'#573882',1.9)
+    oval(26,21,5,2,'#fff2f5',-0.56)
+    for(const x of [26,39]) {
+      oval(x,31,1.8,2.7,'#272452')
+      oval(x+0.4,30,0.77,0.77,'white')
+    }
+    for(const [x,y,r] of [[10,16,4],[14,9,2],[53,22,3],[60,14,5],[45,58,3],[19,63,2]]) {
+      oval(x,y,r,r,'#bcffff')
+      oval(x,y,r-1,r-1,'#29cdec')
+      oval(x-1,y-1,0.88,0.88,'white')
+    }
+  }
+  function canyon() {
+    haze(54,22,24,'#ffb420')
+    oval(54,22,12,12,'#ffda65')
+    shape('M0 52L11 28L23 45L45 43L61 32L95 65V78H0Z','#b43642')
+    shape('M-9 72L11 49L22 32L38 32L48 47L81 78H-9Z','#3b1745')
+    shape('M-8 72L18 46L23 35L26 39L13 57Z M34 36L51 60L42 54L51 68L30 50Z','#8b274a')
+    shape('M8 54L22 31L38 31L52 51L36 40L33 54L30 46L23 64L25 40Z','#ff4726')
+    shape('M16 44L22 32L37 32L45 44L34 37L31 45L28 38L25 50L23 37Z','#ffcd40')
+    shape('M23 31Q14 12 9 15Q18 11 25 24Q22 8 34 3Q30 12 33 22L41 14L36 31Z','#ff853a')
+    shape('M26 32L24 23L29 27L29 14L34 32Z','#fff08b')
+    shape('M0 73L12 68L34 71L65 64L86 76V79H0Z','#ff6133')
+    for (let i=0;i<14;i++) oval(random()*60,random()*37,1.1,1.7,'#ffdd65',0.3)
+  }
+  function glacier() {
+    shape('M-4 8Q12 29 27 16Q69 -17 91 3L79 27C60 1 30 56 -5 20Z',ramp(2,27,'#13ffde00','#38ffdccc'))
+    shape('M-4 18Q18 27 38 12Q59 -7 90 3Q62 -2 43 18Q12 39 -3 19Z','#a8ffd88e')
+    stars(27)
+    for(const [x,y,s] of [[49,58,0.89],[17,60,1.05],[34,60,0.68]]) at(x,y,s,()=>{
+      shape('M-29 0L0 -37L28 0Z','#427bcb')
+      shape('M0 -37L-7 -14L-4 -17L-8 0H-29Z','#8ae6ff')
+      shape('M-16 -16L0 -37L16 -16L6 -20L9 -14L0 -23L-7 -14L-6 -21Z','#f6ffff')
+      shape('M0 -37L16 -16L5 -23L0 -28Z','#b2dfff')
+    })
+    rect(0,57,112,24,ramp(57,22,'#91faff','#3186d9'))
+    shape('M0 60L25 61L20 65L0 67Z M40 69L76 62L69 74H35Z M7 71L19 70L15 73Z','#e4ffff')
+  }
+  const illustrations=[meadow,orbit,reef,canyon,glacier]
+  illustrations.forEach((paint,i)=>{
+    at(0,i*80+2,1,()=>{
+      c.beginPath()
+      c.rect(0,-2,112,80)
+      c.clip()
+      rect(0,-2,112,80,ramp(0,76,...skies[i]))
+      paint()
+    })
+  })
+  fs.writeFileSync(root+'vistas.jpg',canvas.toBuffer('image/jpeg',89))
+}
+vistas()

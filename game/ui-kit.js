@@ -4,7 +4,7 @@
 const ink = '#19345d', muted = '#506888'
 const tau = Math.PI*2
 const paint = {
-  mint:['#b4f65c','#56d536','#0c9d50','#126141'],
+  mint:['#c2fe53','#65db23','#0a9f50','#136039'],
   blue:['#62dfff','#1aa5f2','#1671cc','#18529b'],
   lilac:['#c997ff','#9d66f3','#643acd','#533196'],
   coral:['#ff9881','#ff535f','#d72e52','#a22c4c'],
@@ -72,15 +72,65 @@ function star(c,x,y,r,color,border,lw=1.8) {
   }
   path(c,pts,color,border,lw)
 }
+function medal(c,x,y,r) {
+  star(c,x,y+r*0.12,r,'#d26922','#713223',r*0.22)
+  star(c,x,y,r,gradient(c,y-r,2*r,'#fffec0','#ffd535','#ff9c16'),'#8a451f',r*0.15)
+  for (let i=0; i<5; i++) {
+    const a=i*Math.PI*0.4-Math.PI/2
+    path(c,[x,y,x+Math.cos(a)*r*0.88,y+Math.sin(a)*r*0.88,
+      x+Math.cos(a+0.63)*r*0.48,y+Math.sin(a+0.63)*r*0.48],i<3?'#ff8b124f':'#ffffc5b0')
+  }
+}
+function bolt(c,x,y,r) {
+  oval(c,x,y+1,r+0.8,r+0.9,'#643222')
+  oval(c,x,y,r,r,gradient(c,y-r,2*r,'#fffec5','#ffc33c','#dc7333'))
+  oval(c,x-r*0.24,y-r*0.44,r*0.43,r*0.21,'#fffcea',null,0,-0.3)
+}
+// Wood grain follows the panel edge. Clip at rounded corners before painting.
+function timber(c,x,y,w,h,r) {
+  box(c,x,y,w,h,r,gradient(c,y,h,'#ffc263','#c56a32','#894122','#6e3429'),'#452839',3)
+  c.save()
+  round(c,x+1,y+1,w-2,h-2,r-1)
+  c.clip()
+  for(let j=0;j<6;j++) {
+    const a=y+h*(0.11+j*0.169)
+    const start=x+w*((j*0.43)%0.61)-15
+    c.beginPath()
+    c.moveTo(start,a)
+    c.bezierCurveTo(start+w*0.28,a-8,start+w*0.29,a+7,start+w*0.64,a-3)
+    c.quadraticCurveTo(start+w*0.33,a+10,start,a)
+    fill(c,j%2?'#6e281945':'#ffc37742')
+  }
+  for(const [k,v] of [[0.16,0.22],[0.67,0.74],[0.85,0.39]]) {
+    oval(c,x+w*k,y+h*v,12,2.4,null,'#67291b42',1.4,-0.08)
+    oval(c,x+w*k,y+h*v,5,1.2,'#67291b42',null,0,-0.08)
+  }
+  c.restore()
+  box(c,x+2,y+2,w-4,h-4,r-2,null,'#ffda8f96',2)
+}
 function shell(c,x,y,w,h,tone='blue',r=15,depth=4) {
   const [light,base,lower,dark] = paint[tone]
   const lw = h>45 ? 2.6 : 1.8
   box(c,x,y+depth+2,w,h,r,'rgba(24,49,96,0.18)')
   box(c,x,y+depth,w,h,r,lower,ink,lw)
-  box(c,x,y,w,h,r,gradient(c,y,h,light,base,base),dark,lw)
-  box(c,x+2,y+2,w-4,h-4,r-2,null,'rgba(255,255,250,0.54)',1.6)
+  box(c,x,y,w,h,r,gradient(c,y,h,light,base,base,lower),dark,lw)
+  if (tone!=='white' && tone!=='gray') {
+    c.save()
+    round(c,x+1,y+1,w-2,h-2,r-1)
+    c.clip()
+    c.beginPath()
+    c.moveTo(x,y)
+    c.lineTo(x+w,y)
+    c.lineTo(x+w,y+h*0.31)
+    c.quadraticCurveTo(x+w*0.34,y+h*0.36,x,y+h*0.62)
+    fill(c,'#fffde83d')
+    path(c,[x+w*0.16,y,x+w*0.34,y,x+w*0.18,y+h,x,y+h],'#ffffff14')
+    c.restore()
+  }
+  box(c,x+2,y+2,w-4,h-4,r-2,null,'#fffef39e',1.5)
   if (h>40) {
-    oval(c,x+r*0.68,y+6,Math.max(4,w*0.055),1.8,'#ffffffbb',null,0,-0.12)
+    oval(c,x+r*0.76,y+6,Math.max(4,w*0.057),1.9,'#ffffffd1',null,0,-0.15)
+    if(w>105) oval(c,x+9,y+h*0.25,2,3,'#ffffffad',null,0,0.5)
   }
 }
 function action(c,text,x,y,w,h,tone='blue',size=15,badge) {
@@ -103,8 +153,8 @@ function symbol(c,name,x,y,r) {
   if (name==='coin') {
     dot(0,1,21,'#ea7914',ink,2.8)
     dot(0,-1,20,gold,ink,2)
-    dot(0,-1,15,'#ffaf16','#fff586',2)
-    star(c,0,0,12,'#fff48a','#d67912',1.8)
+    dot(0,-1,15,gradient(c,-15,31,'#de7d11','#ffcb1f'),'#fff586',2)
+    medal(c,0,-1,12.5)
     oval(c,-10,-14,5,2,'white',null,0,-0.57)
   } else if (name==='daily') {
     c.rotate(-0.1)
@@ -114,7 +164,7 @@ function symbol(c,name,x,y,r) {
     }
     box(c,-17,-4,34,25,5,gold,ink,2.5)
     box(c,-20,-10,40,11,3,'#ffe477',ink,2.5)
-    box(c,-5,-10,10,31,2,'#ff5261',ink,1.7)
+    box(c,-5,-10,10,31,2,gradient(c,-8,30,'#ff8c78','#ff4342','#d8254b'),ink,1.7)
     dot(0,-10,5,'#ff6b67',ink,2)
     line([-16,-6,-11,-6],'#fff',2.5)
     star(c,11,10,5,'#fff5bb')
@@ -140,7 +190,8 @@ function symbol(c,name,x,y,r) {
     poly([-17,-10,17,-10,21,17,17,21,-17,21,-21,17],gradient(c,-10,31,'#ff9d80','#ff456f','#d12568'))
     box(c,-18,-10,36,5,2,'#ffca84',ink,2)
     for (const s of [-1,1]) dot(10*s,-6,2.3,ink)
-    star(c,0,6,10,'#ffec65','#952c5a')
+    poly([-18,9,-10,15,17,13,19,18,16,19,-16,19,-19,16],'#bc155767',null)
+    medal(c,0,5,11)
     oval(c,-15,0,1.5,3,'white')
   } else if (name==='routes') {
     c.rotate(0.09)
@@ -224,4 +275,4 @@ function circle(c,name,x,y,r,tone='blue') {
   shell(c,x-r,y-r,2*r,2*r,tone,r,Math.max(2,r*0.14))
   symbol(c,name,x,y,0.78*r)
 }
-module.exports = { ink,muted,paint,box,oval,label,star,gradient,round,path,fill,shell,action,symbol,circle }
+module.exports = { ink,muted,paint,medal,timber,bolt,box,oval,label,star,gradient,round,path,fill,shell,action,symbol,circle }

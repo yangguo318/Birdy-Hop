@@ -8,7 +8,7 @@
 
 ![首页、金币商店、关卡导航和结算](output/review/interface.png)
 
-[首页改版前后对比](output/review/home-compare.png) · [分享卡预览](output/review/score-card.png)
+[本轮首页对比](output/review/detail-compare.png) · [早期版本对比](output/review/home-compare.png) · [分享卡预览](output/review/score-card.png)
 
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
@@ -16,7 +16,9 @@
 
 ![18 款角色拍翅预览](output/review/flock.gif)
 
-经典黄沿用原来的三帧动画。其他 17 款按鸟种重新设计，保留原有皮肤 ID、价格和解锁记录。首页、商店大图和结算使用矢量轮廓，飞行和破壳复活使用小尺寸三帧精灵。从首页底部的商店或左上角金币入口进入，点击头像即可放大预览，开启随机装备后，每次开局从已拥有的皮肤中抽取一个。复活时保留同一款，所有皮肤共用相同的碰撞半径。
+18 款角色在首页、商店大图和结算页使用矢量轮廓，翅膀每 0.96 秒完成一次连续摆动，眼神、喙部和羽毛纹理随鸟种变化。局内飞行和破壳复活使用三帧精灵，经典黄保留原来的飞行图。皮肤 ID、价格和解锁记录不变。
+
+从首页底部的商店或左上角金币入口进入，点击头像即可放大预览，开启随机装备后，每次开局从已拥有的皮肤中抽取一个。复活时保留同一款，所有皮肤共用相同的碰撞半径。
 
 ### 角色设计来源
 
@@ -111,7 +113,7 @@ npm run promo
 - `npm run stress` 在桌面软件画布上反复运行五关，记录重开后的堆内存和耗时。
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
-- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、浮岛背景和标题插画。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui` 和 `output/review`，不会修改经典黄。
+- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、浮岛背景、标题和五条航线的小图合集。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui` 和 `output/review`，不会覆盖经典黄的原始三帧图。
 - 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构

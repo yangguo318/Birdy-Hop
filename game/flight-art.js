@@ -30,9 +30,13 @@ function grade(id) {
   return grades[i < 4 ? 0 : i < 9 ? 1 : i < 14 ? 2 : 3]
 }
 
+function blinking(t) {
+  return t >= 0.3 && t % 3.24 <= 0.115
+}
+
 function expression(ctx, id, t, state) {
   const hurt = state === 'GAME_OVER' || state === 'HURT'
-  if (!hurt && (t < 0.3 || t % 3.24 > 0.115)) return
+  if (!hurt && !blinking(t)) return
   const [x,y,r] = markings[id] || markings.classic
   ctx.save()
   ctx.scale(76/120, 76/120)
@@ -110,4 +114,4 @@ function notice(ctx, engine, layout, width) {
   ctx.restore()
 }
 
-module.exports = { grade, trail, expression, notice }
+module.exports = { grade, trail, blinking, expression, notice }

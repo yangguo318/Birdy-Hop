@@ -79,3 +79,31 @@ test('all 54 enlarged poses draw nonempty artwork inside the preview bounds',()=
     assert.equal(frames.size,3,skin.id)
   }
 })
+
+test('portraits flap between sprite poses, blink and stay within the shop stage',async()=>{
+  const {renderer:r,canvas}=await renderDevice(320,568,20,103)
+  const c=canvas.getContext('2d')
+  for (const {id} of SKIN_DEFINITIONS) {
+    function render(t,bob=true) {
+      c.clearRect(0,0,320,568)
+      r.menuTime=t
+      r.drawBird({x:97,y:138+(bob?Math.sin(t*3)*3:0),rotation:-0.06},0,0,'READY',1.86,id)
+      return c.getImageData(0,60,184,166).data
+    }
+    // The shop stage is clipped at x=11 and y=69..218. Its labels start at x=184.
+    for(let i=0;i<16;i++) {
+      const pixels=render(i*0.96/16)
+      for(let p=3;p<pixels.length;p+=4) {
+        if (!pixels[p]) continue
+        const n=(p-3)/4,x=n%184,y=Math.floor(n/184)+60
+        assert.ok(x>11 && x<183 && y>69 && y<217,id+' pose '+i+' at '+x+','+y)
+      }
+    }
+    // Hold the portrait at a fixed height to isolate wing and eyelid motion.
+    const portrait=t=>Buffer.from(render(t,false))
+    assert.ok(!portrait(0.36).equals(portrait(0.37)),id+' sweep')
+    // 3.27 s is three full wing beats after 0.39 s, during a blink.
+    assert.ok(!portrait(0.39).equals(portrait(3.27)),id+' blink')
+    assert.ok(portrait(0.39).equals(portrait(1.35)),id+' cycle')
+  }
+})
