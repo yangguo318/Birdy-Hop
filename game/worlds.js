@@ -18,6 +18,9 @@ function storm(t) {
 }
 
 function current(level,t) {
+  // Snow varies the vertical force during each gust. The speed
+  // and angle of the flakes in glacier() track this same envelope.
+  if (level === 'ice') return 1 + 0.18*storm(t)*Math.sin(2.2*t)
   return level === 'ocean' ? 0.95 + 0.085 * Math.sin(1.7*t) : 1
 }
 

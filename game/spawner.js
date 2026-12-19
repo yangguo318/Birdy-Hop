@@ -79,7 +79,9 @@ function getNextGap(previousObstacle, minimum, maximum, difficulty, random, plan
 function createObstacle(x, bounds, config, random, previousObstacle, score, channelPlan) {
   const difficulty = getDifficulty(score, config)
   const plan = channelPlan || null
-  const baseGapHeight = difficulty.gapHeight + (plan && plan.gapHeightBonus ? plan.gapHeightBonus : 0)
+  // Ease the first twenty points, then converge to normal stage geometry.
+  const learningRoom = Math.max(0, 20 - (score || 0))
+  const baseGapHeight = difficulty.gapHeight + learningRoom + (plan && plan.gapHeightBonus ? plan.gapHeightBonus : 0)
   const halfGap = baseGapHeight / 2
   const minimum = bounds.top + config.verticalMargin + halfGap
   const maximum = bounds.bottom - config.verticalMargin - halfGap
@@ -129,7 +131,6 @@ function seedObstacles(viewportWidth, bounds, config, random, score) {
   if (!score) {
     const startY = bounds.top + (bounds.bottom - bounds.top) * 0.45
     first.gapY = Math.max(startY - 58, Math.min(startY + 58, first.gapY))
-    first.gapHeight += 18
   }
   const plan = createChannelPlan(first, difficulty, config, random, score)
   const second = createObstacle(firstX + plan.spacing, bounds, config, random, first, score, plan)

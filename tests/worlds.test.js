@@ -59,6 +59,8 @@ test('moving hazards preserve the guaranteed flight path across sizes, phases an
     }
   }
   assert.ok(storm(6)>storm(2))
+  assert.equal(current('ice',2),1)
+  assert.notEqual(current('ice',6),1)
   assert.ok(current('ocean',0)!==current('ocean',1))
 })
 

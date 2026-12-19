@@ -1,0 +1,4349 @@
+{
+  "profiles": {
+    "novice": {
+      "interval": 7,
+      "miss": 0.12,
+      "jitter": 44
+    },
+    "regular": {
+      "interval": 5,
+      "miss": 0.06,
+      "jitter": 28
+    },
+    "expert": {
+      "interval": 4,
+      "miss": 0.04,
+      "jitter": 18
+    }
+  },
+  "summary": [
+    {
+      "profile": "novice",
+      "runs": 150,
+      "median": 20,
+      "meanCoins": 44.63,
+      "pillars": 136,
+      "cloud": 150,
+      "space": 0,
+      "ocean": 0,
+      "lava": 0,
+      "ice": 0,
+      "timedOut": 0
+    },
+    {
+      "profile": "regular",
+      "runs": 200,
+      "median": 78.5,
+      "meanCoins": 489.31,
+      "pillars": 121,
+      "cloud": 200,
+      "space": 22,
+      "ocean": 16,
+      "lava": 16,
+      "ice": 16,
+      "timedOut": 10
+    },
+    {
+      "profile": "expert",
+      "runs": 150,
+      "median": 104,
+      "meanCoins": 1061.23,
+      "pillars": 57,
+      "cloud": 150,
+      "space": 45,
+      "ocean": 45,
+      "lava": 45,
+      "ice": 45,
+      "timedOut": 45
+    }
+  ],
+  "groups": [
+    {
+      "seed": 20261219,
+      "count": 150,
+      "profile": "novice",
+      "limit": 1200,
+      "reached": {
+        "cloud": 150,
+        "space": 0,
+        "ocean": 0,
+        "lava": 0,
+        "ice": 0
+      },
+      "timedOut": 0,
+      "cloudGates": 3703,
+      "spaceGates": 0,
+      "coinsSeen": 6621,
+      "flags": 5,
+      "hits": {
+        "obstacle": 450,
+        "windmill": 10,
+        "spike-piston": 6,
+        "flag": 3,
+        "falling-boulder": 1
+      },
+      "deaths": {
+        "obstacle": 136,
+        "windmill": 7,
+        "spike-piston": 3,
+        "flag": 3,
+        "falling-boulder": 1
+      },
+      "revives": 320,
+      "meanScore": 22.886666666666667,
+      "medianScore": 20,
+      "maxScore": 65,
+      "meanCoins": 44.63333333333333,
+      "totalCoins": 6695,
+      "spaceRuns": 0,
+      "items": {
+        "shield-bubble": 31,
+        "light-feather": 33,
+        "hourglass": 17,
+        "goldenEgg": 22,
+        "magnet": 31,
+        "ghost-mask": 15,
+        "shrink-moon": 6,
+        "updraft": 8,
+        "lightning": 1,
+        "spring-shoe": 1,
+        "double-star": 2,
+        "portal": 1,
+        "rainbow-ring": 0,
+        "lucky-chest": 1,
+        "victory-crown": 0
+      },
+      "collected": {
+        "shield-bubble": 24,
+        "light-feather": 29,
+        "hourglass": 13,
+        "goldenEgg": 20,
+        "magnet": 29,
+        "ghost-mask": 12,
+        "shrink-moon": 6,
+        "updraft": 7,
+        "lightning": 0,
+        "spring-shoe": 1,
+        "double-star": 1,
+        "portal": 1,
+        "rainbow-ring": 0,
+        "lucky-chest": 0,
+        "victory-crown": 0
+      },
+      "traps": {
+        "spike-piston": 67,
+        "electric-gate": 34,
+        "windmill": 19,
+        "headwind-cloud": 3,
+        "falling-boulder": 2,
+        "pendulum-ball": 1
+      },
+      "peak": {
+        "obstacles": 4,
+        "meteorGates": 0,
+        "traps": 2,
+        "pickups": 18
+      },
+      "runs": [
+        {
+          "seed": 20261219,
+          "score": 27,
+          "coins": 57,
+          "seconds": 46.2,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261220,
+          "score": 13,
+          "coins": 15,
+          "seconds": 25.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261221,
+          "score": 28,
+          "coins": 61,
+          "seconds": 47.95,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261222,
+          "score": 26,
+          "coins": 43,
+          "seconds": 44.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261223,
+          "score": 14,
+          "coins": 21,
+          "seconds": 26.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261224,
+          "score": 15,
+          "coins": 13,
+          "seconds": 28.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261225,
+          "score": 40,
+          "coins": 91,
+          "seconds": 65.22,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261226,
+          "score": 13,
+          "coins": 16,
+          "seconds": 25.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261227,
+          "score": 9,
+          "coins": 10,
+          "seconds": 19.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261228,
+          "score": 24,
+          "coins": 23,
+          "seconds": 41.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261229,
+          "score": 12,
+          "coins": 19,
+          "seconds": 24.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261230,
+          "score": 25,
+          "coins": 54,
+          "seconds": 45.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261231,
+          "score": 22,
+          "coins": 24,
+          "seconds": 38.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261232,
+          "score": 45,
+          "coins": 195,
+          "seconds": 72.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261233,
+          "score": 16,
+          "coins": 16,
+          "seconds": 30.1,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261234,
+          "score": 14,
+          "coins": 7,
+          "seconds": 26.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261235,
+          "score": 26,
+          "coins": 38,
+          "seconds": 44.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261236,
+          "score": 13,
+          "coins": 15,
+          "seconds": 25.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261237,
+          "score": 53,
+          "coins": 146,
+          "seconds": 81.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261238,
+          "score": 39,
+          "coins": 112,
+          "seconds": 62.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261239,
+          "score": 27,
+          "coins": 62,
+          "seconds": 48.1,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261240,
+          "score": 29,
+          "coins": 32,
+          "seconds": 48.55,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261241,
+          "score": 20,
+          "coins": 31,
+          "seconds": 36.2,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261242,
+          "score": 13,
+          "coins": 13,
+          "seconds": 25.02,
+          "level": "cloud",
+          "cause": "spike-piston"
+        },
+        {
+          "seed": 20261243,
+          "score": 45,
+          "coins": 123,
+          "seconds": 72.08,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261244,
+          "score": 11,
+          "coins": 13,
+          "seconds": 22.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261245,
+          "score": 23,
+          "coins": 25,
+          "seconds": 39.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261246,
+          "score": 26,
+          "coins": 46,
+          "seconds": 44.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261247,
+          "score": 34,
+          "coins": 65,
+          "seconds": 57.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261248,
+          "score": 12,
+          "coins": 9,
+          "seconds": 24,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261249,
+          "score": 19,
+          "coins": 32,
+          "seconds": 34.57,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261250,
+          "score": 21,
+          "coins": 27,
+          "seconds": 37.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261251,
+          "score": 29,
+          "coins": 64,
+          "seconds": 49.12,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261252,
+          "score": 12,
+          "coins": 12,
+          "seconds": 24.13,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261253,
+          "score": 23,
+          "coins": 26,
+          "seconds": 40.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261254,
+          "score": 8,
+          "coins": 6,
+          "seconds": 17.85,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261255,
+          "score": 19,
+          "coins": 25,
+          "seconds": 34.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261256,
+          "score": 31,
+          "coins": 40,
+          "seconds": 51.32,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261257,
+          "score": 10,
+          "coins": 12,
+          "seconds": 20.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261258,
+          "score": 31,
+          "coins": 77,
+          "seconds": 52.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261259,
+          "score": 29,
+          "coins": 62,
+          "seconds": 50.95,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261260,
+          "score": 43,
+          "coins": 113,
+          "seconds": 67.82,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261261,
+          "score": 35,
+          "coins": 52,
+          "seconds": 57.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261262,
+          "score": 36,
+          "coins": 104,
+          "seconds": 60.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261263,
+          "score": 27,
+          "coins": 36,
+          "seconds": 46.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261264,
+          "score": 26,
+          "coins": 33,
+          "seconds": 44.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261265,
+          "score": 49,
+          "coins": 155,
+          "seconds": 77.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261266,
+          "score": 46,
+          "coins": 139,
+          "seconds": 73.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261267,
+          "score": 27,
+          "coins": 57,
+          "seconds": 46.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261268,
+          "score": 43,
+          "coins": 99,
+          "seconds": 72.7,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261269,
+          "score": 36,
+          "coins": 64,
+          "seconds": 59.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261270,
+          "score": 24,
+          "coins": 31,
+          "seconds": 41.62,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261271,
+          "score": 13,
+          "coins": 19,
+          "seconds": 25.55,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261272,
+          "score": 39,
+          "coins": 74,
+          "seconds": 65.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261273,
+          "score": 18,
+          "coins": 21,
+          "seconds": 32.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261274,
+          "score": 40,
+          "coins": 113,
+          "seconds": 65.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261275,
+          "score": 25,
+          "coins": 27,
+          "seconds": 43.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261276,
+          "score": 18,
+          "coins": 27,
+          "seconds": 33.23,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261277,
+          "score": 28,
+          "coins": 82,
+          "seconds": 47.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261278,
+          "score": 21,
+          "coins": 55,
+          "seconds": 37.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261279,
+          "score": 31,
+          "coins": 69,
+          "seconds": 51.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261280,
+          "score": 17,
+          "coins": 30,
+          "seconds": 31.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261281,
+          "score": 41,
+          "coins": 99,
+          "seconds": 65.42,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261282,
+          "score": 38,
+          "coins": 60,
+          "seconds": 63.45,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261283,
+          "score": 14,
+          "coins": 16,
+          "seconds": 26.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261284,
+          "score": 38,
+          "coins": 167,
+          "seconds": 61.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261285,
+          "score": 14,
+          "coins": 12,
+          "seconds": 27.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261286,
+          "score": 15,
+          "coins": 16,
+          "seconds": 28.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261287,
+          "score": 16,
+          "coins": 30,
+          "seconds": 30.1,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261288,
+          "score": 24,
+          "coins": 26,
+          "seconds": 41.15,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261289,
+          "score": 11,
+          "coins": 6,
+          "seconds": 22.52,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261290,
+          "score": 26,
+          "coins": 34,
+          "seconds": 44.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261291,
+          "score": 11,
+          "coins": 6,
+          "seconds": 22.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261292,
+          "score": 9,
+          "coins": 2,
+          "seconds": 19.22,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261293,
+          "score": 9,
+          "coins": 14,
+          "seconds": 19.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261294,
+          "score": 19,
+          "coins": 19,
+          "seconds": 34.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261295,
+          "score": 15,
+          "coins": 16,
+          "seconds": 28.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261296,
+          "score": 12,
+          "coins": 10,
+          "seconds": 23.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261297,
+          "score": 18,
+          "coins": 31,
+          "seconds": 31.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261298,
+          "score": 16,
+          "coins": 23,
+          "seconds": 30.32,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261299,
+          "score": 18,
+          "coins": 23,
+          "seconds": 33.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261300,
+          "score": 28,
+          "coins": 51,
+          "seconds": 47.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261301,
+          "score": 19,
+          "coins": 10,
+          "seconds": 33.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261302,
+          "score": 17,
+          "coins": 18,
+          "seconds": 31.53,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261303,
+          "score": 32,
+          "coins": 101,
+          "seconds": 52.48,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261304,
+          "score": 18,
+          "coins": 13,
+          "seconds": 32.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261305,
+          "score": 19,
+          "coins": 19,
+          "seconds": 34.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261306,
+          "score": 23,
+          "coins": 33,
+          "seconds": 39.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261307,
+          "score": 14,
+          "coins": 24,
+          "seconds": 27.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261308,
+          "score": 25,
+          "coins": 43,
+          "seconds": 43.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261309,
+          "score": 14,
+          "coins": 24,
+          "seconds": 27.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261310,
+          "score": 17,
+          "coins": 20,
+          "seconds": 31.02,
+          "level": "cloud",
+          "cause": "spike-piston"
+        },
+        {
+          "seed": 20261311,
+          "score": 10,
+          "coins": 14,
+          "seconds": 20.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261312,
+          "score": 38,
+          "coins": 153,
+          "seconds": 61.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261313,
+          "score": 19,
+          "coins": 33,
+          "seconds": 35,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261314,
+          "score": 11,
+          "coins": 8,
+          "seconds": 22.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261315,
+          "score": 10,
+          "coins": 7,
+          "seconds": 20.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261316,
+          "score": 17,
+          "coins": 23,
+          "seconds": 31.85,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261317,
+          "score": 31,
+          "coins": 41,
+          "seconds": 51.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261318,
+          "score": 5,
+          "coins": 4,
+          "seconds": 12.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261319,
+          "score": 18,
+          "coins": 29,
+          "seconds": 32.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261320,
+          "score": 12,
+          "coins": 14,
+          "seconds": 23.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261321,
+          "score": 11,
+          "coins": 4,
+          "seconds": 22.27,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261322,
+          "score": 17,
+          "coins": 24,
+          "seconds": 32.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261323,
+          "score": 16,
+          "coins": 31,
+          "seconds": 29.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261324,
+          "score": 6,
+          "coins": 2,
+          "seconds": 14.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261325,
+          "score": 14,
+          "coins": 14,
+          "seconds": 26.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261326,
+          "score": 20,
+          "coins": 31,
+          "seconds": 37.55,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261327,
+          "score": 29,
+          "coins": 74,
+          "seconds": 50.25,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261328,
+          "score": 52,
+          "coins": 192,
+          "seconds": 82.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261329,
+          "score": 21,
+          "coins": 31,
+          "seconds": 37.08,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261330,
+          "score": 9,
+          "coins": 12,
+          "seconds": 19.6,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261331,
+          "score": 29,
+          "coins": 85,
+          "seconds": 49.35,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261332,
+          "score": 19,
+          "coins": 17,
+          "seconds": 34.1,
+          "level": "cloud",
+          "cause": "spike-piston"
+        },
+        {
+          "seed": 20261333,
+          "score": 21,
+          "coins": 38,
+          "seconds": 37.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261334,
+          "score": 33,
+          "coins": 65,
+          "seconds": 56.22,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261335,
+          "score": 36,
+          "coins": 53,
+          "seconds": 60.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261336,
+          "score": 16,
+          "coins": 25,
+          "seconds": 30.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261337,
+          "score": 36,
+          "coins": 111,
+          "seconds": 58.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261338,
+          "score": 25,
+          "coins": 34,
+          "seconds": 42.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261339,
+          "score": 15,
+          "coins": 19,
+          "seconds": 28.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261340,
+          "score": 26,
+          "coins": 55,
+          "seconds": 46.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261341,
+          "score": 18,
+          "coins": 18,
+          "seconds": 31.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261342,
+          "score": 24,
+          "coins": 41,
+          "seconds": 41.28,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261343,
+          "score": 14,
+          "coins": 24,
+          "seconds": 27.18,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261344,
+          "score": 12,
+          "coins": 12,
+          "seconds": 23.95,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261345,
+          "score": 22,
+          "coins": 18,
+          "seconds": 39.18,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261346,
+          "score": 20,
+          "coins": 36,
+          "seconds": 36.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261347,
+          "score": 27,
+          "coins": 53,
+          "seconds": 48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261348,
+          "score": 28,
+          "coins": 56,
+          "seconds": 48.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261349,
+          "score": 65,
+          "coins": 298,
+          "seconds": 98.43,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261350,
+          "score": 14,
+          "coins": 17,
+          "seconds": 27.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261351,
+          "score": 8,
+          "coins": 4,
+          "seconds": 17.88,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261352,
+          "score": 10,
+          "coins": 22,
+          "seconds": 21.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261353,
+          "score": 23,
+          "coins": 32,
+          "seconds": 40.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261354,
+          "score": 23,
+          "coins": 31,
+          "seconds": 40.45,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261355,
+          "score": 15,
+          "coins": 20,
+          "seconds": 28.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261356,
+          "score": 14,
+          "coins": 10,
+          "seconds": 27.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261357,
+          "score": 27,
+          "coins": 56,
+          "seconds": 46.2,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261358,
+          "score": 19,
+          "coins": 28,
+          "seconds": 34.57,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261359,
+          "score": 63,
+          "coins": 241,
+          "seconds": 95.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261360,
+          "score": 27,
+          "coins": 33,
+          "seconds": 47.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261361,
+          "score": 27,
+          "coins": 56,
+          "seconds": 45.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261362,
+          "score": 15,
+          "coins": 20,
+          "seconds": 28.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261363,
+          "score": 18,
+          "coins": 28,
+          "seconds": 31.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261364,
+          "score": 4,
+          "coins": 0,
+          "seconds": 11.13,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261365,
+          "score": 33,
+          "coins": 64,
+          "seconds": 55.65,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261366,
+          "score": 10,
+          "coins": 19,
+          "seconds": 20.95,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261367,
+          "score": 41,
+          "coins": 58,
+          "seconds": 66.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261368,
+          "score": 12,
+          "coins": 13,
+          "seconds": 22.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        }
+      ]
+    },
+    {
+      "seed": 20261219,
+      "count": 200,
+      "profile": "regular",
+      "limit": 1200,
+      "reached": {
+        "cloud": 200,
+        "space": 22,
+        "ocean": 16,
+        "lava": 16,
+        "ice": 16
+      },
+      "timedOut": 10,
+      "cloudGates": 17446,
+      "spaceGates": 11260,
+      "coinsSeen": 60158,
+      "flags": 296,
+      "hits": {
+        "pendulum-ball": 42,
+        "obstacle": 460,
+        "electric-gate": 37,
+        "fireball": 7,
+        "flag": 48,
+        "windmill": 45,
+        "meteor": 26,
+        "icicle": 20,
+        "spike-piston": 14,
+        "jellyfish": 12,
+        "falling-boulder": 25,
+        "bounds": 1
+      },
+      "deaths": {
+        "obstacle": 121,
+        "pendulum-ball": 17,
+        "flag": 18,
+        "icicle": 6,
+        "electric-gate": 8,
+        "meteor": 6,
+        "windmill": 9,
+        "falling-boulder": 5
+      },
+      "revives": 547,
+      "meanScore": 142.295,
+      "medianScore": 78.5,
+      "maxScore": 900,
+      "meanCoins": 489.305,
+      "totalCoins": 97861,
+      "spaceRuns": 22,
+      "items": {
+        "shield-bubble": 725,
+        "light-feather": 791,
+        "hourglass": 743,
+        "goldenEgg": 167,
+        "magnet": 772,
+        "ghost-mask": 216,
+        "shrink-moon": 155,
+        "updraft": 162,
+        "lightning": 136,
+        "spring-shoe": 118,
+        "double-star": 116,
+        "portal": 100,
+        "rainbow-ring": 85,
+        "lucky-chest": 74,
+        "victory-crown": 58
+      },
+      "collected": {
+        "shield-bubble": 686,
+        "light-feather": 719,
+        "hourglass": 678,
+        "goldenEgg": 154,
+        "magnet": 714,
+        "ghost-mask": 181,
+        "shrink-moon": 131,
+        "updraft": 140,
+        "lightning": 118,
+        "spring-shoe": 106,
+        "double-star": 100,
+        "portal": 90,
+        "rainbow-ring": 74,
+        "lucky-chest": 63,
+        "victory-crown": 54
+      },
+      "traps": {
+        "spike-piston": 195,
+        "electric-gate": 174,
+        "windmill": 117,
+        "headwind-cloud": 77,
+        "falling-boulder": 72,
+        "pendulum-ball": 60
+      },
+      "peak": {
+        "obstacles": 4,
+        "meteorGates": 5,
+        "traps": 2,
+        "pickups": 20
+      },
+      "runs": [
+        {
+          "seed": 20261219,
+          "score": 110,
+          "coins": 570,
+          "seconds": 155.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261220,
+          "score": 890,
+          "coins": 2873,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261221,
+          "score": 60,
+          "coins": 238,
+          "seconds": 91.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261222,
+          "score": 110,
+          "coins": 499,
+          "seconds": 153.07,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261223,
+          "score": 36,
+          "coins": 81,
+          "seconds": 58.58,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261224,
+          "score": 46,
+          "coins": 107,
+          "seconds": 72.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261225,
+          "score": 50,
+          "coins": 99,
+          "seconds": 78.65,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261226,
+          "score": 50,
+          "coins": 133,
+          "seconds": 77.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261227,
+          "score": 35,
+          "coins": 77,
+          "seconds": 57.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261228,
+          "score": 43,
+          "coins": 108,
+          "seconds": 67.32,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261229,
+          "score": 94,
+          "coins": 334,
+          "seconds": 134.73,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261230,
+          "score": 675,
+          "coins": 2303,
+          "seconds": 942.5,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261231,
+          "score": 54,
+          "coins": 172,
+          "seconds": 82.67,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261232,
+          "score": 129,
+          "coins": 556,
+          "seconds": 178.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261233,
+          "score": 76,
+          "coins": 298,
+          "seconds": 112.18,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261234,
+          "score": 127,
+          "coins": 522,
+          "seconds": 175.47,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261235,
+          "score": 36,
+          "coins": 72,
+          "seconds": 58.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261236,
+          "score": 110,
+          "coins": 395,
+          "seconds": 155.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261237,
+          "score": 64,
+          "coins": 209,
+          "seconds": 95.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261238,
+          "score": 95,
+          "coins": 426,
+          "seconds": 137.7,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261239,
+          "score": 133,
+          "coins": 594,
+          "seconds": 182.35,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261240,
+          "score": 86,
+          "coins": 212,
+          "seconds": 124.18,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261241,
+          "score": 81,
+          "coins": 270,
+          "seconds": 119.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261242,
+          "score": 79,
+          "coins": 313,
+          "seconds": 121.12,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261243,
+          "score": 238,
+          "coins": 875,
+          "seconds": 333.55,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261244,
+          "score": 177,
+          "coins": 810,
+          "seconds": 242.67,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261245,
+          "score": 889,
+          "coins": 2926,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261246,
+          "score": 74,
+          "coins": 277,
+          "seconds": 109.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261247,
+          "score": 33,
+          "coins": 72,
+          "seconds": 56.43,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261248,
+          "score": 59,
+          "coins": 157,
+          "seconds": 90.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261249,
+          "score": 48,
+          "coins": 123,
+          "seconds": 75.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261250,
+          "score": 295,
+          "coins": 1157,
+          "seconds": 425.58,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261251,
+          "score": 42,
+          "coins": 98,
+          "seconds": 66.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261252,
+          "score": 92,
+          "coins": 338,
+          "seconds": 132.02,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261253,
+          "score": 53,
+          "coins": 175,
+          "seconds": 82.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261254,
+          "score": 99,
+          "coins": 438,
+          "seconds": 141.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261255,
+          "score": 41,
+          "coins": 103,
+          "seconds": 66.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261256,
+          "score": 123,
+          "coins": 515,
+          "seconds": 171.03,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261257,
+          "score": 46,
+          "coins": 85,
+          "seconds": 73.62,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261258,
+          "score": 53,
+          "coins": 133,
+          "seconds": 82.88,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261259,
+          "score": 66,
+          "coins": 230,
+          "seconds": 100.37,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261260,
+          "score": 118,
+          "coins": 384,
+          "seconds": 166.45,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261261,
+          "score": 63,
+          "coins": 204,
+          "seconds": 95.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261262,
+          "score": 874,
+          "coins": 2753,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261263,
+          "score": 53,
+          "coins": 136,
+          "seconds": 82.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261264,
+          "score": 39,
+          "coins": 56,
+          "seconds": 62.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261265,
+          "score": 58,
+          "coins": 220,
+          "seconds": 87.12,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261266,
+          "score": 879,
+          "coins": 2770,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261267,
+          "score": 60,
+          "coins": 162,
+          "seconds": 92.08,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261268,
+          "score": 52,
+          "coins": 137,
+          "seconds": 82.63,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261269,
+          "score": 80,
+          "coins": 348,
+          "seconds": 115.55,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261270,
+          "score": 82,
+          "coins": 239,
+          "seconds": 123.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261271,
+          "score": 78,
+          "coins": 245,
+          "seconds": 114.15,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261272,
+          "score": 69,
+          "coins": 211,
+          "seconds": 105.23,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261273,
+          "score": 146,
+          "coins": 584,
+          "seconds": 195.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261274,
+          "score": 96,
+          "coins": 386,
+          "seconds": 137.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261275,
+          "score": 67,
+          "coins": 307,
+          "seconds": 99.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261276,
+          "score": 119,
+          "coins": 435,
+          "seconds": 170.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261277,
+          "score": 64,
+          "coins": 220,
+          "seconds": 96.17,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261278,
+          "score": 65,
+          "coins": 296,
+          "seconds": 96.23,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261279,
+          "score": 69,
+          "coins": 293,
+          "seconds": 101.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261280,
+          "score": 123,
+          "coins": 590,
+          "seconds": 173.9,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261281,
+          "score": 53,
+          "coins": 134,
+          "seconds": 81.22,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261282,
+          "score": 58,
+          "coins": 164,
+          "seconds": 89.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261283,
+          "score": 133,
+          "coins": 604,
+          "seconds": 180.02,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261284,
+          "score": 92,
+          "coins": 509,
+          "seconds": 127.77,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261285,
+          "score": 48,
+          "coins": 107,
+          "seconds": 73.93,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261286,
+          "score": 749,
+          "coins": 2271,
+          "seconds": 1043.65,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261287,
+          "score": 84,
+          "coins": 298,
+          "seconds": 125.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261288,
+          "score": 51,
+          "coins": 148,
+          "seconds": 77.32,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261289,
+          "score": 54,
+          "coins": 169,
+          "seconds": 83.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261290,
+          "score": 101,
+          "coins": 525,
+          "seconds": 143.45,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261291,
+          "score": 77,
+          "coins": 283,
+          "seconds": 114.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261292,
+          "score": 116,
+          "coins": 385,
+          "seconds": 161.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261293,
+          "score": 43,
+          "coins": 151,
+          "seconds": 67.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261294,
+          "score": 154,
+          "coins": 676,
+          "seconds": 208.42,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261295,
+          "score": 897,
+          "coins": 2778,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261296,
+          "score": 33,
+          "coins": 90,
+          "seconds": 56.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261297,
+          "score": 81,
+          "coins": 333,
+          "seconds": 121.48,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261298,
+          "score": 49,
+          "coins": 142,
+          "seconds": 75.67,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261299,
+          "score": 61,
+          "coins": 257,
+          "seconds": 90.22,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261300,
+          "score": 70,
+          "coins": 189,
+          "seconds": 106.22,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261301,
+          "score": 59,
+          "coins": 118,
+          "seconds": 88.18,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261302,
+          "score": 89,
+          "coins": 342,
+          "seconds": 130.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261303,
+          "score": 46,
+          "coins": 128,
+          "seconds": 72.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261304,
+          "score": 88,
+          "coins": 244,
+          "seconds": 134.55,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261305,
+          "score": 127,
+          "coins": 626,
+          "seconds": 175.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261306,
+          "score": 44,
+          "coins": 106,
+          "seconds": 69.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261307,
+          "score": 47,
+          "coins": 157,
+          "seconds": 73.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261308,
+          "score": 122,
+          "coins": 446,
+          "seconds": 172.52,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261309,
+          "score": 95,
+          "coins": 389,
+          "seconds": 143.2,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261310,
+          "score": 96,
+          "coins": 225,
+          "seconds": 135.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261311,
+          "score": 71,
+          "coins": 374,
+          "seconds": 104.63,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261312,
+          "score": 232,
+          "coins": 1008,
+          "seconds": 325.75,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261313,
+          "score": 55,
+          "coins": 162,
+          "seconds": 85.07,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261314,
+          "score": 76,
+          "coins": 215,
+          "seconds": 116.32,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261315,
+          "score": 70,
+          "coins": 342,
+          "seconds": 101.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261316,
+          "score": 45,
+          "coins": 187,
+          "seconds": 71.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261317,
+          "score": 68,
+          "coins": 254,
+          "seconds": 99.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261318,
+          "score": 124,
+          "coins": 543,
+          "seconds": 170.4,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261319,
+          "score": 48,
+          "coins": 109,
+          "seconds": 75.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261320,
+          "score": 86,
+          "coins": 301,
+          "seconds": 124.9,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261321,
+          "score": 68,
+          "coins": 248,
+          "seconds": 102.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261322,
+          "score": 53,
+          "coins": 151,
+          "seconds": 84.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261323,
+          "score": 95,
+          "coins": 303,
+          "seconds": 136.73,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261324,
+          "score": 73,
+          "coins": 238,
+          "seconds": 110.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261325,
+          "score": 41,
+          "coins": 83,
+          "seconds": 65.08,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261326,
+          "score": 41,
+          "coins": 126,
+          "seconds": 66.9,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261327,
+          "score": 29,
+          "coins": 75,
+          "seconds": 50.33,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261328,
+          "score": 770,
+          "coins": 2442,
+          "seconds": 1059.98,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261329,
+          "score": 29,
+          "coins": 58,
+          "seconds": 49.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261330,
+          "score": 61,
+          "coins": 260,
+          "seconds": 91.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261331,
+          "score": 56,
+          "coins": 186,
+          "seconds": 85.42,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261332,
+          "score": 79,
+          "coins": 377,
+          "seconds": 114.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261333,
+          "score": 78,
+          "coins": 308,
+          "seconds": 114.63,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261334,
+          "score": 59,
+          "coins": 200,
+          "seconds": 93.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261335,
+          "score": 86,
+          "coins": 375,
+          "seconds": 124.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261336,
+          "score": 136,
+          "coins": 522,
+          "seconds": 181.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261337,
+          "score": 882,
+          "coins": 2947,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261338,
+          "score": 55,
+          "coins": 145,
+          "seconds": 84.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261339,
+          "score": 47,
+          "coins": 119,
+          "seconds": 73.82,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261340,
+          "score": 84,
+          "coins": 412,
+          "seconds": 124.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261341,
+          "score": 79,
+          "coins": 252,
+          "seconds": 115.6,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261342,
+          "score": 43,
+          "coins": 122,
+          "seconds": 71.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261343,
+          "score": 57,
+          "coins": 185,
+          "seconds": 89.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261344,
+          "score": 82,
+          "coins": 343,
+          "seconds": 123.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261345,
+          "score": 106,
+          "coins": 397,
+          "seconds": 152.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261346,
+          "score": 109,
+          "coins": 440,
+          "seconds": 151.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261347,
+          "score": 86,
+          "coins": 227,
+          "seconds": 123.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261348,
+          "score": 140,
+          "coins": 531,
+          "seconds": 191.57,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261349,
+          "score": 61,
+          "coins": 323,
+          "seconds": 92.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261350,
+          "score": 53,
+          "coins": 153,
+          "seconds": 82.75,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261351,
+          "score": 67,
+          "coins": 296,
+          "seconds": 100.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261352,
+          "score": 70,
+          "coins": 238,
+          "seconds": 103.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261353,
+          "score": 98,
+          "coins": 430,
+          "seconds": 141.67,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261354,
+          "score": 72,
+          "coins": 175,
+          "seconds": 108.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261355,
+          "score": 102,
+          "coins": 439,
+          "seconds": 144.88,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261356,
+          "score": 75,
+          "coins": 294,
+          "seconds": 110.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261357,
+          "score": 88,
+          "coins": 324,
+          "seconds": 127.45,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261358,
+          "score": 72,
+          "coins": 255,
+          "seconds": 104.6,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261359,
+          "score": 119,
+          "coins": 546,
+          "seconds": 161.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261360,
+          "score": 900,
+          "coins": 2878,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261361,
+          "score": 134,
+          "coins": 493,
+          "seconds": 183.53,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261362,
+          "score": 120,
+          "coins": 394,
+          "seconds": 171.53,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261363,
+          "score": 51,
+          "coins": 129,
+          "seconds": 78,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261364,
+          "score": 39,
+          "coins": 83,
+          "seconds": 63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261365,
+          "score": 91,
+          "coins": 349,
+          "seconds": 134.53,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261366,
+          "score": 69,
+          "coins": 312,
+          "seconds": 102.4,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261367,
+          "score": 77,
+          "coins": 257,
+          "seconds": 113.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261368,
+          "score": 138,
+          "coins": 502,
+          "seconds": 193.55,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261369,
+          "score": 868,
+          "coins": 2555,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261370,
+          "score": 78,
+          "coins": 271,
+          "seconds": 113.42,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261371,
+          "score": 136,
+          "coins": 463,
+          "seconds": 191.37,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261372,
+          "score": 76,
+          "coins": 328,
+          "seconds": 112,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261373,
+          "score": 46,
+          "coins": 107,
+          "seconds": 74.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261374,
+          "score": 56,
+          "coins": 256,
+          "seconds": 85.45,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261375,
+          "score": 138,
+          "coins": 446,
+          "seconds": 186.82,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261376,
+          "score": 66,
+          "coins": 286,
+          "seconds": 97.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261377,
+          "score": 79,
+          "coins": 319,
+          "seconds": 116.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261378,
+          "score": 81,
+          "coins": 334,
+          "seconds": 120,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261379,
+          "score": 74,
+          "coins": 279,
+          "seconds": 111.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261380,
+          "score": 149,
+          "coins": 705,
+          "seconds": 204.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261381,
+          "score": 134,
+          "coins": 643,
+          "seconds": 182.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261382,
+          "score": 54,
+          "coins": 151,
+          "seconds": 83.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261383,
+          "score": 112,
+          "coins": 438,
+          "seconds": 160.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261384,
+          "score": 65,
+          "coins": 183,
+          "seconds": 95.47,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261385,
+          "score": 128,
+          "coins": 445,
+          "seconds": 175.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261386,
+          "score": 94,
+          "coins": 439,
+          "seconds": 134.13,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261387,
+          "score": 62,
+          "coins": 209,
+          "seconds": 92.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261388,
+          "score": 100,
+          "coins": 372,
+          "seconds": 140.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261389,
+          "score": 99,
+          "coins": 266,
+          "seconds": 137.43,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261390,
+          "score": 43,
+          "coins": 100,
+          "seconds": 68.42,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261391,
+          "score": 857,
+          "coins": 2991,
+          "seconds": 1167.53,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261392,
+          "score": 74,
+          "coins": 241,
+          "seconds": 109.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261393,
+          "score": 81,
+          "coins": 238,
+          "seconds": 121.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261394,
+          "score": 77,
+          "coins": 210,
+          "seconds": 112.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261395,
+          "score": 138,
+          "coins": 526,
+          "seconds": 188.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261396,
+          "score": 104,
+          "coins": 432,
+          "seconds": 148.88,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261397,
+          "score": 165,
+          "coins": 565,
+          "seconds": 228.98,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261398,
+          "score": 48,
+          "coins": 169,
+          "seconds": 76.08,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261399,
+          "score": 100,
+          "coins": 396,
+          "seconds": 146.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261400,
+          "score": 880,
+          "coins": 2553,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261401,
+          "score": 612,
+          "coins": 2015,
+          "seconds": 861.63,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261402,
+          "score": 38,
+          "coins": 85,
+          "seconds": 61.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261403,
+          "score": 66,
+          "coins": 258,
+          "seconds": 96.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261404,
+          "score": 123,
+          "coins": 453,
+          "seconds": 174.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261405,
+          "score": 87,
+          "coins": 282,
+          "seconds": 130.25,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261406,
+          "score": 29,
+          "coins": 57,
+          "seconds": 49.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261407,
+          "score": 73,
+          "coins": 265,
+          "seconds": 106.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261408,
+          "score": 143,
+          "coins": 570,
+          "seconds": 195,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261409,
+          "score": 114,
+          "coins": 536,
+          "seconds": 151.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261410,
+          "score": 890,
+          "coins": 2670,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261411,
+          "score": 59,
+          "coins": 181,
+          "seconds": 88.57,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261412,
+          "score": 52,
+          "coins": 159,
+          "seconds": 80.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261413,
+          "score": 94,
+          "coins": 392,
+          "seconds": 142.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261414,
+          "score": 705,
+          "coins": 2067,
+          "seconds": 990,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261415,
+          "score": 101,
+          "coins": 295,
+          "seconds": 136.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261416,
+          "score": 90,
+          "coins": 278,
+          "seconds": 130.72,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261417,
+          "score": 135,
+          "coins": 505,
+          "seconds": 186.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261418,
+          "score": 123,
+          "coins": 497,
+          "seconds": 166.43,
+          "level": "cloud",
+          "cause": "obstacle"
+        }
+      ]
+    },
+    {
+      "seed": 20261219,
+      "count": 150,
+      "profile": "expert",
+      "limit": 1200,
+      "reached": {
+        "cloud": 150,
+        "space": 45,
+        "ocean": 45,
+        "lava": 45,
+        "ice": 45
+      },
+      "timedOut": 45,
+      "cloudGates": 15567,
+      "spaceGates": 33369,
+      "coinsSeen": 96776,
+      "flags": 286,
+      "hits": {
+        "obstacle": 247,
+        "electric-gate": 29,
+        "pendulum-ball": 39,
+        "falling-boulder": 24,
+        "windmill": 35,
+        "flag": 50,
+        "icicle": 7,
+        "jellyfish": 4,
+        "meteor": 7,
+        "bounds": 2,
+        "fireball": 2,
+        "spike-piston": 8
+      },
+      "deaths": {
+        "obstacle": 57,
+        "electric-gate": 11,
+        "pendulum-ball": 12,
+        "flag": 14,
+        "falling-boulder": 5,
+        "windmill": 4,
+        "bounds": 1,
+        "spike-piston": 1
+      },
+      "revives": 349,
+      "meanScore": 324.66,
+      "medianScore": 104,
+      "maxScore": 898,
+      "meanCoins": 1061.2333333333333,
+      "totalCoins": 159185,
+      "spaceRuns": 45,
+      "items": {
+        "shield-bubble": 1846,
+        "light-feather": 1868,
+        "hourglass": 1832,
+        "goldenEgg": 142,
+        "magnet": 1833,
+        "ghost-mask": 183,
+        "shrink-moon": 162,
+        "updraft": 151,
+        "lightning": 141,
+        "spring-shoe": 110,
+        "double-star": 107,
+        "portal": 113,
+        "rainbow-ring": 92,
+        "lucky-chest": 89,
+        "victory-crown": 68
+      },
+      "collected": {
+        "shield-bubble": 1694,
+        "light-feather": 1694,
+        "hourglass": 1665,
+        "goldenEgg": 120,
+        "magnet": 1697,
+        "ghost-mask": 171,
+        "shrink-moon": 140,
+        "updraft": 132,
+        "lightning": 122,
+        "spring-shoe": 94,
+        "double-star": 96,
+        "portal": 104,
+        "rainbow-ring": 81,
+        "lucky-chest": 76,
+        "victory-crown": 61
+      },
+      "traps": {
+        "spike-piston": 149,
+        "electric-gate": 137,
+        "windmill": 95,
+        "headwind-cloud": 77,
+        "falling-boulder": 73,
+        "pendulum-ball": 57
+      },
+      "peak": {
+        "obstacles": 4,
+        "meteorGates": 5,
+        "traps": 2,
+        "pickups": 19
+      },
+      "runs": [
+        {
+          "seed": 20261219,
+          "score": 147,
+          "coins": 761,
+          "seconds": 205.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261220,
+          "score": 890,
+          "coins": 2927,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261221,
+          "score": 137,
+          "coins": 657,
+          "seconds": 192.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261222,
+          "score": 119,
+          "coins": 500,
+          "seconds": 166.6,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261223,
+          "score": 42,
+          "coins": 107,
+          "seconds": 66.55,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261224,
+          "score": 104,
+          "coins": 396,
+          "seconds": 147.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261225,
+          "score": 106,
+          "coins": 396,
+          "seconds": 152.48,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261226,
+          "score": 98,
+          "coins": 417,
+          "seconds": 138,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261227,
+          "score": 131,
+          "coins": 429,
+          "seconds": 180.37,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261228,
+          "score": 43,
+          "coins": 114,
+          "seconds": 67.7,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261229,
+          "score": 116,
+          "coins": 440,
+          "seconds": 165.93,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261230,
+          "score": 886,
+          "coins": 3008,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261231,
+          "score": 54,
+          "coins": 188,
+          "seconds": 82.73,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261232,
+          "score": 133,
+          "coins": 558,
+          "seconds": 182.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261233,
+          "score": 138,
+          "coins": 598,
+          "seconds": 185.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261234,
+          "score": 885,
+          "coins": 2815,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261235,
+          "score": 36,
+          "coins": 74,
+          "seconds": 60.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261236,
+          "score": 122,
+          "coins": 447,
+          "seconds": 165.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261237,
+          "score": 71,
+          "coins": 258,
+          "seconds": 106.13,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261238,
+          "score": 60,
+          "coins": 241,
+          "seconds": 89.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261239,
+          "score": 887,
+          "coins": 2919,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261240,
+          "score": 67,
+          "coins": 155,
+          "seconds": 98.97,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261241,
+          "score": 888,
+          "coins": 2909,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261242,
+          "score": 79,
+          "coins": 343,
+          "seconds": 117.95,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261243,
+          "score": 108,
+          "coins": 424,
+          "seconds": 146.15,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261244,
+          "score": 888,
+          "coins": 2751,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261245,
+          "score": 83,
+          "coins": 337,
+          "seconds": 121.6,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261246,
+          "score": 898,
+          "coins": 2666,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261247,
+          "score": 59,
+          "coins": 206,
+          "seconds": 90.18,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261248,
+          "score": 79,
+          "coins": 276,
+          "seconds": 117.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261249,
+          "score": 52,
+          "coins": 125,
+          "seconds": 82.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261250,
+          "score": 54,
+          "coins": 207,
+          "seconds": 84.33,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261251,
+          "score": 84,
+          "coins": 375,
+          "seconds": 120.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261252,
+          "score": 45,
+          "coins": 97,
+          "seconds": 71.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261253,
+          "score": 53,
+          "coins": 170,
+          "seconds": 82.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261254,
+          "score": 98,
+          "coins": 425,
+          "seconds": 143.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261255,
+          "score": 129,
+          "coins": 535,
+          "seconds": 178.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261256,
+          "score": 118,
+          "coins": 489,
+          "seconds": 161.55,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261257,
+          "score": 128,
+          "coins": 621,
+          "seconds": 180.6,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261258,
+          "score": 97,
+          "coins": 379,
+          "seconds": 137.45,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261259,
+          "score": 84,
+          "coins": 263,
+          "seconds": 116.9,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261260,
+          "score": 124,
+          "coins": 467,
+          "seconds": 173.87,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261261,
+          "score": 885,
+          "coins": 2862,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261262,
+          "score": 885,
+          "coins": 2879,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261263,
+          "score": 878,
+          "coins": 2401,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261264,
+          "score": 69,
+          "coins": 179,
+          "seconds": 100.6,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261265,
+          "score": 77,
+          "coins": 294,
+          "seconds": 112.73,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261266,
+          "score": 887,
+          "coins": 2783,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261267,
+          "score": 60,
+          "coins": 141,
+          "seconds": 92,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261268,
+          "score": 884,
+          "coins": 2728,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261269,
+          "score": 80,
+          "coins": 342,
+          "seconds": 115.55,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261270,
+          "score": 80,
+          "coins": 219,
+          "seconds": 119.42,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261271,
+          "score": 880,
+          "coins": 2838,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261272,
+          "score": 117,
+          "coins": 386,
+          "seconds": 167.72,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261273,
+          "score": 148,
+          "coins": 624,
+          "seconds": 198.52,
+          "level": "cloud",
+          "cause": "bounds"
+        },
+        {
+          "seed": 20261274,
+          "score": 97,
+          "coins": 404,
+          "seconds": 137.23,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261275,
+          "score": 53,
+          "coins": 214,
+          "seconds": 80.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261276,
+          "score": 888,
+          "coins": 2707,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261277,
+          "score": 64,
+          "coins": 220,
+          "seconds": 94.57,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261278,
+          "score": 66,
+          "coins": 282,
+          "seconds": 99.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261279,
+          "score": 77,
+          "coins": 358,
+          "seconds": 111.08,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261280,
+          "score": 883,
+          "coins": 2953,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261281,
+          "score": 47,
+          "coins": 123,
+          "seconds": 73.32,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261282,
+          "score": 59,
+          "coins": 178,
+          "seconds": 88.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261283,
+          "score": 895,
+          "coins": 2893,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261284,
+          "score": 896,
+          "coins": 2898,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261285,
+          "score": 88,
+          "coins": 337,
+          "seconds": 126.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261286,
+          "score": 877,
+          "coins": 2674,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261287,
+          "score": 104,
+          "coins": 342,
+          "seconds": 148.98,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261288,
+          "score": 64,
+          "coins": 200,
+          "seconds": 94.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261289,
+          "score": 106,
+          "coins": 359,
+          "seconds": 145.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261290,
+          "score": 101,
+          "coins": 527,
+          "seconds": 143.32,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261291,
+          "score": 138,
+          "coins": 590,
+          "seconds": 183.3,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261292,
+          "score": 882,
+          "coins": 2822,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261293,
+          "score": 66,
+          "coins": 273,
+          "seconds": 96.47,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261294,
+          "score": 891,
+          "coins": 2878,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261295,
+          "score": 58,
+          "coins": 125,
+          "seconds": 88.87,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261296,
+          "score": 58,
+          "coins": 170,
+          "seconds": 87.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261297,
+          "score": 888,
+          "coins": 3029,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261298,
+          "score": 38,
+          "coins": 85,
+          "seconds": 61.08,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261299,
+          "score": 894,
+          "coins": 2845,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261300,
+          "score": 62,
+          "coins": 180,
+          "seconds": 93.48,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261301,
+          "score": 125,
+          "coins": 359,
+          "seconds": 169.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261302,
+          "score": 76,
+          "coins": 333,
+          "seconds": 113.68,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261303,
+          "score": 880,
+          "coins": 2784,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261304,
+          "score": 35,
+          "coins": 37,
+          "seconds": 57.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261305,
+          "score": 97,
+          "coins": 409,
+          "seconds": 136.68,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261306,
+          "score": 86,
+          "coins": 205,
+          "seconds": 124.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261307,
+          "score": 34,
+          "coins": 104,
+          "seconds": 56.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261308,
+          "score": 94,
+          "coins": 280,
+          "seconds": 135.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261309,
+          "score": 37,
+          "coins": 126,
+          "seconds": 60.27,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261310,
+          "score": 55,
+          "coins": 84,
+          "seconds": 84.85,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261311,
+          "score": 889,
+          "coins": 2967,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261312,
+          "score": 884,
+          "coins": 2976,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261313,
+          "score": 893,
+          "coins": 2608,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261314,
+          "score": 897,
+          "coins": 2588,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261315,
+          "score": 70,
+          "coins": 327,
+          "seconds": 102.95,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261316,
+          "score": 886,
+          "coins": 2903,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261317,
+          "score": 143,
+          "coins": 609,
+          "seconds": 196.13,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261318,
+          "score": 124,
+          "coins": 532,
+          "seconds": 170.1,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261319,
+          "score": 64,
+          "coins": 143,
+          "seconds": 95.8,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261320,
+          "score": 132,
+          "coins": 481,
+          "seconds": 184.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261321,
+          "score": 77,
+          "coins": 268,
+          "seconds": 113.4,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261322,
+          "score": 56,
+          "coins": 154,
+          "seconds": 88.22,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261323,
+          "score": 95,
+          "coins": 304,
+          "seconds": 136.75,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261324,
+          "score": 117,
+          "coins": 414,
+          "seconds": 167.97,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261325,
+          "score": 875,
+          "coins": 2695,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261326,
+          "score": 86,
+          "coins": 299,
+          "seconds": 126.83,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261327,
+          "score": 877,
+          "coins": 2830,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261328,
+          "score": 111,
+          "coins": 496,
+          "seconds": 154.07,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261329,
+          "score": 55,
+          "coins": 189,
+          "seconds": 84.53,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261330,
+          "score": 880,
+          "coins": 2768,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261331,
+          "score": 129,
+          "coins": 586,
+          "seconds": 173.6,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261332,
+          "score": 46,
+          "coins": 149,
+          "seconds": 72.38,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261333,
+          "score": 71,
+          "coins": 292,
+          "seconds": 105.75,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261334,
+          "score": 59,
+          "coins": 207,
+          "seconds": 92.3,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261335,
+          "score": 889,
+          "coins": 2747,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261336,
+          "score": 887,
+          "coins": 2621,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261337,
+          "score": 896,
+          "coins": 2801,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261338,
+          "score": 56,
+          "coins": 171,
+          "seconds": 85.52,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261339,
+          "score": 50,
+          "coins": 153,
+          "seconds": 77.75,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261340,
+          "score": 888,
+          "coins": 3020,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261341,
+          "score": 98,
+          "coins": 284,
+          "seconds": 135.82,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261342,
+          "score": 890,
+          "coins": 2850,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261343,
+          "score": 894,
+          "coins": 3024,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261344,
+          "score": 884,
+          "coins": 2790,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261345,
+          "score": 107,
+          "coins": 409,
+          "seconds": 153.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261346,
+          "score": 884,
+          "coins": 2769,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261347,
+          "score": 879,
+          "coins": 2577,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261348,
+          "score": 42,
+          "coins": 128,
+          "seconds": 67.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261349,
+          "score": 71,
+          "coins": 323,
+          "seconds": 105.37,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261350,
+          "score": 53,
+          "coins": 141,
+          "seconds": 82.75,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261351,
+          "score": 81,
+          "coins": 310,
+          "seconds": 117.78,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261352,
+          "score": 877,
+          "coins": 2843,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261353,
+          "score": 139,
+          "coins": 627,
+          "seconds": 190.02,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261354,
+          "score": 54,
+          "coins": 106,
+          "seconds": 85.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261355,
+          "score": 63,
+          "coins": 230,
+          "seconds": 95.57,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261356,
+          "score": 68,
+          "coins": 226,
+          "seconds": 102.17,
+          "level": "cloud",
+          "cause": "spike-piston"
+        },
+        {
+          "seed": 20261357,
+          "score": 90,
+          "coins": 358,
+          "seconds": 129.57,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261358,
+          "score": 87,
+          "coins": 291,
+          "seconds": 120.62,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261359,
+          "score": 897,
+          "coins": 2968,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261360,
+          "score": 58,
+          "coins": 175,
+          "seconds": 87.12,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261361,
+          "score": 131,
+          "coins": 464,
+          "seconds": 179.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261362,
+          "score": 894,
+          "coins": 2704,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261363,
+          "score": 51,
+          "coins": 103,
+          "seconds": 78.72,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261364,
+          "score": 895,
+          "coins": 2781,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        },
+        {
+          "seed": 20261365,
+          "score": 37,
+          "coins": 89,
+          "seconds": 62.05,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261366,
+          "score": 69,
+          "coins": 343,
+          "seconds": 102.4,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261367,
+          "score": 127,
+          "coins": 523,
+          "seconds": 172.95,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261368,
+          "score": 888,
+          "coins": 2918,
+          "seconds": 1200,
+          "level": "ice",
+          "cause": null
+        }
+      ]
+    }
+  ]
+}

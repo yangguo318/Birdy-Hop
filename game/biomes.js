@@ -1,6 +1,6 @@
 'use strict'
 
-const { storm } = require('./worlds')
+const { storm, current } = require('./worlds')
 const scenery = require('./scenery')
 const ink = '#261e40'
 const tau = Math.PI * 2
@@ -34,9 +34,12 @@ function wash(c,h,colors) {
 function sea(c,w,h,t) {
   c.fillStyle = wash(c,h,['#86f1de','#169aca','#193577','#161e53'])
   c.fillRect(0,0,w,h)
+  const rays = c.createLinearGradient(0,0,0,h*0.7)
+  rays.addColorStop(0,'rgba(187,255,249,0.23)')
+  rays.addColorStop(1,'rgba(187,255,249,0)')
   for (let i=0; i<7; i++) {
     const x = w*(i/5+0.035*Math.sin(t+i))
-    poly(c,'rgba(187,255,249,0.10)',[x,0,x+8+i%3*12,0,x-h*0.08,h*0.7,x-h*0.29,h*0.7])
+    poly(c,rays,[x,0,x+8+i%3*12,0,x-h*0.08,h*0.7,x-h*0.29,h*0.7])
   }
   for (let i=0; i<10; i++) {
     const x = (w+55) - (t*13+i*128)%(w+100), y = h*(0.18+0.125*(i%5))+Math.sin(2*t+i)*6
@@ -134,12 +137,13 @@ function glacier(c,w,h,t) {
     poly(c,'#609ac3',[x,y,x+45,y+16,x+74,h,x+10,h])
   }
   const gust = storm(t)
+  const fall = 1+4*(current('ice',t)-1)
   c.strokeStyle = 'rgba(255,255,255,0.75)'
   c.beginPath()
   for (let i=0;i<72;i++) {
     const x = (w+32) - ((i*109+t*39+gust*64)%(w+40)), y = (i*73+t*(34+i%17))%h
     c.moveTo(x,y)
-    c.lineTo(x-1-14*gust,y+i%3+2)
+    c.lineTo(x-1-14*gust,y+(i%3+2)*fall)
   }
   c.lineWidth = 1.6
   c.stroke()
@@ -184,9 +188,9 @@ function hazard(c, rock, level, t, side) {
     oval(c,-2,8,8,8,'#fff6bb')
   } else {
     c.scale(1,-side)
-    poly(c,'#71bcf7',[-29,-5,-18,-23,7,-29,27,-15,25,7,1,32,-22,15],3)
-    poly(c,'#e1ffff',[-27,-6,-17,-21,6,-27,13,-13,-5,-9,0,28,-19,12])
-    poly(c,'#5873cd',[0,28,12,-12,25,-14,23,6])
+    poly(c,'#71bcf7',[-29,-5,-18,-23,7,-29,27,-15,25,7,15,22,12,9,1,32,-10,13,-16,22,-22,15],3)
+    poly(c,'#e1ffff',[-27,-6,-17,-21,6,-27,13,-13,-5,-9,0,28,-11,7,-16,16,-19,12])
+    poly(c,'#5873cd',[0,28,12,-12,25,-14,23,6,16,15,13,4])
     poly(c,'#fff',[-15,-16,6,-24,-3,-14,-19,-8])
     scenery.sparkle(c,-20,-10,6+2*Math.cos(t*5),'white')
   }

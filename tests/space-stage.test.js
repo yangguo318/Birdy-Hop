@@ -163,7 +163,16 @@ test('space scores once, keeps two gates ahead, and recycles all entities over 5
 test('fixed seed pilot produces repeatable deaths, economy and encounter counts', () => {
   const a = runSeries(20261219, 3)
   assert.deepEqual(a, runSeries(20261219, 3))
-  assert.equal(Object.values(a.deaths).reduce((n,m) => n+m, 0), 3)
+  const finishes = a.runs.filter(run => run.cause)
+  assert.ok(finishes.length > 0)
+  assert.equal(Object.values(a.deaths).reduce((n,m) => n+m, 0), finishes.length)
+  assert.equal(finishes.length+a.timedOut,3)
+  for (const run of a.runs) {
+    if (!run.cause) assert.equal(run.seconds,a.limit)
+  }
+  const capped = runSeries(20261219,3,'regular',1)
+  assert.deepEqual(capped.deaths,{})
+  assert.equal(capped.timedOut,3)
   assert.equal(a.runs.reduce((n,r) => n+r.coins, 0), a.totalCoins)
 })
 

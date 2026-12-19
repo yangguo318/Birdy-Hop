@@ -126,6 +126,7 @@ function simulate() {
 if (require.main === module) {
   const report = simulate()
   fs.mkdirSync('output/review', { recursive: true })
+  fs.writeFileSync('output/review/balance-50.json', JSON.stringify(runSeries(), null, 2) + '\n')
   fs.writeFileSync('output/review/balance-500.json', JSON.stringify(report, null, 2) + '\n')
 }
 module.exports = { runSeries, seeded, simulate }
