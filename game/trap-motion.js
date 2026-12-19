@@ -44,7 +44,7 @@ function getTrapGeometry(trap) {
   const definition = TRAP_DEFINITIONS[trap && trap.type]
   if (!trap || !definition) return null
   if (trap.type === 'windmill') {
-    const offset = trap.gapHeight * 0.28 * (trap.side === 'top' ? -1 : 1)
+    const offset = trap.gapHeight * 0.36 * (trap.side === 'top' ? -1 : 1)
     return { shape: 'circle', x: trap.x, y: trap.gapY + offset, radius: definition.radius }
   }
   if (trap.type === 'headwind-cloud') {
@@ -55,7 +55,7 @@ function getTrapGeometry(trap) {
     const ropeLength = definition.ropeLength
     const direction = trap.side === 'top' ? 1 : -1
     const swingX = Math.sin(trap.angle || 0) * amplitude
-    const ballY = trap.anchorY + direction * ropeLength
+    const ballY = trap.anchorY + direction * Math.sqrt(ropeLength ** 2 - swingX ** 2)
     return {
       shape: 'circle',
       x: trap.anchorX + swingX,

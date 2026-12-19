@@ -32,7 +32,15 @@ function pilot(engine, error) {
 const countByType = defs => Object.fromEntries(Object.keys(defs).map(k => [k, 0]))
 const increment = (table, name) => { table[name] = (table[name] || 0) + 1 }
 
-function runSeries(seed = 20261219, count = 50) {
+const PROFILES = {
+  novice: { interval: 7, miss: 0.12, jitter: 44 },
+  regular: { interval: 5, miss: 0.06, jitter: 28 },
+  expert: { interval: 4, miss: 0.04, jitter: 18 }
+}
+
+function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 1200) {
+  const { interval, miss, jitter } = PROFILES[profile]
+  const reached = { cloud: 0, space: 0, ocean: 0, lava: 0, ice: 0 }
   const hits = {}, deaths = {}, items = countByType(ITEM_DEFINITIONS)
   const traps = countByType(TRAP_DEFINITIONS)
   const collected = countByType(ITEM_DEFINITIONS)
@@ -67,10 +75,12 @@ function runSeries(seed = 20261219, count = 50) {
     engine.setViewport(390, 0, 844)
     engine.start()
     cause = null
+    const visited = new Set([engine.level])
     let ticks = 0
-    while (engine.state !== GAME_STATE.GAME_OVER && ticks < 60 * 3600) {
-      if (engine.state === GAME_STATE.PLAYING && ticks % 5 === 0 && controls() > 0.06) pilot(engine, (controls() - 0.5) * 28)
+    while (engine.state !== GAME_STATE.GAME_OVER && ticks < 60 * limit) {
+      if (engine.state === GAME_STATE.PLAYING && ticks % interval === 0 && controls() > miss) pilot(engine, (controls() - 0.5) * jitter)
       engine.update(1 / 60)
+      visited.add(engine.level)
       ticks++
       for (const p of engine.obstacles) {
         if (!visible(p)) continue
@@ -86,25 +96,36 @@ function runSeries(seed = 20261219, count = 50) {
       }
       for (const key of Object.keys(peak)) peak[key] = Math.max(peak[key], engine[key].length)
     }
-    assert.equal(engine.state, GAME_STATE.GAME_OVER, 'simulation timeout for seed ' + worldSeed)
+    for (const level of visited) reached[level]++
+    if (engine.state !== GAME_STATE.GAME_OVER) engine.settleRunCoins()
     assert.equal(engine.totalCoins - balance, engine.runCoins)
     runs.push({ seed: worldSeed, score: engine.score, coins: engine.runCoins, seconds: +(ticks / 60).toFixed(2), level: engine.level, cause })
   }
   const scores = runs.map(run => run.score).sort((a,b) => a-b)
   const mean = key => runs.reduce((sum, run) => sum + run[key], 0) / count
   return {
-    seed, count, cloudGates, spaceGates, coinsSeen, flags, hits, deaths, revives,
+    seed, count, profile, limit, reached, timedOut: runs.filter(r => !r.cause).length,
+    cloudGates, spaceGates, coinsSeen, flags, hits, deaths, revives,
     meanScore: mean('score'), medianScore: (scores[Math.floor(count/2)] + scores[Math.floor((count-1)/2)]) / 2,
     maxScore: scores[count - 1], meanCoins: mean('coins'), totalCoins: engine.totalCoins,
-    spaceRuns: runs.filter(r => r.level === 'space').length, items, collected, traps, peak, runs
+    spaceRuns: reached.space, items, collected, traps, peak, runs
   }
 }
 
-if (require.main === module) {
-  const report = runSeries()
-  fs.mkdirSync('output/review', { recursive: true })
-  fs.writeFileSync('output/review/balance.json', JSON.stringify(report, null, 2) + '\n')
-  const {runs, ...summary} = report
-  console.log(summary)
+function simulate() {
+  const groups = [runSeries(20261219, 150, 'novice'), runSeries(20261219, 200), runSeries(20261219, 150, 'expert')]
+  const summary = groups.map(g => ({
+    profile: g.profile, runs: g.count, median: g.medianScore,
+    meanCoins: +g.meanCoins.toFixed(2), pillars: g.deaths.obstacle || 0,
+    ...g.reached, timedOut: g.timedOut
+  }))
+  console.table(summary)
+  return { profiles: PROFILES, summary, groups }
 }
-module.exports = { runSeries, seeded }
+
+if (require.main === module) {
+  const report = simulate()
+  fs.mkdirSync('output/review', { recursive: true })
+  fs.writeFileSync('output/review/balance-500.json', JSON.stringify(report, null, 2) + '\n')
+}
+module.exports = { runSeries, seeded, simulate }

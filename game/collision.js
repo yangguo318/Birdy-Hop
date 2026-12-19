@@ -65,13 +65,15 @@ function getCollision(bird, obstacles, bounds, ignoredObstacle, traps, ignoredTr
   const trapCollision = getTrapCollision(bird, traps, ignoredTrap)
   if (trapCollision) return trapCollision
 
+  // Forgive grazing the painted outline, leaving flag, trap and boundary radii intact.
+  const core = { x: bird.x, y: bird.y, radius: Math.max(1, bird.radius - 2) }
   for (const obstacle of obstacles) {
     if (obstacle === ignoredObstacle) continue
     const flag = getFlagGeometry(obstacle)
     if (flag && (circleIntersectsRect(bird, flag.pole) || circleIntersectsTriangle(bird, flag.points))) {
       return { type: 'flag', obstacle, section: flag.section }
     }
-    const solidRect = getObstacleSolidRects(obstacle, bounds).find((rect) => circleIntersectsRect(bird, rect))
+    const solidRect = getObstacleSolidRects(obstacle, bounds).find((rect) => circleIntersectsRect(core, rect))
     if (solidRect) return { type: 'obstacle', obstacle, section: solidRect.section }
   }
 

@@ -13,9 +13,9 @@ const TRAP_DEFINITIONS = Object.freeze({
   }),
   'electric-gate': Object.freeze({
     minimumScore: 12,
-    warningSeconds: 0.5,
-    activeSeconds: 1.1,
-    cooldownSeconds: 0.8,
+    warningSeconds: 0.72,
+    activeSeconds: 0.86,
+    cooldownSeconds: 0.82,
     cycleSeconds: 2.4,
     capInset: 4,
     bypassHeight: 112,
@@ -27,7 +27,7 @@ const TRAP_DEFINITIONS = Object.freeze({
   }),
   windmill: Object.freeze({
     minimumScore: 18,
-    warningSeconds: 0.35,
+    warningSeconds: 0.56,
     activeSeconds: Infinity,
     cooldownSeconds: 0,
     angularSpeed: 1.4,
@@ -63,8 +63,8 @@ const TRAP_DEFINITIONS = Object.freeze({
     cooldownSeconds: 0,
     angularSpeed: 2.1,
     radius: 23,
-    swingAmplitude: 52,
-    ropeLength: 78,
+    swingAmplitude: 43,
+    ropeLength: 63,
     safeGap: 112
   })
 })

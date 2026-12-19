@@ -93,7 +93,9 @@ function createObstacle(x, bounds, config, random, previousObstacle, score, chan
   const allowFlag = (!plan || !plan.forbidFlag) &&
     (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
   const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config, { allowFlag, difficulty })
-  const gapHeight = baseGapHeight + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
+  // Leave room for a full wing beat when turning into a steep opening.
+  const turnBonus = Math.min(26, Math.max(0, nextGap.gapShift - 70) * 0.4)
+  const gapHeight = baseGapHeight + turnBonus + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
   const finalHalfGap = gapHeight / 2
   const finalGapY = Math.max(
     bounds.top + config.verticalMargin + finalHalfGap,
@@ -124,6 +126,11 @@ function seedObstacles(viewportWidth, bounds, config, random, score) {
   const difficulty = getDifficulty(score, config)
   const firstX = Math.max(viewportWidth * 0.78, 310)
   const first = createObstacle(firstX, bounds, config, random, undefined, score)
+  if (!score) {
+    const startY = bounds.top + (bounds.bottom - bounds.top) * 0.45
+    first.gapY = Math.max(startY - 58, Math.min(startY + 58, first.gapY))
+    first.gapHeight += 18
+  }
   const plan = createChannelPlan(first, difficulty, config, random, score)
   const second = createObstacle(firstX + plan.spacing, bounds, config, random, first, score, plan)
   return [first, second]
