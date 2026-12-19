@@ -344,20 +344,22 @@ class WechatGameRuntime {
     if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
   }
 
-  startFlight() {
+  startFlight(practice) {
     this.runSkin = this.randomSkin
       ? this.ownedSkins[Math.floor(Math.random() * this.ownedSkins.length)] : this.selectedSkin
-    this.engine.start()
+    if (practice) this.engine.startPractice(practice)
+    else this.engine.start()
   }
 
   restartGame(startImmediately) {
+    const practice = this.engine.practice && this.engine.level
     this.persistCoinProgress()
     this.settingsOpen = false
     this.shopOpen = false
     this.shopPage = 0
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
-      this.startFlight()
+      this.startFlight(practice)
       if (this.audioManager) {
         this.audioManager.startMusic()
       }
@@ -373,8 +375,10 @@ class WechatGameRuntime {
   }
 
   handleGameOver(result) {
-    this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
-    this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
+    if (!result.practice) {
+      this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
+      this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
+    }
     if (this.audioManager) {
       this.audioManager.stopMusic()
       this.audioManager.stopMenuMusic()
@@ -475,7 +479,7 @@ class WechatGameRuntime {
   }
 
   getSharePayload() {
-    const score = this.engine ? this.engine.score : 0
+    const score = this.engine && !this.engine.practice ? this.engine.score : 0
     return {
       title: score > 0 ? `I scored ${score} in Birdy Hop!` : 'Birdy Hop'
     }

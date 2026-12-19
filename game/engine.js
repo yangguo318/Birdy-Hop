@@ -1,6 +1,7 @@
 'use strict'
 
 const { CONFIG, GAME_STATE } = require('./config')
+const { worlds, current, storm } = require('./worlds')
 const { SPACE, spaceSpeed, advanceGates, meteorCollision } = require('./space')
 const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
@@ -65,6 +66,8 @@ class GameEngine {
   reset() {
     this.state = GAME_STATE.READY
     this.level = 'cloud'
+    this.destination = null
+    this.practice = false
     this.lastHit = null
     this.lastPickup = null
     this.pendingLevel = null
@@ -134,6 +137,16 @@ class GameEngine {
     ))
   }
 
+  startPractice(level) {
+    if (this.state !== GAME_STATE.READY || !worlds[level]) return
+    this.practice = true
+    this.start()
+    if (level === 'cloud') return
+    this.score = worlds[level].mark
+    this.pendingLevel = level
+    this.updateTransition(SPACE.transition)
+  }
+
   start() {
     if (this.state !== GAME_STATE.READY) return
     this.state = GAME_STATE.PLAYING
@@ -164,7 +177,9 @@ class GameEngine {
   }
 
   getSpeed() {
-    const speed = this.level === 'space' ? spaceSpeed(this.score) : getDifficulty(this.score, this.config).speed
+    const localScore = this.score - worlds[this.level].mark + SPACE.threshold
+    const gust = this.level === 'ice' ? 1 + 0.07 * storm(this.elapsedSeconds) : 1
+    const speed = this.level === 'cloud' ? getDifficulty(this.score, this.config).speed : spaceSpeed(localScore) * gust
     return speed * getObstacleSpeedMultiplier(this.activeEffects)
   }
 
@@ -256,6 +271,7 @@ class GameEngine {
   }
 
   settleRunCoins() {
+    if (this.practice) return { addedCoins: 0, runCoins: this.runCoins, totalCoins: this.totalCoins }
     const addedCoins = Math.max(0, this.runCoins - this.committedRunCoins)
     if (addedCoins > 0) this.totalCoins += addedCoins
     this.committedRunCoins = this.runCoins
@@ -289,6 +305,7 @@ class GameEngine {
 
   updateTransition(delta) {
     if (this.pendingLevel) {
+      this.destination = this.pendingLevel
       this.pendingLevel = null
       this.transitionRemaining = SPACE.transition
       this.onStage('transition')
@@ -296,7 +313,12 @@ class GameEngine {
     this.transitionRemaining -= delta
     if (this.transitionRemaining > 1e-8) return
     this.transitionRemaining = 0
-    this.level = 'space'
+    this.level = this.destination
+    this.destination = null
+    this.meteorGates = []
+    this.reviveMeteorGate = null
+    this.shieldedRock = null
+    this.lastPickup = null
     this.spaceStart = this.elapsedSeconds
     this.obstacles = []
     this.pickups = []
@@ -307,7 +329,7 @@ class GameEngine {
     flap(this.bird, -235)
     this.lastFlapElapsed = this.elapsedSeconds
     advanceGates(this, 0)
-    this.onStage('space')
+    this.onStage(this.level)
   }
 
   update(deltaSeconds) {
@@ -335,11 +357,11 @@ class GameEngine {
     updateBird(
       this.bird,
       delta,
-      this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier
+      this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier * current(this.level, this.elapsedSeconds)
     )
     const distance = this.getSpeed() * delta
     advancePickups(this.pickups, distance, delta, this.config)
-    if (this.level === 'space') advanceGates(this, distance)
+    if (this.level !== 'cloud') advanceGates(this, distance)
     else this.advanceCloud(distance, delta)
 
     if (this.activeEffects.magnetRemaining > 0) {
@@ -393,7 +415,7 @@ class GameEngine {
     const collision = getCollision(
       this.bird, this.obstacles, this.bounds, this.reviveObstacle, this.traps, this.reviveTrap
     ) || meteorCollision(this.bird, this.meteorGates, this.reviveMeteorGate, this.shieldedRock)
-    const space = this.level === 'space'
+    const space = this.level !== 'cloud'
     const channels = space ? this.meteorGates : this.obstacles
     for (const channel of channels) {
       const edge = space ? channel.scoreX : channel.x + channel.width
@@ -402,7 +424,8 @@ class GameEngine {
       if (space && collision && (collision.type === 'bounds' || !this.activeEffects.ghostMaskRemaining)) continue
       this.addScoreBonus(1)
       if (this.activeEffects.rainbowRingRemaining > 0) this.addRunCoins(this.config.rainbowRingCoinBonus || 1)
-      if (!space && this.score >= SPACE.threshold) this.pendingLevel = 'space'
+      const next = worlds[this.level].next
+      if (next && this.score >= next.mark && !this.practice) this.pendingLevel = next.id
     }
 
     if (collision && !(this.activeEffects.ghostMaskRemaining > 0 && collision.type !== 'bounds')) {
@@ -417,7 +440,7 @@ class GameEngine {
         })
         return
       }
-      const cause = collision.trapType || collision.type
+      const cause = collision.gate ? worlds[this.level].hazard : collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
       this.onDamage({ cause, lives: this.lives, score: this.score, level: this.level })
       if (this.lives > 0) {
@@ -440,6 +463,10 @@ class GameEngine {
         return
       }
       this.state = GAME_STATE.GAME_OVER
+      if (this.practice) {
+        this.onGameOver({ practice: true, score: this.score })
+        return
+      }
       this.newBest = this.score > this.bestScore
       this.bestScore = Math.max(this.bestScore, this.score)
       const coins = this.settleRunCoins()

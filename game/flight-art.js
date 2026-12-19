@@ -94,7 +94,7 @@ function notice(ctx, engine, layout, width) {
   const item = engine.lastPickup
   if (!item || !itemNames[item.type]) return
   const age = engine.elapsedSeconds - item.time
-  if (age >= 1.15 || engine.transitionRemaining) return
+  if (age >= 1.15 || engine.transitionRemaining || ((engine.level !== 'cloud' || engine.practice) && engine.elapsedSeconds-engine.spaceStart<2.3)) return
   const s = layout.scale
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)

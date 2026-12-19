@@ -1,6 +1,8 @@
 'use strict'
 
 const scenery = require('./scenery')
+const { worlds } = require('./worlds')
+const biomes = require('./biomes')
 const Panels = require('./panels')
 const art = require('./flight-art')
 const { SPACE } = require('./space')
@@ -417,7 +419,7 @@ class Renderer {
     const cardWidth = (this.width - side * 2 - gap * 2) / 3
     const scorePop = this.getScorePop(engine)
     const values = [
-      { label: 'SCORE', value: String(engine.score), color: COLORS.coral, pop: scorePop, decoration: 'ticks' },
+      { label: 'SCORE', value: String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), color: COLORS.coral, pop: scorePop, decoration: 'ticks' },
       { label: 'BEST', value: String(engine.bestScore), color: COLORS.green, pop: 0, decoration: engine.state === GAME_STATE.READY ? 'stars' : 'ticks' },
       { label: 'TIME', value: this.formatTime(engine.elapsedSeconds), color: COLORS.blue, pop: 0, decoration: 'ticks' }
     ]
@@ -467,7 +469,7 @@ class Renderer {
     const cardWidth = (availableWidth - gap * 2) / 3
     const scorePop = this.getScorePop(engine)
     const values = [
-      { label: 'SCORE', value: String(engine.score), color: COLORS.coral, pop: scorePop },
+      { label: 'SCORE', value: String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), color: COLORS.coral, pop: scorePop },
       { label: 'BEST', value: String(engine.bestScore), color: COLORS.green, pop: 0 },
       { label: 'TIME', value: this.formatTime(engine.elapsedSeconds), color: COLORS.blue, pop: 0 }
     ]
@@ -478,10 +480,12 @@ class Renderer {
     this.drawCoinCounter(engine, layout)
     this.drawActiveEffectCounter(engine, layout)
     this.drawComboCounter(engine, layout)
-    if (engine.level === 'space') {
+    if (engine.practice || (engine.level && engine.level !== 'cloud')) {
       const ctx = this.ctx
       const intro = engine.elapsedSeconds - engine.spaceStart < 2.3 && engine.state === GAME_STATE.PLAYING
-      const text = intro ? 'STAGE 2  ·  SPACE' : 'S2'
+      const stage = worlds[engine.level]
+      const text = intro ? (engine.practice ? '自由练习' : 'STAGE ' + stage.number) + '  ·  ' + stage.title :
+        engine.practice ? '练习' : 'S' + stage.number
       const x = intro ? this.width / 2 : this.width - 103 * scale
       const y = intro ? layout.statsY + 113 * scale : layout.statsY + 64 * scale
       ctx.save()
@@ -913,12 +917,11 @@ class Renderer {
     const field = { x, y, width, height }
     const ready = engine.state === GAME_STATE.READY
     const t = ready ? this.menuTime : engine.elapsedSeconds
-    const space = engine.level === 'space'
+    const space = engine.level && engine.level !== 'cloud'
     const blend = engine.transitionRemaining ? 1 - engine.transitionRemaining / SPACE.transition : 0
     const ease = blend * blend * (3 - 2 * blend)
     if (space) {
-      scenery.cosmos(ctx, width, height, t, this.texture)
-      scenery.rocks(ctx, engine.meteorGates, this.sprites, t, width)
+      biomes.scene(ctx, width, height, engine.level, t, this, engine.meteorGates)
     } else {
       scenery.sky(ctx, field, t, ready)
       this.clouds.forEach((cloud) => {
@@ -940,7 +943,7 @@ class Renderer {
       ctx.save()
       ctx.globalAlpha = ease
       ctx.translate((1 - ease) * width * 0.45, 0)
-      scenery.cosmos(ctx, width, height, t, this.texture)
+      biomes.scene(ctx, width, height, engine.destination || 'space', t, this)
       ctx.restore()
     }
     if (ready) {
@@ -1077,6 +1080,15 @@ class Renderer {
     ctx.globalAlpha = pickup.collected ? 1 - progress : 1
 
     const sprite = this.sprites[pickup.type]
+    if (!pickup.collected && pickup.type !== 'coin') {
+      ctx.beginPath()
+      ctx.arc(0,0,radius*1.09,0,2*Math.PI)
+      ctx.fillStyle = 'rgba(241,255,248,0.76)'
+      ctx.fill()
+      ctx.strokeStyle = '#147966'
+      ctx.lineWidth = 1.6*scale
+      ctx.stroke()
+    }
     if (!pickup.collected) this.drawPickupMotionAccent(pickup.type, radius, elapsedSeconds, phase, scale)
     if (sprite && pickup.type !== 'coin') {
       ctx.drawImage(sprite, -radius, -radius, radius * 2, radius * 2)
@@ -1583,7 +1595,19 @@ class Renderer {
     const pulse = (Math.sin((elapsedSeconds || 0) * 8 + (trap.phase || 0) * Math.PI * 2) + 1) / 2
     const sprite = this.sprites[trap.type]
     ctx.save()
-    if (trap.disabled) ctx.globalAlpha = 0.28
+    if (trap.disabled || trap.state === 'cooldown') ctx.globalAlpha = 0.28
+    if (trap.state === 'warning' && !trap.disabled && trap.x < this.width + 24) {
+      const x = Math.min(trap.x,this.width-15)
+      const y = Math.max(layout.statsY+99*scale,(trap.y || geometry.y || this.height/2)-45*scale)
+      ctx.beginPath()
+      ctx.arc(x,y,10*scale,0,Math.PI*2)
+      ctx.fillStyle = '#d43a32'
+      ctx.fill()
+      ctx.strokeStyle = '#fff2b2'
+      ctx.lineWidth = 2
+      ctx.stroke()
+      Panels.label(ctx,'!',x,y,14*scale,'white')
+    }
     if (sprite) {
       this.drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds)
       if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse, trap)
@@ -2672,14 +2696,14 @@ class Renderer {
     const isNewBest = engine.newBest === true
     ctx.fillStyle = isNewBest ? COLORS.coral : COLORS.ink
     ctx.font = `900 ${24 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText(isNewBest ? 'NEW BEST!' : 'GAME OVER', this.width / 2, panel.y + 39 * scale)
+    ctx.fillText(engine.practice ? '练习结束' : isNewBest ? 'NEW BEST!' : 'GAME OVER', this.width / 2, panel.y + 39 * scale)
     if (isNewBest) {
       this.drawSmallStar(panel.x + 20 * scale, panel.y + 32 * scale, 8 * scale, COLORS.yellow)
       this.drawSmallStar(panel.x + panel.width - 20 * scale, panel.y + 32 * scale, 8 * scale, COLORS.yellow)
     }
     ctx.fillStyle = COLORS.coral
     ctx.font = `900 ${64 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText(String(engine.score), this.width / 2, panel.y + 105 * scale, panel.width - 76 * scale)
+    ctx.fillText(String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), this.width / 2, panel.y + 105 * scale, panel.width - 76 * scale)
     this.drawAccentTicks(panel.x + 31 * scale, panel.y + 78 * scale, 1, scale * 0.72)
     this.drawAccentTicks(panel.x + panel.width - 31 * scale, panel.y + 78 * scale, -1, scale * 0.72)
     ctx.strokeStyle = COLORS.ink
@@ -2689,13 +2713,18 @@ class Renderer {
     ctx.moveTo(panel.x + 20 * scale, panel.y + 121 * scale)
     ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 121 * scale)
     ctx.stroke()
-    this.drawCoinSummaryRow(panel, panel.y + 145 * scale, 'RUN', engine.runCoins || 0, scale)
-    this.drawCoinSummaryRow(panel, panel.y + 174 * scale, 'TOTAL', engine.totalCoins || 0, scale)
+    if (engine.practice) {
+      Panels.label(ctx,worlds[engine.level].title,this.width/2,panel.y+143*scale,18*scale)
+      Panels.label(ctx,'本局不计入金币和纪录',this.width/2,panel.y+171*scale,14*scale)
+    } else {
+      this.drawCoinSummaryRow(panel, panel.y + 145 * scale, 'RUN', engine.runCoins || 0, scale)
+      this.drawCoinSummaryRow(panel, panel.y + 174 * scale, 'TOTAL', engine.totalCoins || 0, scale)
+    }
     ctx.beginPath()
     ctx.moveTo(panel.x + 20 * scale, panel.y + 195 * scale)
     ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 195 * scale)
     ctx.stroke()
-    const replayX = this.width / 2 - 39 * scale
+    const replayX = this.width / 2 + (engine.practice ? 39 : 0) * scale
     const replayY = panel.y + 239 * scale
     ctx.shadowColor = COLORS.shadow
     ctx.shadowOffsetX = 4 * scale
@@ -2709,7 +2738,20 @@ class Renderer {
     ctx.strokeStyle = COLORS.ink
     ctx.stroke()
     this.drawRestartIcon(replayX, replayY, 18 * scale, COLORS.cream)
-    const shareX = this.width / 2 + 52 * scale
+    const homeX = this.width / 2 - (engine.practice ? 40 : 73) * scale
+    ctx.beginPath()
+    ctx.arc(homeX, replayY, 27 * scale, 0, Math.PI * 2)
+    ctx.fillStyle = COLORS.cream
+    ctx.fill()
+    ctx.stroke()
+    this.drawHomeIcon(homeX, replayY, 14 * scale)
+    this.addTarget('home', { x: homeX-31*scale, y:replayY-31*scale, width:62*scale, height:62*scale })
+    this.addTarget('replay', { x:replayX-38*scale, y:replayY-38*scale, width:76*scale,height:76*scale })
+    if (engine.practice) {
+      ctx.restore()
+      return
+    }
+    const shareX = this.width / 2 + 73 * scale
     ctx.shadowColor = COLORS.shadow
     ctx.shadowOffsetX = 3 * scale
     ctx.shadowOffsetY = 5 * scale
@@ -2721,7 +2763,6 @@ class Renderer {
     ctx.stroke()
     this.drawShareIcon(shareX, replayY)
     ctx.restore()
-    this.addTarget('replay', { x: replayX - 38 * scale, y: replayY - 38 * scale, width: 76 * scale, height: 76 * scale })
     this.addTarget('share', { x: shareX - 31 * scale, y: replayY - 31 * scale, width: 62 * scale, height: 62 * scale })
   }
 
