@@ -1,5 +1,7 @@
 'use strict'
 
+const { box, label } = require('./ui-kit')
+const { names } = require('./monsters')
 const { sparkle } = require('./scenery')
 const { SKIN_DEFINITIONS } = require('./skins')
 
@@ -15,7 +17,7 @@ const markings = {
 const itemNames = {
   goldenEgg:'补充一条生命', magnet:'磁铁吸附', 'shield-bubble':'护盾就绪', 'shield-bubble-block':'护盾抵挡',
   'light-feather':'轻羽减重', hourglass:'时间减速', 'ghost-mask':'幽灵穿透', 'shrink-moon':'体型缩小',
-  updraft:'上升气流', lightning:'陷阱停用', 'spring-shoe':'强力拍翅', 'double-star':'双倍金币',
+  updraft:'上升气流', lightning:'击退怪物 · 陷阱停用', 'spring-shoe':'强力拍翅', 'double-star':'双倍金币',
   portal:'安全传送', 'rainbow-ring':'过关加币', 'lucky-chest':'幸运宝箱', 'victory-crown':'得分 +3  金币 +6'
 }
 const grades = [
@@ -96,21 +98,18 @@ function trail(ctx, bird, t, id, scale = 1) {
 
 function notice(ctx, engine, layout, width) {
   const item = engine.lastPickup
-  if (!item || !itemNames[item.type]) return
-  const age = engine.elapsedSeconds - item.time
+  const first = engine.monsters && engine.monsters[0]
+  const hint = first && first.intro && !first.spent && first.warning && first.x <= width
+  if (!hint && (!item || !itemNames[item.type])) return
+  const age = hint ? 0 : engine.elapsedSeconds - item.time
+  const message = hint ? names[first.level] + (first.side < 0 ? ' · 从下方绕过' : ' · 从上方绕过') : itemNames[item.type]
   if (age >= 1.15 || engine.transitionRemaining || ((engine.level !== 'cloud' || engine.practice) && engine.elapsedSeconds-engine.spaceStart<1.15)) return
   const s = layout.scale
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)
-  ctx.font = 'bold ' + 15*s + 'px sans-serif'
-  ctx.textAlign = 'center'
-  ctx.lineWidth = 4*s
-  ctx.lineJoin = 'round'
-  ctx.strokeStyle = '#241933'
-  ctx.fillStyle = '#fff2a3'
-  const y = layout.statsY + (116-age*13)*s
-  ctx.strokeText(itemNames[item.type],width/2,y)
-  ctx.fillText(itemNames[item.type],width/2,y)
+  const y = hint ? layout.controlY+77*s : layout.statsY + (116-age*13)*s
+  if (hint) box(ctx,width/2-92*s,y-13*s,184*s,26*s,13*s,'#1a294ae6','#ffdb65',1.5*s)
+  label(ctx,message,width/2,y,15*s,'#fff2a3','center',width-32*s,'#241933',3*s)
   ctx.restore()
 }
 

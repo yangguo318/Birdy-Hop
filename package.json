@@ -6,6 +6,7 @@
     "test": "node --test tests/*.test.js",
     "art": "node tools/draw-flock.js && node tools/draw-skyport.js",
     "review": "node tools/review.js",
+    "encounters": "node tools/encounters.js --video",
     "balance": "node tools/balance.js",
     "stress": "node --expose-gc tools/stress.js",
     "promo": "node tools/promo.js",

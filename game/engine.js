@@ -2,7 +2,8 @@
 
 const { CONFIG, GAME_STATE } = require('./config')
 const { worlds, current, storm } = require('./worlds')
-const { SPACE, spaceSpeed, advanceGates, meteorCollision } = require('./space')
+const { resetMonsters, tryMonster, advanceMonsters, monsterCollision } = require('./monsters')
+const { SPACE, advanceGates, meteorCollision } = require('./space')
 const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
@@ -75,6 +76,7 @@ class GameEngine {
     this.resumeState = null
     this.transitionRemaining = 0
     this.spaceStart = 0
+    resetMonsters(this)
     this.meteorGates = []
     this.reviveMeteorGate = null
     this.shieldedRock = null
@@ -125,7 +127,7 @@ class GameEngine {
       this.traps.push(trap)
       return
     }
-    this.pickups.push(...createChannelPickups(
+    const rewards = createChannelPickups(
       previousObstacle,
       obstacle,
       this.bounds,
@@ -134,7 +136,9 @@ class GameEngine {
       this.score,
       this.lives,
       { forceCoins: Boolean(obstacle.channelPlan && obstacle.channelPlan.forceCoins) }
-    ))
+    )
+    this.pickups.push(...rewards)
+    tryMonster(this, previousObstacle, obstacle, rewards)
   }
 
   startPractice(level) {
@@ -177,9 +181,8 @@ class GameEngine {
   }
 
   getSpeed() {
-    const localScore = this.score - worlds[this.level].mark + SPACE.threshold
     const gust = this.level === 'ice' ? 1 + 0.07 * storm(this.elapsedSeconds) : 1
-    const speed = this.level === 'cloud' ? getDifficulty(this.score, this.config).speed : spaceSpeed(localScore) * gust
+    const speed = getDifficulty(this.score, this.config).speed * gust
     return speed * getObstacleSpeedMultiplier(this.activeEffects)
   }
 
@@ -279,6 +282,7 @@ class GameEngine {
   }
 
   advanceCloud(distance, delta) {
+    advanceMonsters(this, distance)
     const spawnedObstacles = advanceObstacles(
       this.obstacles,
       distance,
@@ -315,6 +319,7 @@ class GameEngine {
     this.transitionRemaining = 0
     this.level = this.destination
     this.destination = null
+    resetMonsters(this)
     this.meteorGates = []
     this.reviveMeteorGate = null
     this.shieldedRock = null
@@ -412,9 +417,10 @@ class GameEngine {
       this.reviveTrap = null
     }
 
+    const encounter = monsterCollision(this)
     const collision = getCollision(
       this.bird, this.obstacles, this.bounds, this.reviveObstacle, this.traps, this.reviveTrap
-    ) || meteorCollision(this.bird, this.meteorGates, this.reviveMeteorGate, this.shieldedRock)
+    ) || meteorCollision(this.bird, this.meteorGates, this.reviveMeteorGate, this.shieldedRock) || encounter
     const space = this.level !== 'cloud'
     const channels = space ? this.meteorGates : this.obstacles
     for (const channel of channels) {
@@ -430,6 +436,8 @@ class GameEngine {
 
     if (collision && !(this.activeEffects.ghostMaskRemaining > 0 && collision.type !== 'bounds')) {
       if (collision.type !== 'bounds' && this.activeEffects.shieldCooldownRemaining > 0) return
+      // Neutralise this one attacker on either shield block or loss of life.
+      if (collision.monster) collision.monster.spent = true
       if (collision.type !== 'bounds' && consumeShield(this.activeEffects, this.config)) {
         this.shieldedRock = collision.meteor || null
         this.onPowerUp({
@@ -440,6 +448,7 @@ class GameEngine {
         })
         return
       }
+
       const cause = collision.gate ? worlds[this.level].hazard : collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
       this.onDamage({ cause, lives: this.lives, score: this.score, level: this.level })
@@ -453,7 +462,9 @@ class GameEngine {
           ? this.traps.find((trap) => trap.id === collision.obstacle.trapId) || null
           : null)
         const bypass = collision.obstacle && collision.obstacle.electricGateBypass
-        if (collision.gate) this.bird.y = collision.gate.corridor.centerY
+        // Offset the automatic upward flap that follows the hatch.
+        if (collision.monster) this.bird.y = collision.monster.laneY + 24
+        else if (collision.gate) this.bird.y = collision.gate.corridor.centerY
         else if (bypass) this.bird.y = bypass.y + bypass.height / 2
         else if (collision.obstacle) this.bird.y = collision.obstacle.gapY
         else this.bird.y = this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45

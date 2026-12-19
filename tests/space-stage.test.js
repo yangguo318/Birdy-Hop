@@ -4,7 +4,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
 const { GAME_STATE } = require('../game/config')
-const { SPACE, createGate, safeCorridor, spaceSpeed, meteorCollision, advanceGates } = require('../game/space')
+const { SPACE, createGate, safeCorridor, meteorCollision, advanceGates } = require('../game/space')
 const { advancePickups } = require('../game/pickups')
 const { seeded, runSeries } = require('../tools/balance')
 
@@ -80,8 +80,10 @@ test('1500 gates keep a continuous clear band, shift limits and regular rests', 
       last = gate
     }
   }
-  assert.equal(spaceSpeed(150), 178)
-  assert.equal(spaceSpeed(500), 205)
+  const e=enterSpace()
+  assert.equal(e.getSpeed(),212)
+  e.score=500
+  assert.ok(e.getSpeed()>228 && e.getSpeed()<235)
 })
 
 function alignRock(e) {

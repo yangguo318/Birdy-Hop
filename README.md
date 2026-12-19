@@ -12,6 +12,29 @@
 
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
+### 飞行路线与怪物
+
+![五关怪物首次进场](output/review/monsters.png)
+
+[观看五关绕行视频](output/review/monsters.mp4) · [查看模拟报告](LOCAL_REVIEW.md)
+
+前 30 分先练习拍翅。30 分起，怪物会从通道上方或下方靠近，红色叹号提示危险，黄色箭头指向可绕行的一侧。每关首次遇敌还有文字提示。护盾可以挡住一次攻击，幽灵面具允许穿过怪物，闪电能清除屏内怪物。只有怪物的圆形身体参与碰撞。
+
+| 总分 | 关卡 | 基础速度（像素/秒） | 怪物 | 两次生成至少相隔的通道数 |
+| ---: | --- | ---: | --- | ---: |
+| 0 | 云端草原 | 150 | 暂不出现 | — |
+| 30 | 云端草原 | 185 | 云翼蝠 | 9 |
+| 50 | 云端草原 | 200 | 云翼蝠 | 8 |
+| 90 | 云端草原 | 205 | 云翼蝠 | 6 |
+| 150 | 星环轨道 | 212 | 独眼星兽 | 5 |
+| 300 | 珊瑚深海 | 220 | 刺球鱼 | 4 |
+| 450 | 熔岩峡谷 | 228 | 熔火鬼 | 3 |
+| 600 | 极光冰原 | 235 | 冰角兽 | 3 |
+| 750 | 极光冰原 | 246 | 冰角兽 | 2 |
+| 900 及以上 | 极光冰原 | 260 | 冰角兽 | 2 |
+
+50 分后按总分在相邻档位间逐分提速。转场延续基础速度，保留新关开头的宽通道。冰原风暴额外加速最多 7%，沙漏期间速度降至 60%。实际遇敌间隔还会受转弯、道具和休息通道影响。练习从所选关卡的起始难度开始，只显示本关得分。
+
 ### 鸟类图鉴
 
 ![18 款角色拍翅预览](output/review/flock.gif)
@@ -103,6 +126,7 @@ npm ci
 npm test
 npm run balance
 npm run review
+npm run encounters
 npm run stress
 npm run size
 npm run promo
@@ -110,6 +134,7 @@ npm run promo
 
 - `npm run balance` 固定种子，分别输出[普通组前 50 局](output/review/balance-50.json)及[三组共 500 局](output/review/balance-500.json)。脚本只通过点击控制小鸟。
 - `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 80 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
+- `npm run encounters` 使用固定种子录制五关练习中的首次遇敌，输出图集和 12.5 秒无声视频，需安装 FFmpeg。
 - `npm run stress` 在桌面软件画布上反复运行五关，记录重开后的堆内存和耗时。
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
@@ -127,6 +152,8 @@ Birdy-Hop/
 │  ├─ engine.js               游戏状态机与核心循环数据
 │  ├─ physics.js              运动计算
 │  ├─ collision.js            碰撞检测
+│  ├─ monsters.js             怪物进场、移动和碰撞
+│  ├─ monster-art.js          五种怪物、预警和绕行箭头
 │  ├─ spawner.js              云层障碍生成
 │  ├─ space.js                陨石生成、通道约束与圆形碰撞
 │  ├─ worlds.js               关卡门槛、洋流、雪暴与运动约束

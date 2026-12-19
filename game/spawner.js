@@ -96,7 +96,7 @@ function createObstacle(x, bounds, config, random, previousObstacle, score, chan
     (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
   const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config, { allowFlag, difficulty })
   // Leave room for a full wing beat when turning into a steep opening.
-  const turnBonus = Math.min(26, Math.max(0, nextGap.gapShift - 70) * 0.4)
+  const turnBonus = Math.min(34, Math.max(0, nextGap.gapShift - 70) * 0.54)
   const gapHeight = baseGapHeight + turnBonus + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
   const finalHalfGap = gapHeight / 2
   const finalGapY = Math.max(

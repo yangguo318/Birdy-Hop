@@ -327,7 +327,7 @@ test('difficulty increases through score stages and stays inside hard caps', () 
     assert.ok(current.flagChance >= previous.flagChance)
     previous = current
   }
-  assert.equal(previous.speed, 200)
+  assert.ok(previous.speed > 205 && previous.speed < 212)
   assert.equal(previous.gapHeight, 160)
   assert.equal(previous.obstacleSpacing, 250)
 })

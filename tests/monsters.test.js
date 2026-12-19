@@ -1,0 +1,222 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const Game = require('../game/engine')
+const { GAME_STATE, CONFIG } = require('../game/config')
+const { stages } = require('../game/worlds')
+const { getDifficulty } = require('../game/difficulty')
+const { advanceGates } = require('../game/space')
+const { advancePickups } = require('../game/pickups')
+const { tryMonster, advanceMonsters, monsterCollision } = require('../game/monsters')
+const { seeded, pilot } = require('../tools/balance')
+const tick=1/60
+
+function flying(score=30) {
+  const e=new Game({random:seeded(73)})
+  e.setViewport(390,0,844)
+  e.start()
+  e.score=score
+  return e
+}
+function channel(e,first={},second={},pickups=[]) {
+  const gap={width:48,gapY:400}
+  tryMonster(e,{...gap,x:500,...first},{...gap,x:750,...second},pickups)
+  return e.monsters[0]
+}
+function onContact(e) {
+  const m=channel(e)
+  m.x=e.bird.x
+  m.phase=-Math.PI/2
+  advanceMonsters(e,0)
+  e.bird.y=m.y
+  e.bird.velocityY=0
+  return m
+}
+
+test('total score drives speed through all four transitions, storm and speed caps',()=>{
+  const e=flying()
+  let prior=0
+  for (let score=0;score<=1100;score++) {
+    e.score=score
+    const level=stages.find(s=>s.mark===score)
+    if (level) e.level=level.id
+    const speed=e.getSpeed()
+    assert.ok(speed>=prior && speed<=CONFIG.maximumObstacleSpeed)
+    if (score>50 && score<=900) assert.ok(speed>prior && speed-prior<1)
+    prior=speed
+  }
+  assert.equal(prior,260)
+  e.elapsedSeconds=6
+  assert.equal(e.getSpeed(),260*1.07)
+  e.activeEffects.hourglassRemaining=2
+  assert.equal(e.getSpeed(),260*1.07*0.6)
+  assert.equal(getDifficulty(800,{maximumObstacleSpeed:199}).speed,199)
+  e.reset()
+  e.startPractice('lava')
+  assert.equal(e.getSpeed(),getDifficulty(450).speed)
+})
+
+test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldown',()=>{
+  const e=flying(29)
+  assert.equal(channel(e),undefined)
+  e.score=30
+  for(const p of [{styleVariant:'flagged'},{trapId:'a'},{channelPressure:'vertical'}]) {
+    assert.equal(channel(e,p),undefined)
+    assert.equal(channel(e,{},p),undefined)
+  }
+  assert.equal(channel(e,{},{gapY:500}),undefined)
+  assert.equal(channel(e,{},{channelPlan:{forceCoins:true}}),undefined)
+  assert.equal(channel(e,{},{x:620}),undefined)
+  assert.equal(channel(e,{},{},[{type:'portal'}]),undefined)
+  const m=channel(e,{},{},[{type:'coin'}])
+  assert.ok(m.x>e.width && m.warning && m.intro)
+  for(let i=0;i<8;i++) channel(e)
+  assert.equal(e.monsters.length,1)
+  channel(e)
+  assert.equal(e.monsters.length,2)
+  assert.equal(e.monsters[1].intro,false)
+})
+
+test('four screen sizes keep monsters on one side, clear of the HUD, route and gate edges',()=>{
+  for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
+    for(const {id,mark} of stages) {
+      const e=new Game({random:seeded(w+mark)})
+      e.setViewport(w,0,h)
+      e.startPractice(id)
+      e.score=mark+(id==='ice'?330:110)
+      const seen=new WeakSet()
+      let count=0
+      for(let frame=0;frame<2400;frame++) {
+        const distance=e.getSpeed()*tick
+        e.elapsedSeconds+=tick
+        advancePickups(e.pickups,distance,tick,e.config)
+        if(id==='cloud') e.advanceCloud(distance,tick)
+        else advanceGates(e,distance)
+        assert.ok(e.monsters.length<=3)
+        for(const m of e.monsters) {
+          if(!seen.has(m)) {
+            assert.ok(m.x>w && m.warning)
+            seen.add(m)
+            count++
+          }
+          assert.ok(m.y>=152 && m.y+m.radius<h)
+          assert.ok((m.y-m.laneY)*m.side>=m.offset-0.001)
+          assert.ok(m.offset-m.radius-e.bird.radius>=38)
+          for(const p of e.obstacles) assert.ok(p.x>m.x+32 || p.x+p.width<m.x-32)
+          for(const gate of e.meteorGates) {
+            for(const r of gate.meteors) assert.ok(Math.abs(r.x-m.x)>r.radius+m.radius)
+          }
+          // A second encounter can be queued off screen at high scores.
+          // Follow only the corridor currently crossing the bird's x position.
+          if (Math.abs(m.x-e.bird.x)<=e.bird.radius+m.radius) {
+            e.bird.y=m.laneY
+            assert.equal(monsterCollision(e),null)
+          }
+        }
+      }
+      assert.ok(count>0,id+' '+w)
+    }
+  }
+})
+
+test('shield breaks the attacking monster and protects through a slowed overlap',()=>{
+  const e=flying()
+  const m=onContact(e)
+  const x=m.x
+  e.activeEffects.shieldHits=1
+  e.activeEffects.hourglassRemaining=2
+  e.update(tick)
+  assert.ok(Math.abs(x-m.x-185*tick*0.6)<1e-6)
+  assert.ok(m.spent && !e.activeEffects.shieldHits)
+  for(let i=0;i<17;i++) {
+    e.bird.y=m.y
+    e.bird.velocityY=0
+    e.update(tick)
+  }
+  assert.equal(e.lives,3)
+  assert.equal(e.state,GAME_STATE.PLAYING)
+})
+
+test('ghost passes through, shrink reduces contact radius, lightning only clears visible enemies',()=>{
+  const e=flying()
+  const m=onContact(e)
+  e.activeEffects.ghostMaskRemaining=1
+  e.update(tick)
+  assert.ok(!m.spent && e.lives===3)
+  e.bird.y=m.y+30
+  assert.equal(monsterCollision(e).monster,m)
+  e.activeEffects.shrinkMoonRemaining=1
+  e.syncBirdRadius()
+  assert.equal(monsterCollision(e),null)
+  const offscreen={...m,x:500}
+  e.monsters.push(offscreen)
+  e.activeEffects.lightningRemaining=1
+  e.update(tick)
+  assert.ok(m.spent && !offscreen.spent)
+})
+
+test('pausing freezes a dive, a hit clears one enemy and revives in the open lane',()=>{
+  const e=flying()
+  const events=[]
+  e.onDamage=event=>events.push(event.cause)
+  const m=onContact(e)
+  const before={...m}
+  e.pause()
+  e.update(tick)
+  assert.deepEqual(m,before)
+  e.resume()
+  e.update(tick)
+  assert.equal(e.state,GAME_STATE.REVIVING)
+  assert.equal(e.lives,2)
+  assert.ok(m.spent)
+  const x=m.x
+  for(let i=0;i<100 && e.state===GAME_STATE.REVIVING;i++) e.update(tick)
+  assert.equal(m.x,x)
+  assert.equal(e.state,GAME_STATE.PLAYING)
+  assert.equal(e.bird.y,m.laneY+24)
+  for(let i=0;i<24;i++) e.update(tick)
+  assert.deepEqual(events,['monster'])
+  e.pendingLevel='space'
+  e.updateTransition(0.8)
+  assert.ok(!e.monsters.includes(m))
+  e.reset()
+  assert.equal(e.monsters.length,0)
+  assert.equal(e.monsterWait,0)
+})
+
+test('a lethal monster settles the run once, without giving practice rewards',()=>{
+  for(const practice of [true,false]) {
+    const e=flying()
+    onContact(e)
+    e.lives=1
+    e.runCoins=31
+    e.practice=practice
+    e.update(tick)
+    e.update(tick)
+    assert.equal(e.state,GAME_STATE.GAME_OVER)
+    assert.equal(e.totalCoins,practice?0:31)
+    assert.equal(e.bestScore,practice?0:30)
+    assert.equal(e.settleRunCoins().addedCoins,0)
+  }
+})
+
+test('all five first encounters can be dodged using taps alone with a visible warning',()=>{
+  for(const [i,{id}] of stages.entries()) {
+    const e=new Game({random:seeded([3,2,0,4,7][i])})
+    e.setViewport(320,0,568)
+    e.startPractice(id)
+    let warning=0, first
+    for(let frame=0;frame<5400;frame++) {
+      if(frame%4===0) pilot(e,0)
+      e.update(tick)
+      if (!first) first=e.monsters[0]
+      if (!first) continue
+      if (first.warning && first.x<=e.width) warning+=tick
+      if (first.x<e.bird.x-40) break
+    }
+    assert.ok(first && first.x<e.bird.x-40 && !first.spent,id)
+    assert.ok(warning>0.5,id)
+    assert.equal(e.lives,3,id)
+  }
+})

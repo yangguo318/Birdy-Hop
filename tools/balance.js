@@ -43,13 +43,18 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
   const reached = { cloud: 0, space: 0, ocean: 0, lava: 0, ice: 0 }
   const hits = {}, deaths = {}, items = countByType(ITEM_DEFINITIONS)
   const traps = countByType(TRAP_DEFINITIONS)
+  const encounters = Object.fromEntries(Object.keys(reached).map(level=>[level,{seen:0,hits:0,deaths:0}]))
   const collected = countByType(ITEM_DEFINITIONS)
-  const peak = { obstacles: 0, meteorGates: 0, traps: 0, pickups: 0 }
+  const peak = { obstacles: 0, meteorGates: 0, traps: 0, pickups: 0, monsters:0 }
   let cause, revives = 0, cloudGates = 0, spaceGates = 0, coinsSeen = 0, flags = 0
   const engine = new GameEngine({
     random: seeded(seed),
     onDamage: event => {
       increment(hits, event.cause)
+      if (event.cause==='monster') {
+        encounters[event.level].hits++
+        if (!event.lives) encounters[event.level].deaths++
+      }
       if (event.lives === 0) {
         increment(deaths, event.cause)
         cause = event.cause
@@ -88,6 +93,7 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
         if (p.styleVariant === 'flagged') flags++
       }
       for (const g of engine.meteorGates) if (visible(g)) spaceGates++
+      for (const enemy of engine.monsters) if (visible(enemy)) encounters[enemy.level].seen++
       for (const trap of engine.traps) if (visible(trap)) increment(traps, trap.type)
       for (const p of engine.pickups) {
         if (!visible(p)) continue
@@ -108,7 +114,7 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
     cloudGates, spaceGates, coinsSeen, flags, hits, deaths, revives,
     meanScore: mean('score'), medianScore: (scores[Math.floor(count/2)] + scores[Math.floor((count-1)/2)]) / 2,
     maxScore: scores[count - 1], meanCoins: mean('coins'), totalCoins: engine.totalCoins,
-    spaceRuns: reached.space, items, collected, traps, peak, runs
+    spaceRuns: reached.space, items, collected, traps, encounters, peak, runs
   }
 }
 
@@ -129,4 +135,4 @@ if (require.main === module) {
   fs.writeFileSync('output/review/balance-50.json', JSON.stringify(runSeries(), null, 2) + '\n')
   fs.writeFileSync('output/review/balance-500.json', JSON.stringify(report, null, 2) + '\n')
 }
-module.exports = { runSeries, seeded, simulate }
+module.exports = { runSeries, seeded, simulate, pilot }

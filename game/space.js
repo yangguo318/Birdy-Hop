@@ -1,18 +1,13 @@
 'use strict'
 
+const { tryMonster, advanceMonsters } = require('./monsters')
 const { worlds, moveHazards } = require('./worlds')
 const { circleIntersectsCircle } = require('./trap-collision')
 const { PICKUP_TYPE, createItemPickup } = require('./pickups')
 
 const SPACE = Object.freeze({
-  threshold: 150, transition: 0.8, spacing: 270, maxShift: 82, minHeight: 164,
-  initialSpeed: 178, maximumSpeed: 205
+  threshold: 150, transition: 0.8, spacing: 270, maxShift: 82, minHeight: 164
 })
-
-function spaceSpeed(score) {
-  const steps = Math.max(0, Math.floor((score - SPACE.threshold) / 12))
-  return Math.min(SPACE.maximumSpeed, SPACE.initialSpeed + 3 * steps)
-}
 
 function safeCorridor(gate, bounds, radius) {
   const { centerY, height } = gate.corridor
@@ -84,6 +79,7 @@ function clearedGate(gate, x) {
 }
 
 function advanceGates(engine, distance) {
+  advanceMonsters(engine, distance)
   const gates = engine.meteorGates
   for (const gate of gates) {
     gate.scoreX -= distance
@@ -105,6 +101,7 @@ function advanceGates(engine, distance) {
     moveHazards(gate, engine.level || 'space', engine.elapsedSeconds)
     gates.push(gate)
     engine.pickups.push(...gateRewards(gate, engine.lives, engine.bounds, engine.config, engine.random))
+    tryMonster(engine, previous, gate)
     previous = gate
   }
 }
@@ -119,4 +116,4 @@ function meteorCollision(bird, gates, ignored, shieldedRock) {
   return null
 }
 
-module.exports = { SPACE, spaceSpeed, safeCorridor, createGate, advanceGates, meteorCollision }
+module.exports = { SPACE, safeCorridor, createGate, advanceGates, meteorCollision }

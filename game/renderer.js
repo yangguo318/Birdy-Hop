@@ -4,6 +4,7 @@ const scenery = require('./scenery')
 const HUD = require('./hud')
 const kit = require('./ui-kit')
 const biomes = require('./biomes')
+const { drawMonster } = require('./monster-art')
 const createFlock = require('./plumage')
 const Lobby = require('./lobby')
 const Panels = require('./panels')
@@ -380,6 +381,9 @@ class Renderer {
       if (obstacle.x < width + 48) this.drawObstacle(obstacle, layout, t)
     }
     for (const trap of engine.traps || []) this.drawTrap(trap, layout, t)
+    for (const enemy of engine.monsters || []) {
+      if (enemy.x < width+38) drawMonster(ctx,enemy,t)
+    }
     if (blend) {
       ctx.save()
       ctx.globalAlpha = ease
