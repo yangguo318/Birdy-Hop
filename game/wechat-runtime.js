@@ -14,6 +14,7 @@ const STORAGE_KEYS = Object.freeze({
   musicEnabled: 'birdyHop.musicEnabled',
   totalCoins: 'birdyHop.totalCoins',
   ownedSkins: 'birdyHop.ownedSkins',
+  randomSkin: 'birdyHop.randomSkin',
   selectedSkin: 'birdyHop.selectedSkin'
 })
 
@@ -68,6 +69,8 @@ class WechatGameRuntime {
     this.shopPage = 0
     this.ownedSkins = this.readOwnedSkins()
     this.selectedSkin = this.readSelectedSkin()
+    this.randomSkin = wx.getStorageSync(STORAGE_KEYS.randomSkin) === true
+    this.previewSkin = null
     this.hiddenBySystem = false
     this.loading = true
     this.assetsReady = false
@@ -81,6 +84,7 @@ class WechatGameRuntime {
       rightInset,
       controlY,
       canvas,
+      lazySkins: true,
       imageFactory: typeof wx.createImage === 'function' ? () => wx.createImage() : null,
       birdSpritePath: 'assets/bird-flap.png',
       onAssetsReady: (success) => {
@@ -188,7 +192,9 @@ class WechatGameRuntime {
         shopPage: this.shopPage,
         totalCoins: this.engine.totalCoins,
         ownedSkins: this.ownedSkins,
-        selectedSkin: this.selectedSkin
+        previewSkin: this.previewSkin,
+        randomSkin: this.randomSkin,
+        selectedSkin: this.engine.state === GAME_STATE.READY ? this.selectedSkin : this.runSkin || this.selectedSkin
       })
       this.animationFrame = this.requestNextFrame(frame)
     }
@@ -249,6 +255,7 @@ class WechatGameRuntime {
       return
     }
     if (action === 'shop' && this.engine.state === GAME_STATE.READY) {
+      this.previewSkin = null
       this.shopOpen = true
       this.settingsOpen = false
       this.shopPage = 0
@@ -259,6 +266,18 @@ class WechatGameRuntime {
       this.shopOpen = false
       this.giveFeedback('light')
       return
+    }
+    if (this.shopOpen && this.engine.state === GAME_STATE.READY) {
+      if (action === 'random-skin') {
+        this.randomSkin = !this.randomSkin
+        this.platform.setStorageSync(STORAGE_KEYS.randomSkin, this.randomSkin)
+        this.giveFeedback('light')
+        return
+      }
+      if (typeof action === 'string' && action.startsWith('preview:')) {
+        this.previewSkin = action.slice(8)
+        return
+      }
     }
     if (action === 'shop-prev' || action === 'shop-next') {
       this.changeShopPage(action === 'shop-next' ? 1 : -1)
@@ -292,7 +311,7 @@ class WechatGameRuntime {
     }
     if (action === 'start') {
       this.setGameViewport(GAME_STATE.PLAYING)
-      this.engine.start()
+      this.startFlight()
       if (this.audioManager) {
         this.audioManager.startMusic()
       }
@@ -325,6 +344,12 @@ class WechatGameRuntime {
     if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
   }
 
+  startFlight() {
+    this.runSkin = this.randomSkin
+      ? this.ownedSkins[Math.floor(Math.random() * this.ownedSkins.length)] : this.selectedSkin
+    this.engine.start()
+  }
+
   restartGame(startImmediately) {
     this.persistCoinProgress()
     this.settingsOpen = false
@@ -332,7 +357,7 @@ class WechatGameRuntime {
     this.shopPage = 0
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
-      this.engine.start()
+      this.startFlight()
       if (this.audioManager) {
         this.audioManager.startMusic()
       }
@@ -367,6 +392,7 @@ class WechatGameRuntime {
 
   buySkin(skinId) {
     if (!this.engine || this.engine.state !== GAME_STATE.READY) return false
+    this.previewSkin = skinId
     const result = purchaseSkin({
       totalCoins: this.engine.totalCoins,
       ownedSkins: this.ownedSkins,
@@ -392,6 +418,7 @@ class WechatGameRuntime {
       this.giveFeedback('light')
       return false
     }
+    this.previewSkin = nextSkin
     this.selectedSkin = nextSkin
     this.persistSkinState()
     this.giveFeedback('light')
@@ -401,6 +428,7 @@ class WechatGameRuntime {
   changeShopPage(delta) {
     if (!this.engine || this.engine.state !== GAME_STATE.READY || !this.shopOpen) return false
     const pageCount = Math.max(1, Math.ceil(SKIN_DEFINITIONS.length / 6))
+    this.previewSkin = null
     this.shopPage = (this.shopPage + delta + pageCount) % pageCount
     this.giveFeedback('light')
     return true

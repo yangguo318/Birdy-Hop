@@ -38,6 +38,7 @@ function shade(base, bottom) {
 function eye(x, y, r = 10, dx = 0.23) {
   oval(x, y, r, r * 1.1, cream, 2.7)
   oval(x + r * dx, y + 0.8, r * 0.68, r * 0.82, ink)
+  oval(x + r * (dx - 0.19), y + r * 0.5, r * 0.14, r * 0.11, '#87dff6')
   oval(x + r * (dx + 0.17), y - r * 0.32, r * 0.24, r * 0.24, 'white')
 }
 function cheek(x, y) { oval(x, y, 6, 3.5, '#ff8d78', 0, -0.22) }
@@ -61,6 +62,8 @@ function wing(x, y, color, tip, kind = 'fan', scale = 1, tilt = 0, amplitude = 1
   ctx.scale(scale, scale * [0.91, 1, 0.84][pose])
   path(feathers[kind], color, 3.3 / scale)
   path('M0 3 Q-9 14 -27 6 L-17 3 L-28 0 Q-15 -6 -8 -3Z', tip, 0)
+  path('M-25 5 Q-12 7 -4 0 Q-9 10 -25 5Z', '#24133541', 0)
+  path('M-22 -1 Q-11 -6 -5 -2 Q-12 -3 -22 -1Z', '#ffffff99', 0)
   if (color === '#125bcb') path('M-21 -9 L-7 -9 L-17 0 L-9 0 L-27 10 L-21 2 L-28 2Z', gold, 0)
   if (color === '#5a3340') {
     oval(-19, -5, 6, 3, cream)

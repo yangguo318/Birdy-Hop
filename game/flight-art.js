@@ -1,0 +1,113 @@
+'use strict'
+
+const { sparkle } = require('./scenery')
+const { SKIN_DEFINITIONS } = require('./skins')
+
+// Eye coordinates are in the same 120-unit design space as tools/draw-flock.js.
+const markings = {
+  classic:[80,43,10,'#ffe474'], sunset:[78,51,11,'#ff8364'], sky:[81,50,8,'#a8eeff'],
+  mint:[71,41,8.6,'#6dffc8'], strawberry:[75,32,8,'#ff93c7'], sailor:[72,48,9,'#6aecff'],
+  starlight:[84,39,8,'#d1a4ff'], pumpkin:[74,44,10,'#ffac42'], snow:[69,43,9,'#dcfeff'],
+  royal:[77,45,10,'#ffda67'], pirate:[79,34,7,'#ff8268'], bolt:[68,46,9,'#61f7ef'],
+  bubble:[62,40,10,'#d3caff'], cloud:[81,33,6.6,'#faffff'], night:[48,52,12,'#d692ff'],
+  watermelon:[55,42,8.7,'#99f180'], bee:[64,46,9,'#ffcd60'], acorn:[71,39,9,'#ffa572']
+}
+const itemNames = {
+  goldenEgg:'补充一条生命', magnet:'磁铁吸附', 'shield-bubble':'护盾就绪', 'shield-bubble-block':'护盾抵挡',
+  'light-feather':'轻羽减重', hourglass:'时间减速', 'ghost-mask':'幽灵穿透', 'shrink-moon':'体型缩小',
+  updraft:'上升气流', lightning:'陷阱停用', 'spring-shoe':'强力拍翅', 'double-star':'双倍金币',
+  portal:'安全传送', 'rainbow-ring':'过关加币', 'lucky-chest':'幸运宝箱', 'victory-crown':'得分 +3  金币 +6'
+}
+const grades = [
+  { title:'普通', color:'#236e70', paper:'#cef1e4' },
+  { title:'稀有', color:'#2661a6', paper:'#d4eeff' },
+  { title:'史诗', color:'#78419a', paper:'#ebd8ff' },
+  { title:'传说', color:'#93430c', paper:'#ffe29e' }
+]
+
+function grade(id) {
+  const i = SKIN_DEFINITIONS.findIndex(s => s.id === id)
+  return grades[i < 4 ? 0 : i < 9 ? 1 : i < 14 ? 2 : 3]
+}
+
+function expression(ctx, id, t, state) {
+  const hurt = state === 'GAME_OVER' || state === 'HURT'
+  if (!hurt && (t < 0.3 || t % 3.24 > 0.115)) return
+  const [x,y,r] = markings[id] || markings.classic
+  ctx.save()
+  ctx.scale(76/120, 76/120)
+  ctx.translate(x-60, y-60)
+  for (let i = 0; i < (id === 'night' ? 2 : 1); i++) {
+    ctx.fillStyle = '#fff4d5'
+    ctx.beginPath()
+    ctx.ellipse(0,0,r-0.6,r*1.08-0.5,0,0,Math.PI*2)
+    ctx.fill()
+    ctx.lineWidth = 2.7
+    ctx.strokeStyle = '#211c34'
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    if (hurt) {
+      for (const sign of [-1,1]) {
+        ctx.moveTo(-r*0.45,sign*r*0.45)
+        ctx.quadraticCurveTo(0,0,r*0.45,-sign*r*0.45)
+      }
+    } else {
+      ctx.moveTo(-r*0.7,0)
+      ctx.quadraticCurveTo(0,r*0.65,r*0.7,0)
+    }
+    ctx.stroke()
+    ctx.translate(28,0)
+  }
+  ctx.restore()
+}
+
+function trail(ctx, bird, t, id, scale = 1) {
+  const [,y,r,color] = markings[id] || markings.classic
+  ctx.save()
+  ctx.translate(bird.x, bird.y)
+  ctx.scale(scale,scale)
+  for (let i = 0; i < 5; i++) {
+    const u = (i / 5 + t * 1.65) % 1
+    const dx = -27 - u*52
+    const dy = 6*Math.sin(i*y + t*4) - (bird.velocityY || 0)*u*0.065
+    ctx.globalAlpha = (1-u)*0.94
+    ctx.fillStyle = i%2 ? color : '#fff9de'
+    ctx.strokeStyle = color
+    const radius = (r*0.36+1)*(1-u*0.55)
+    if (['bubble','snow','sailor','cloud'].includes(id)) {
+      ctx.lineWidth = 1.8
+      ctx.beginPath()
+      ctx.arc(dx,dy,radius,0,Math.PI*2)
+      ctx.stroke()
+    } else if (['mint','strawberry','watermelon','acorn'].includes(id)) {
+      ctx.beginPath()
+      ctx.ellipse(dx,dy,radius*1.4,radius*0.65,6*u,0,Math.PI*2)
+      ctx.fill()
+    } else if (['sky','bolt','pirate','sunset'].includes(id)) {
+      ctx.fillRect(dx,dy,radius*2.6,2)
+    } else sparkle(ctx,dx,dy,radius*1.65,ctx.fillStyle)
+  }
+  ctx.restore()
+}
+
+function notice(ctx, engine, layout, width) {
+  const item = engine.lastPickup
+  if (!item || !itemNames[item.type]) return
+  const age = engine.elapsedSeconds - item.time
+  if (age >= 1.15 || engine.transitionRemaining) return
+  const s = layout.scale
+  ctx.save()
+  ctx.globalAlpha = Math.min(1,(1.15-age)*3)
+  ctx.font = 'bold ' + 15*s + 'px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.lineWidth = 4*s
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = '#241933'
+  ctx.fillStyle = '#fff2a3'
+  const y = layout.statsY + (116-age*13)*s
+  ctx.strokeText(itemNames[item.type],width/2,y)
+  ctx.fillText(itemNames[item.type],width/2,y)
+  ctx.restore()
+}
+
+module.exports = { grade, trail, expression, notice }

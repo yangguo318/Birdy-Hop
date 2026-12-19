@@ -43,7 +43,10 @@ class GameEngine {
     this.onStage = settings.onStage || function () {}
     this.onScore = settings.onScore || function () {}
     this.onCoinCollect = settings.onCoinCollect || function () {}
-    this.onPowerUp = settings.onPowerUp || function () {}
+    this.onPowerUp = event => {
+      this.lastPickup = { type: event.type, time: this.elapsedSeconds }
+      if (settings.onPowerUp) settings.onPowerUp(event)
+    }
     this.onLifeLost = settings.onLifeLost || function () {}
     this.onRevive = settings.onRevive || function () {}
     this.onTrapState = settings.onTrapState || function () {}
@@ -62,6 +65,8 @@ class GameEngine {
   reset() {
     this.state = GAME_STATE.READY
     this.level = 'cloud'
+    this.lastHit = null
+    this.lastPickup = null
     this.pendingLevel = null
     this.newBest = false
     this.resumeState = null
@@ -416,6 +421,7 @@ class GameEngine {
       this.lives = Math.max(0, this.lives - 1)
       this.onDamage({ cause, lives: this.lives, score: this.score, level: this.level })
       if (this.lives > 0) {
+        this.lastHit = { ...this.bird }
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
         this.reviveMeteorGate = collision.gate || null

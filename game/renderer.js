@@ -1,6 +1,8 @@
 'use strict'
 
 const scenery = require('./scenery')
+const Panels = require('./panels')
+const art = require('./flight-art')
 const { SPACE } = require('./space')
 const { GAME_STATE } = require('./config')
 const { getFlagGeometry } = require('./collision')
@@ -133,6 +135,7 @@ class Renderer {
     this.birdSprite = null
     this.sprites = {}
     this.skinSprites = {}
+    this.lazySkins = settings.lazySkins
     this.onAssetsReady = settings.onAssetsReady || function () {}
     this.targets = []
     this.menuTime = 0
@@ -166,13 +169,15 @@ class Renderer {
       this.birdSprite = image
       this.onAssetsReady(true)
       this.loadGameplaySprites(createImage)
-      this.loadSkinSprites(createImage)
+      if (this.lazySkins) this.skinLoader = createImage
+      else this.loadSkinSprites(createImage)
     }
     image.onerror = () => {
       this.birdSprite = null
       this.onAssetsReady(false)
       this.loadGameplaySprites(createImage)
-      this.loadSkinSprites(createImage)
+      if (this.lazySkins) this.skinLoader = createImage
+      else this.loadSkinSprites(createImage)
     }
     image.src = source || '/assets/bird-flap.png'
   }
@@ -187,9 +192,10 @@ class Renderer {
     })
   }
 
-  loadSkinSprites(createImage) {
-    SKIN_DEFINITIONS.forEach((skin) => {
-      if (!skin.sprite) return
+  loadSkinSprites(createImage, skins = SKIN_DEFINITIONS) {
+    skins.forEach((skin) => {
+      if (!skin.sprite || skin.id in this.skinSprites) return
+      this.skinSprites[skin.id] = null
       const image = createImage()
       if (!image) return
       image.onload = () => { this.skinSprites[skin.id] = image }
@@ -267,6 +273,7 @@ class Renderer {
     } else {
       this.drawPlayField(engine, layout, ui)
       this.drawGameplayHud(engine, ui, layout)
+      if (engine.state === GAME_STATE.PLAYING) art.notice(ctx, engine, layout, this.width)
     }
     if (engine.state === GAME_STATE.PAUSED || engine.state === GAME_STATE.GAME_OVER) {
       ctx.fillStyle = 'rgba(18, 17, 49, 0.36)'
@@ -954,12 +961,7 @@ class Renderer {
       if (engine.activeEffects && engine.activeEffects.magnetRemaining > 0) this.drawMagnetAura(engine.bird, layout, t)
       this.drawActiveEffectAura(engine, layout, t)
       const bird = blend ? { ...engine.bird, y: engine.bird.y * (1 - ease) + height / 2 * ease } : engine.bird
-      if (space || blend) {
-        for (let i = 1; i <= 4; i++) {
-          scenery.sparkle(ctx, bird.x - 25 - i * 13, bird.y + Math.sin(t * 9 - i) * 7,
-            6 - i, i % 2 ? '#86eaff' : '#ffdf95')
-        }
-      }
+      if (engine.state === GAME_STATE.PLAYING) art.trail(ctx, bird, t, settings.selectedSkin)
       this.drawBird(bird, t, engine.lastFlapElapsed, engine.state,
         getBirdRadiusMultiplier(engine.activeEffects, engine.config), settings.selectedSkin)
     }
@@ -2109,6 +2111,7 @@ class Renderer {
   drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale, skinId) {
     const ctx = this.ctx
     const skin = getSkinDefinition(skinId)
+    if (this.skinLoader) this.loadSkinSprites(this.skinLoader, [skin])
     const skinSprite = this.skinSprites[skin.id]
     ctx.save()
     ctx.translate(bird.x, bird.y)
@@ -2147,6 +2150,7 @@ class Renderer {
 
     if (skinSprite) {
       ctx.drawImage(skinSprite, wingFrame * SKIN_FRAME_SIZE, 0, SKIN_FRAME_SIZE, SKIN_FRAME_SIZE, -38, -38, 76, 76)
+      art.expression(ctx, skin.id, state === GAME_STATE.READY ? this.menuTime : elapsedSeconds, state)
       ctx.restore()
       return
     }
@@ -2163,6 +2167,7 @@ class Renderer {
         BIRD_SPRITE.drawWidth,
         BIRD_SPRITE.drawHeight
       )
+      art.expression(ctx, 'classic', state === GAME_STATE.READY ? this.menuTime : elapsedSeconds, state)
       this.drawBirdAlert(state, bird.rotation)
       ctx.restore()
       return
@@ -2254,6 +2259,10 @@ class Renderer {
     const scale = layout.scale
     const duration = (engine.config && engine.config.reviveDuration) || 1.55
     const progress = Math.min(1, engine.reviveElapsed / duration)
+    if (progress < 0.11 && engine.lastHit) {
+      this.drawBird(engine.lastHit, engine.elapsedSeconds, engine.lastFlapElapsed, 'HURT', 1-progress*2, skinId)
+      return
+    }
     const crack = Math.max(0, Math.min(1, (progress - 0.12) / 0.28))
     const hatch = Math.max(0, Math.min(1, (progress - 0.4) / 0.34))
     const x = engine.bird.x
@@ -2289,7 +2298,7 @@ class Renderer {
         const angle = i * Math.PI / 4 + hatch * 0.36
         const distance = (28 + hatch * 31) * scale
         this.drawSmallStar(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance,
-          (i % 2 ? 4 : 6) * scale, i % 2 ? COLORS.white : COLORS.yellow)
+          (i % 2 ? 4 : 6) * scale, i % 2 ? COLORS.white : art.grade(skinId).color)
       }
       ctx.restore()
     }
@@ -2523,152 +2532,7 @@ class Renderer {
   }
 
   drawShopPanel(layout, settings) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const panelWidth = Math.min(this.width - 24 * scale, 354 * scale)
-    const panelHeight = 548 * scale
-    const panelX = (this.width - panelWidth) / 2
-    const panelY = Math.max(this.safeTop + 40 * scale, (this.height - panelHeight) / 2)
-    const gap = 12 * scale
-    const cardWidth = (panelWidth - 44 * scale) / 2
-    const cardHeight = 130 * scale
-    const cardsTop = panelY + 58 * scale
-    const pageSize = 6
-    const pageCount = Math.max(1, Math.ceil(SKIN_DEFINITIONS.length / pageSize))
-    const page = Math.max(0, Math.min(pageCount - 1, Math.floor(Number(settings.shopPage) || 0)))
-
-    ctx.save()
-    ctx.fillStyle = 'rgba(23, 21, 18, 0.28)'
-    ctx.fillRect(0, 0, this.width, this.height)
-    ctx.restore()
-    this.addTarget('shop-dismiss', { x: 0, y: 0, width: this.width, height: this.height })
-    this.drawPanel(panelX, panelY, panelWidth, panelHeight, scale)
-
-    ctx.save()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${20 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('金币商店', panelX + 18 * scale, panelY + 28 * scale)
-    ctx.fillStyle = COLORS.yellow
-    roundedRect(ctx, panelX + panelWidth - 112 * scale, panelY + 13 * scale, 94 * scale, 30 * scale, 9 * scale)
-    ctx.fill()
-    ctx.lineWidth = 2 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${13 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.fillText(`金币 ${Math.max(0, Math.floor(Number(settings.totalCoins) || 0))}`, panelX + panelWidth - 65 * scale, panelY + 28 * scale)
-    ctx.restore()
-
-    const owned = Array.isArray(settings.ownedSkins) ? settings.ownedSkins : ['classic']
-    SKIN_DEFINITIONS.slice(page * pageSize, (page + 1) * pageSize).forEach((skin, index) => {
-      const column = index % 2
-      const row = Math.floor(index / 2)
-      const cardX = panelX + 16 * scale + column * (cardWidth + gap)
-      const cardY = cardsTop + row * (cardHeight + gap)
-      this.drawShopCard(cardX, cardY, cardWidth, cardHeight, skin, owned, settings.selectedSkin, settings.totalCoins, scale)
-    })
-
-    const pagerY = panelY + panelHeight - 58 * scale
-    const pagerButtonSize = 34 * scale
-    this.drawShopPagerButton(panelX + 18 * scale, pagerY, pagerButtonSize, '‹', 'shop-prev', scale)
-    this.drawShopPagerButton(panelX + 146 * scale, pagerY, pagerButtonSize, '›', 'shop-next', scale)
-    ctx.save()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${12 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(`第 ${page + 1}/${pageCount} 页`, panelX + 96 * scale, pagerY + pagerButtonSize / 2)
-    ctx.restore()
-
-    const closeWidth = 82 * scale
-    const closeHeight = 34 * scale
-    const closeX = panelX + panelWidth - closeWidth - 18 * scale
-    const closeY = pagerY
-    roundedRect(ctx, closeX, closeY, closeWidth, closeHeight, 8 * scale)
-    ctx.fillStyle = COLORS.coral
-    ctx.fill()
-    ctx.lineWidth = 2.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.save()
-    ctx.fillStyle = COLORS.white
-    ctx.font = `900 ${12 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('关闭', closeX + closeWidth / 2, closeY + closeHeight / 2)
-    ctx.restore()
-    this.addTarget('shop-close', { x: closeX - 6 * scale, y: closeY - 6 * scale, width: closeWidth + 12 * scale, height: closeHeight + 12 * scale })
-  }
-
-  drawShopPagerButton(x, y, size, label, action, scale) {
-    const ctx = this.ctx
-    roundedRect(ctx, x, y, size, size, 7 * scale)
-    ctx.fillStyle = COLORS.blue
-    ctx.fill()
-    ctx.lineWidth = 2 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.save()
-    ctx.fillStyle = COLORS.white
-    ctx.font = `900 ${20 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(label, x + size / 2, y + size / 2 - 1 * scale)
-    ctx.restore()
-    this.addTarget(action, { x: x - 4 * scale, y: y - 4 * scale, width: size + 8 * scale, height: size + 8 * scale })
-  }
-
-  drawShopCard(x, y, width, height, skin, ownedSkins, selectedSkin, totalCoins, scale) {
-    const ctx = this.ctx
-    const owned = ownedSkins.includes(skin.id)
-    const selected = selectedSkin === skin.id
-    const affordable = Math.max(0, Math.floor(Number(totalCoins) || 0)) >= skin.price
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 8 * scale)
-    ctx.fillStyle = selected ? '#bff3d0' : COLORS.white
-    ctx.fill()
-    ctx.lineWidth = selected ? 3 * scale : 2 * scale
-    ctx.strokeStyle = selected ? COLORS.green : COLORS.ink
-    ctx.stroke()
-    ctx.restore()
-
-    ctx.save()
-    ctx.fillStyle = selected ? '#98e2ca' : '#ffdfac'
-    ctx.beginPath()
-    ctx.ellipse(x + width / 2, y + 60 * scale, 30 * scale, 4 * scale, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-    this.drawSkinPreview(x + width / 2, y + 34 * scale, 23 * scale, skin)
-    ctx.save()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${13 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(skin.name, x + width / 2, y + 76 * scale)
-    const buttonX = x + 9 * scale
-    const buttonY = y + height - 39 * scale
-    const buttonWidth = width - 18 * scale
-    const buttonHeight = 29 * scale
-    roundedRect(ctx, buttonX, buttonY, buttonWidth, buttonHeight, 7 * scale)
-    ctx.fillStyle = selected ? COLORS.green : owned ? COLORS.blue : affordable ? COLORS.coral : '#b9a995'
-    ctx.fill()
-    ctx.lineWidth = 2 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.white
-    ctx.font = `900 ${11 * scale}px ${BODY_FONT}`
-    const label = selected ? '已装备' : owned ? '装备' : affordable ? `购买 ${skin.price}` : `需要 ${skin.price}`
-    ctx.fillText(label, x + width / 2, buttonY + buttonHeight / 2)
-    ctx.restore()
-    this.addTarget(owned ? `skin-select:${skin.id}` : `skin-buy:${skin.id}`, {
-      x: buttonX,
-      y: buttonY,
-      width: buttonWidth,
-      height: buttonHeight
-    })
+    Panels.shop(this, settings)
   }
 
   drawSkinPreview(x, y, radius, skin) {
