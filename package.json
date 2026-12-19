@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "art": "node tools/draw-flock.js",
+    "review": "node tools/review.js",
+    "balance": "node tools/balance.js",
+    "size": "node tools/size.js"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.80"
   }
 }

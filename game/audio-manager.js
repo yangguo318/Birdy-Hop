@@ -106,8 +106,6 @@ class AudioManager {
   setSoundEnabled(enabled) {
     this.soundEnabled = Boolean(enabled)
     this.persistSetting(this.soundStorageKey, this.soundEnabled)
-    if (this.soundEnabled) this.resumeMusic()
-    else this.pauseMusic()
     return this.soundEnabled
   }
 
@@ -115,11 +113,13 @@ class AudioManager {
     return this.setSoundEnabled(!this.soundEnabled)
   }
 
-  setMusicEnabled(enabled) {
+  setMusicEnabled(enabled, mode) {
     this.musicEnabled = Boolean(enabled)
     this.persistSetting(this.musicStorageKey, this.musicEnabled)
-    if (this.musicEnabled) this.startMusic()
-    else {
+    if (this.musicEnabled) {
+      if (mode === 'menu') this.startMenuMusic()
+      else this.startMusic()
+    } else {
       this.stopMusic(true)
       this.stopMenuMusic(true)
     }
@@ -131,7 +131,7 @@ class AudioManager {
   }
 
   startMusic() {
-    if (!this.musicEnabled || !this.soundEnabled || !this.musicAudio || typeof this.musicAudio.play !== 'function') return false
+    if (!this.musicEnabled || !this.musicAudio || typeof this.musicAudio.play !== 'function') return false
     this.stopMenuMusic()
     try {
       this.musicAudio.play()
@@ -145,7 +145,7 @@ class AudioManager {
 
   startMenuMusic() {
     const audio = this.getMenuMusicAudio()
-    if (!this.musicEnabled || !this.soundEnabled || !audio || typeof audio.play !== 'function') return false
+    if (!this.musicEnabled || !audio || typeof audio.play !== 'function') return false
     this.stopMusic()
     try {
       audio.play()

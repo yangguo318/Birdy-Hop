@@ -114,7 +114,7 @@ def extract_sprite(atlas: Image.Image, index: int, output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output-dir", default="assets/skins")
+    parser.add_argument("--output-dir", default="output/legacy-skins")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output_dir = root / args.output_dir

@@ -3,3 +3,13 @@ miniprogram_npm/
 project.private.config.json
 .DS_Store
 Thumbs.db
+.tmp/
+output/review/screens-*.png
+output/review/flock.png
+output/legacy-skins/
+output/audio/
+output/openrouter-icu/
+output/*-spectrum.png
+output/*-waveform.png
+output/ui-concepts/*-response.json
+minitest/test.config.json

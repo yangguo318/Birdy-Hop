@@ -463,7 +463,7 @@ test('renderer loads cropped item and trap sprites and calls them when available
   })
   assert.equal(images[0].src, '/assets/bird-flap.png')
   images[0].onload()
-  assert.equal(images.length, 43)
+  assert.equal(images.length, 46)
   images.slice(1).forEach((image) => image.onload())
   assert.ok(renderer.sprites['shield-bubble'])
   assert.ok(renderer.sprites.goldenEgg)

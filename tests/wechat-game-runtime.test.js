@@ -258,3 +258,26 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   assert.equal(handlers.offShow, handlers.show)
   assert.equal(handlers.offShareMessage, handlers.shareMessage)
 })
+
+test('menu sound and music controls persist independently, space stays quiet on tap', () => {
+  const { handlers, runtime, storage } = createHarness()
+  runtime.start()
+  runtime.loading = false
+  const touch = action => {
+    runtime.renderer.action = action
+    handlers.touchStart({ changedTouches: [{ clientX: 100, clientY: 100 }] })
+  }
+  touch('settings-sound')
+  assert.equal(runtime.audioManager.musicMode, 'menu')
+  touch('settings-music')
+  assert.equal(storage.get(WechatGameRuntime.STORAGE_KEYS.musicEnabled), false)
+  touch('settings-music')
+  assert.equal(runtime.audioManager.musicMode, 'menu')
+  assert.equal(runtime.soundEnabled, false)
+  touch('start')
+  runtime.engine.options.onStage('transition')
+  runtime.engine.options.onStage('space')
+  touch(null)
+  assert.equal(runtime.audioManager.musicMode, null)
+  runtime.destroy()
+})

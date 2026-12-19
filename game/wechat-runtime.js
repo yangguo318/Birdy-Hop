@@ -91,7 +91,11 @@ class WechatGameRuntime {
     this.engine = new this.GameEngineClass({
       bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
-      onScore: () => {},
+      onStage: (stage) => {
+        if (!this.audioManager) return
+        this.audioManager.stopMusic()
+        this.audioManager.play(stage === 'transition' ? 'powerup' : 'ui')
+      },
       onCoinCollect: () => this.giveCoinFeedback(),
       onPowerUp: (result) => this.givePowerUpFeedback(result),
       onLifeLost: () => this.giveFeedback('medium'),
@@ -175,6 +179,7 @@ class WechatGameRuntime {
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
       this.renderer.render(this.engine, {
+        menuTime: timestamp / 1000,
         soundEnabled: this.soundEnabled,
         vibrationEnabled: this.vibrationEnabled,
         musicEnabled: this.musicEnabled,
@@ -232,6 +237,11 @@ class WechatGameRuntime {
       this.giveFeedback('light')
       return
     }
+    if (action === 'settings-music') {
+      this.musicEnabled = this.audioManager.setMusicEnabled(!this.musicEnabled, 'menu')
+      this.giveFeedback('light')
+      return
+    }
     if (action === 'settings-vibration') {
       this.vibrationEnabled = !this.vibrationEnabled
       this.platform.setStorageSync(STORAGE_KEYS.vibrationEnabled, this.vibrationEnabled)
@@ -270,7 +280,7 @@ class WechatGameRuntime {
       return
     }
     if (action === 'pause') {
-      if (this.engine.state === GAME_STATE.PLAYING) {
+      if (this.engine.state === GAME_STATE.PLAYING || this.engine.state === GAME_STATE.REVIVING) {
         this.engine.pause()
         if (this.audioManager) this.audioManager.pauseMusic()
       } else if (this.engine.state === GAME_STATE.PAUSED) {
@@ -313,9 +323,6 @@ class WechatGameRuntime {
       return
     }
     if (this.engine.state === GAME_STATE.PLAYING) this.engine.tap()
-    if (this.engine.state === GAME_STATE.PLAYING && this.audioManager) {
-      this.audioManager.startMusic()
-    }
   }
 
   restartGame(startImmediately) {
@@ -452,10 +459,11 @@ class WechatGameRuntime {
 
   onHide() {
     this.persistCoinProgress()
-    if (this.engine && this.engine.state === GAME_STATE.PLAYING) {
+    if (this.engine && [GAME_STATE.PLAYING, GAME_STATE.REVIVING].includes(this.engine.state)) {
       this.engine.pause()
       this.hiddenBySystem = true
     }
+    if (this.engine && this.engine.state === GAME_STATE.READY) this.hiddenBySystem = true
     if (this.audioManager) this.audioManager.pauseMusic()
   }
 
@@ -463,7 +471,6 @@ class WechatGameRuntime {
     if (this.hiddenBySystem) {
       this.hiddenBySystem = false
       this.lastFrameTime = 0
-      if (this.engine && this.engine.state === GAME_STATE.PAUSED && this.audioManager) this.audioManager.resumeMusic()
       if (this.engine && this.engine.state === GAME_STATE.READY && this.audioManager) this.audioManager.startMenuMusic()
     }
   }
