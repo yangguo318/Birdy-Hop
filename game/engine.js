@@ -1,6 +1,7 @@
 'use strict'
 
 const { CONFIG, GAME_STATE } = require('./config')
+const { SPACE, spaceSpeed, advanceGates, meteorCollision } = require('./space')
 const { getDifficulty } = require('./difficulty')
 const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
@@ -38,6 +39,8 @@ class GameEngine {
     this.random = settings.random || Math.random
     this.bestScore = settings.bestScore || 0
     this.totalCoins = Math.max(0, Math.floor(Number(settings.totalCoins) || 0))
+    this.onDamage = settings.onDamage || function () {}
+    this.onStage = settings.onStage || function () {}
     this.onScore = settings.onScore || function () {}
     this.onCoinCollect = settings.onCoinCollect || function () {}
     this.onPowerUp = settings.onPowerUp || function () {}
@@ -58,6 +61,15 @@ class GameEngine {
 
   reset() {
     this.state = GAME_STATE.READY
+    this.level = 'cloud'
+    this.pendingLevel = null
+    this.newBest = false
+    this.resumeState = null
+    this.transitionRemaining = 0
+    this.spaceStart = 0
+    this.meteorGates = []
+    this.reviveMeteorGate = null
+    this.shieldedRock = null
     this.score = 0
     this.runCoins = 0
     this.committedRunCoins = 0
@@ -129,22 +141,26 @@ class GameEngine {
       this.start()
       return
     }
-    if (this.state === GAME_STATE.PLAYING) {
+    if (this.state === GAME_STATE.PLAYING && !this.pendingLevel && !this.transitionRemaining) {
       flap(this.bird, this.getFlapVelocity())
       this.lastFlapElapsed = this.elapsedSeconds
     }
   }
 
   pause() {
-    if (this.state === GAME_STATE.PLAYING) this.state = GAME_STATE.PAUSED
+    if (this.state === GAME_STATE.PLAYING || this.state === GAME_STATE.REVIVING) {
+      this.resumeState = this.state
+      this.state = GAME_STATE.PAUSED
+    }
   }
 
   resume() {
-    if (this.state === GAME_STATE.PAUSED) this.state = GAME_STATE.PLAYING
+    if (this.state === GAME_STATE.PAUSED) this.state = this.resumeState || GAME_STATE.PLAYING
   }
 
   getSpeed() {
-    return getDifficulty(this.score, this.config).speed * getObstacleSpeedMultiplier(this.activeEffects)
+    const speed = this.level === 'space' ? spaceSpeed(this.score) : getDifficulty(this.score, this.config).speed
+    return speed * getObstacleSpeedMultiplier(this.activeEffects)
   }
 
   getFlapVelocity() {
@@ -241,30 +257,7 @@ class GameEngine {
     return { addedCoins, runCoins: this.runCoins, totalCoins: this.totalCoins }
   }
 
-  update(deltaSeconds) {
-    const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
-    if (this.state === GAME_STATE.REVIVING) {
-      this.reviveElapsed += delta
-      if (this.reviveElapsed >= (this.config.reviveDuration || 1.55)) {
-        this.state = GAME_STATE.PLAYING
-        flap(this.bird, this.getFlapVelocity())
-        this.lastFlapElapsed = this.elapsedSeconds
-        this.onRevive()
-      }
-      return
-    }
-    if (this.state !== GAME_STATE.PLAYING) return
-    this.elapsedSeconds += delta
-    updateActiveEffects(this.activeEffects, delta)
-    this.syncBirdRadius()
-    this.updateCombo(delta)
-    const headwindMultiplier = getHeadwindGravityMultiplier(this.bird, this.traps)
-    updateBird(
-      this.bird,
-      delta,
-      this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier
-    )
-    const distance = this.getSpeed() * delta
+  advanceCloud(distance, delta) {
     const spawnedObstacles = advanceObstacles(
       this.obstacles,
       distance,
@@ -274,7 +267,6 @@ class GameEngine {
       this.random,
       this.score
     )
-    advancePickups(this.pickups, distance, delta, this.config)
     const trapStates = new Map(this.traps.map((trap) => [trap, trap.state]))
     advanceTraps(this.traps, distance, delta)
     this.traps.forEach((trap) => {
@@ -288,6 +280,62 @@ class GameEngine {
       const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
       this.createChannelContent(previousObstacle, obstacle)
     })
+  }
+
+  updateTransition(delta) {
+    if (this.pendingLevel) {
+      this.pendingLevel = null
+      this.transitionRemaining = SPACE.transition
+      this.onStage('transition')
+    }
+    this.transitionRemaining -= delta
+    if (this.transitionRemaining > 1e-8) return
+    this.transitionRemaining = 0
+    this.level = 'space'
+    this.spaceStart = this.elapsedSeconds
+    this.obstacles = []
+    this.pickups = []
+    this.traps = []
+    this.reviveObstacle = null
+    this.reviveTrap = null
+    this.bird.y = (this.bounds.top + this.bounds.bottom) / 2
+    flap(this.bird, -235)
+    this.lastFlapElapsed = this.elapsedSeconds
+    advanceGates(this, 0)
+    this.onStage('space')
+  }
+
+  update(deltaSeconds) {
+    const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
+    if (this.state === GAME_STATE.REVIVING) {
+      this.reviveElapsed += delta
+      if (this.reviveElapsed >= (this.config.reviveDuration || 1.55)) {
+        this.state = GAME_STATE.PLAYING
+        flap(this.bird, this.getFlapVelocity())
+        this.lastFlapElapsed = this.elapsedSeconds
+        this.onRevive()
+      }
+      return
+    }
+    if (this.state !== GAME_STATE.PLAYING) return
+    if (this.pendingLevel || this.transitionRemaining > 0) {
+      this.updateTransition(delta)
+      return
+    }
+    this.elapsedSeconds += delta
+    updateActiveEffects(this.activeEffects, delta)
+    this.syncBirdRadius()
+    this.updateCombo(delta)
+    const headwindMultiplier = getHeadwindGravityMultiplier(this.bird, this.traps)
+    updateBird(
+      this.bird,
+      delta,
+      this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier
+    )
+    const distance = this.getSpeed() * delta
+    advancePickups(this.pickups, distance, delta, this.config)
+    if (this.level === 'space') advanceGates(this, distance)
+    else this.advanceCloud(distance, delta)
 
     if (this.activeEffects.magnetRemaining > 0) {
       attractCoins(this.pickups, this.bird, delta, this.config)
@@ -337,31 +385,25 @@ class GameEngine {
       this.reviveTrap = null
     }
 
-    let rainbowCoins = 0
-    this.obstacles.forEach((obstacle) => {
-      if (!obstacle.scored && obstacle.x + obstacle.width < this.bird.x) {
-        obstacle.scored = true
-        this.score += 1
-        this.lastScoreElapsed = this.elapsedSeconds
-        this.onScore(this.score)
-        if (this.activeEffects.rainbowRingRemaining > 0) {
-          rainbowCoins += this.config.rainbowRingCoinBonus || 1
-        }
-      }
-    })
-    if (rainbowCoins > 0) this.addRunCoins(rainbowCoins)
-
     const collision = getCollision(
-      this.bird,
-      this.obstacles,
-      this.bounds,
-      this.reviveObstacle,
-      this.traps,
-      this.reviveTrap
-    )
+      this.bird, this.obstacles, this.bounds, this.reviveObstacle, this.traps, this.reviveTrap
+    ) || meteorCollision(this.bird, this.meteorGates, this.reviveMeteorGate, this.shieldedRock)
+    const space = this.level === 'space'
+    const channels = space ? this.meteorGates : this.obstacles
+    for (const channel of channels) {
+      const edge = space ? channel.scoreX : channel.x + channel.width
+      if (channel.scored || edge >= this.bird.x) continue
+      channel.scored = true
+      if (space && collision && (collision.type === 'bounds' || !this.activeEffects.ghostMaskRemaining)) continue
+      this.addScoreBonus(1)
+      if (this.activeEffects.rainbowRingRemaining > 0) this.addRunCoins(this.config.rainbowRingCoinBonus || 1)
+      if (!space && this.score >= SPACE.threshold) this.pendingLevel = 'space'
+    }
+
     if (collision && !(this.activeEffects.ghostMaskRemaining > 0 && collision.type !== 'bounds')) {
       if (collision.type !== 'bounds' && this.activeEffects.shieldCooldownRemaining > 0) return
       if (collision.type !== 'bounds' && consumeShield(this.activeEffects, this.config)) {
+        this.shieldedRock = collision.meteor || null
         this.onPowerUp({
           type: 'shield-bubble-block',
           lives: this.lives,
@@ -370,26 +412,29 @@ class GameEngine {
         })
         return
       }
+      const cause = collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
+      this.onDamage({ cause, lives: this.lives, score: this.score, level: this.level })
       if (this.lives > 0) {
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
+        this.reviveMeteorGate = collision.gate || null
         this.reviveObstacle = collision.obstacle || null
         this.reviveTrap = collision.trap || (collision.obstacle && collision.obstacle.trapId
           ? this.traps.find((trap) => trap.id === collision.obstacle.trapId) || null
           : null)
         const bypass = collision.obstacle && collision.obstacle.electricGateBypass
-        this.bird.y = bypass
-          ? bypass.y + bypass.height / 2
-          : collision.obstacle
-            ? collision.obstacle.gapY
-          : this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
+        if (collision.gate) this.bird.y = collision.gate.corridor.centerY
+        else if (bypass) this.bird.y = bypass.y + bypass.height / 2
+        else if (collision.obstacle) this.bird.y = collision.obstacle.gapY
+        else this.bird.y = this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
         this.bird.velocityY = 0
         this.bird.rotation = 0
         this.onLifeLost({ lives: this.lives, score: this.score })
         return
       }
       this.state = GAME_STATE.GAME_OVER
+      this.newBest = this.score > this.bestScore
       this.bestScore = Math.max(this.bestScore, this.score)
       const coins = this.settleRunCoins()
       this.onGameOver({

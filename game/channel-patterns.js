@@ -16,7 +16,8 @@ function getPatternChance(score) {
   if (score < 30) return 0.26
   if (score < 40) return 0.34
   if (score < 50) return 0.4
-  return 0.48
+  if (score < 100) return 0.48
+  return 0.56
 }
 
 function getBaseSpacing(difficulty) {
