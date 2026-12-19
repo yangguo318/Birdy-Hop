@@ -276,4 +276,27 @@ function build() {
     fs.writeFileSync(skin.sprite, strip.toBuffer('image/png'))
   }
 }
+function launcher() {
+  const canvas = createCanvas(512,512)
+  ctx = canvas.getContext('2d')
+  ctx.scale(512/120,512/120)
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.fillStyle = shade('#53c6ef','#a8f0dc')
+  ctx.fillRect(0,0,120,120)
+  oval(60,57,45,45,'#ffec9c')
+  path('M-6 97 Q8 72 24 95 Q35 79 49 101 Q58 98 67 104 Q79 88 91 98 Q108 74 127 86 L126 131 L-6 128Z','#fff7dc',0)
+  pose = 1
+  ctx.save()
+  ctx.translate(3,10)
+  ctx.rotate(-0.08)
+  ctx.scale(0.91,0.97)
+  birds.sunset()
+  ctx.restore()
+  star(88,21,0.81)
+  star(15,54,0.60)
+  star(103,74,0.72)
+  fs.mkdirSync('output/review',{recursive:true})
+  fs.writeFileSync('output/review/icon-512.png',canvas.toBuffer('image/png'))
+}
 build()
+launcher()

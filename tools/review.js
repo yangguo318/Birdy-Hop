@@ -6,6 +6,8 @@ const { createCanvas, loadImage } = require('@napi-rs/canvas')
 const Renderer = require('../game/renderer')
 const GameEngine = require('../game/engine')
 const { GAME_STATE } = require('../game/config')
+const { stages } = require('../game/worlds')
+const progress = require('../game/progress')
 const { advanceGates } = require('../game/space')
 const { SKIN_DEFINITIONS } = require('../game/skins')
 
@@ -22,8 +24,13 @@ async function renderDevice(width, height, safeTop, rightInset) {
       renderer.sprites[id] = await loadImage('assets/' + folder + '/' + name)
     }
   }
+  return { canvas, renderer }
+}
+
+async function renderScenes(width,height,safeTop,rightInset) {
+  const {canvas,renderer} = await renderDevice(width,height,safeTop,rightInset)
   const engine = new GameEngine({ bestScore: 186, totalCoins: 345, random: () => 0.52 })
-  const sheet = createCanvas(width * 4, height * 2)
+  const sheet = createCanvas(width * 4, height * 4)
   const page = sheet.getContext('2d')
   let count = 0
   const ui = {
@@ -76,13 +83,36 @@ async function renderDevice(width, height, safeTop, rightInset) {
   frame('pause')
   engine.state = GAME_STATE.GAME_OVER
   frame('over')
+  for (const [index,stage] of stages.slice(2).entries()) {
+    engine.state = GAME_STATE.PLAYING
+    engine.pendingLevel = stage.id
+    engine.score = stage.mark
+    engine.updateTransition(0.8)
+    engine.elapsedSeconds += 0.36
+    advanceGates(engine,width*0.23)
+    engine.pickups = [-1,0,1].map(i => ({type:'coin',x:width*0.69+i*40,y:height/2-i*6,radius:9}))
+    frame(stage.id,{selectedSkin:['bubble','bolt','snow'][index]})
+  }
+  engine.setViewport(width,ready.playTop,ready.playBottom)
+  frame('shop-three',{shopOpen:true,shopPage:2,previewSkin:'night'})
+  const demo = progress.load(null,new Date(2026,11,19))
+  for (const clubTab of ['daily','badges','routes','rank']) {
+    frame(clubTab,{clubTab,progress:{...demo,flights:8,runs:1,coins:12,score:9},bestScore:186})
+  }
+  if (width === 320) {
+    for (let k=0;k<4;k++) {
+      const sample = createCanvas(4*width,height)
+      sample.getContext('2d').drawImage(sheet,0,k*height,4*width,height,0,0,4*width,height)
+      fs.writeFileSync('output/review/screens-row'+k+'.png',sample.toBuffer('image/png'))
+    }
+  }
   const file = 'output/review/screens-' + width + '.png'
   fs.writeFileSync(file, sheet.toBuffer('image/png'))
   console.log(width, height, count, 'scenes passed')
   if (width === 390) {
-    const sample = createCanvas(1170, 844)
+    const sample = createCanvas(width*5, height)
     const preview = sample.getContext('2d')
-    for (const [col, index] of [0,3,5].entries()) {
+    for (const [col, index] of [3,5,8,9,10].entries()) {
       preview.drawImage(sheet, index % 4 * width, Math.floor(index/4) * height, width, height, col * width, 0, width, height)
     }
     fs.writeFileSync('output/review/gameplay.png', sample.toBuffer('image/png'))
@@ -136,7 +166,8 @@ async function review() {
   fs.mkdirSync('output/review', {recursive:true})
   await flock()
   for (const dimensions of [[320,568,20,103],[375,667,20,108],[390,844,47,113],[430,932,59,113]]) {
-    await renderDevice(...dimensions)
+    await renderScenes(...dimensions)
   }
 }
-review().catch(error => { console.error(error); process.exitCode = 1 })
+module.exports = { renderDevice }
+if (require.main === module) review().catch(error => { console.error(error); process.exitCode = 1 })
