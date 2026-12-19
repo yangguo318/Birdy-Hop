@@ -1,8 +1,11 @@
 'use strict'
 
 const scenery = require('./scenery')
-const { worlds } = require('./worlds')
+const HUD = require('./hud')
+const kit = require('./ui-kit')
 const biomes = require('./biomes')
+const createFlock = require('./plumage')
+const Lobby = require('./lobby')
 const Panels = require('./panels')
 const art = require('./flight-art')
 const { SPACE } = require('./space')
@@ -28,9 +31,6 @@ const COLORS = Object.freeze({
   shadow: 'rgba(23, 21, 18, 0.22)'
 })
 
-const BRAND_FONT = 'Impact, "Arial Black", "Trebuchet MS", sans-serif'
-const DISPLAY_FONT = '"Arial Black", "Trebuchet MS", sans-serif'
-const BODY_FONT = '"Microsoft YaHei", "PingFang SC", "Arial Black", sans-serif'
 const BIRD_SPRITE = Object.freeze({
   frameWidth: 171,
   frameHeight: 143,
@@ -44,6 +44,8 @@ const BIRD_SPRITE = Object.freeze({
 const SKIN_FRAME_SIZE = 128
 const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 const GAMEPLAY_SPRITES = Object.freeze({
+  archipelago: 'assets/ui/archipelago.jpg',
+  title: 'assets/ui/title.png',
   'meteor-0': 'assets/hazards/meteor-0.png',
   'meteor-1': 'assets/hazards/meteor-1.png',
   'meteor-2': 'assets/hazards/meteor-2.png',
@@ -131,9 +133,11 @@ class Renderer {
     this.ctx = ctx
     this.width = width
     this.height = height
+    this.safeBottom = settings.safeBottom || 0
     this.safeTop = settings.safeTop || 0
     this.rightInset = settings.rightInset || 0
     this.controlY = typeof settings.controlY === 'number' ? settings.controlY : null
+    this.flock = createFlock(ctx)
     this.birdSprite = null
     this.sprites = {}
     this.skinSprites = {}
@@ -266,11 +270,7 @@ class Renderer {
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     if (engine.state === GAME_STATE.READY) {
-      ctx.fillStyle = COLORS.paper
-      ctx.fillRect(0, 0, this.width, this.height)
-      this.drawTexture(0, 0, this.width, this.height, 0.09)
       this.drawHeader(engine, ui, layout)
-      this.drawPlayField(engine, layout, ui)
       this.drawReady(layout, ui)
     } else {
       this.drawPlayField(engine, layout, ui)
@@ -278,154 +278,21 @@ class Renderer {
       if (engine.state === GAME_STATE.PLAYING) art.notice(ctx, engine, layout, this.width)
     }
     if (engine.state === GAME_STATE.PAUSED || engine.state === GAME_STATE.GAME_OVER) {
-      ctx.fillStyle = 'rgba(18, 17, 49, 0.36)'
+      ctx.fillStyle = 'rgba(25, 49, 89, 0.12)'
       ctx.fillRect(0, 0, this.width, this.height)
       this.targets = []
     }
-    if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout)
-    if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout)
+    if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout,engine)
+    if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout, ui)
   }
 
   renderLoading(elapsedSeconds, assetsReady) {
-    const ctx = this.ctx
-    const scale = Math.max(0.82, Math.min(1.15, this.width / 390))
     this.targets = []
-    ctx.clearRect(0, 0, this.width, this.height)
-    ctx.fillStyle = COLORS.paper
-    ctx.fillRect(0, 0, this.width, this.height)
-    this.drawTexture(0, 0, this.width, this.height, 0.09)
-
-    const titleLayout = {
-      scale,
-      titleY: this.safeTop + 98 * scale
-    }
-    this.drawGameBadge({ scale })
-    this.drawTitle(titleLayout)
-
-    const stageWidth = Math.min(this.width - 42 * scale, 274 * scale)
-    const stageHeight = Math.min(208 * scale, this.height * 0.34)
-    const stageX = this.width / 2 - stageWidth / 2
-    const stageY = Math.max(this.safeTop + 138 * scale, this.height * 0.29)
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 5 * scale
-    ctx.shadowOffsetY = 7 * scale
-    ctx.shadowBlur = 0
-    roundedRect(ctx, stageX, stageY, stageWidth, stageHeight, 24 * scale)
-    ctx.fillStyle = COLORS.sky
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 3.4 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.clip()
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'
-    ctx.fillRect(stageX, stageY, stageWidth, stageHeight * 0.44)
-    this.drawTexture(stageX, stageY, stageWidth, stageHeight, 0.06)
-    this.drawCloud(stageX + 48 * scale, stageY + 49 * scale, 0.58 * scale)
-    this.drawCloud(stageX + stageWidth - 42 * scale, stageY + 81 * scale, 0.46 * scale)
-
-    const stride = Math.sin(elapsedSeconds * Math.PI * 5)
-    const bird = {
-      x: this.width / 2 + stride * 4 * scale,
-      y: stageY + stageHeight * 0.57 - Math.abs(stride) * 4 * scale,
-      rotation: stride * 0.025
-    }
-    const flapElapsed = elapsedSeconds % BIRD_SPRITE.flapDuration
-    this.drawLoadingDust(bird.x - 48 * scale, bird.y + 22 * scale, elapsedSeconds, scale)
-    this.drawBird(bird, flapElapsed, 0, GAME_STATE.PLAYING, scale * 1.35)
-    ctx.restore()
-
-    const progress = assetsReady
-      ? Math.min(1, elapsedSeconds / LOADING.minimumDuration)
-      : Math.min(0.9, elapsedSeconds / LOADING.minimumDuration * 0.9)
-    this.drawLoadingProgress(stageY + stageHeight + 34 * scale, progress, elapsedSeconds, scale)
-  }
-
-  drawLoadingDust(x, y, elapsedSeconds, scale) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.fillStyle = COLORS.white
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 1.8 * scale
-    for (let index = 0; index < 3; index += 1) {
-      const cycle = (elapsedSeconds * 2.8 + index / 3) % 1
-      const radius = (5 - cycle * 2.5) * scale
-      ctx.globalAlpha = 0.75 * (1 - cycle)
-      ctx.beginPath()
-      ctx.arc(x - cycle * 24 * scale, y - index * 3 * scale, radius, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-    }
-    ctx.restore()
-  }
-
-  drawLoadingProgress(y, progress, elapsedSeconds, scale) {
-    const ctx = this.ctx
-    const width = Math.min(this.width - 96 * scale, 190 * scale)
-    const height = 15 * scale
-    const x = this.width / 2 - width / 2
-    ctx.save()
-    ctx.textAlign = 'center'
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `800 ${14 * scale}px ${BODY_FONT}`
-    const dots = '.'.repeat(Math.floor(elapsedSeconds * 3) % 4)
-    ctx.fillText(`LOADING${dots}`, this.width / 2, y - 12 * scale)
-    roundedRect(ctx, x, y, width, height, height / 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.lineWidth = 2.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    const inset = 3 * scale
-    const fillWidth = Math.max(0, (width - inset * 2) * progress)
-    if (fillWidth > 0) {
-      roundedRect(ctx, x + inset, y + inset, fillWidth, height - inset * 2, (height - inset * 2) / 2)
-      ctx.fillStyle = COLORS.coral
-      ctx.fill()
-    }
-    ctx.restore()
-  }
-
-  drawTexture(x, y, width, height, alpha) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.fillStyle = `rgba(80, 57, 31, ${alpha})`
-    this.texture.forEach((point, index) => {
-      const size = index % 5 === 0 ? 1.1 : 0.65
-      ctx.fillRect(x + point.x * width, y + point.y * height, size, size)
-    })
-    ctx.restore()
+    Lobby.loading(this, this.getLayout(GAME_STATE.READY), elapsedSeconds, assetsReady, LOADING.minimumDuration)
   }
 
   drawHeader(engine, settings, layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const controls = this.getHeaderControlPositions(scale)
-    const soundX = controls.soundX
-    const pauseX = controls.pauseX
-    const controlRadius = 20 * scale
-    const ready = engine.state === GAME_STATE.READY
-    this.drawCircleButton(soundX, layout.controlY, controlRadius, ready ? 'settings' : 'sound', ready || settings.soundEnabled)
-    this.drawCircleButton(pauseX, layout.controlY, controlRadius, ready ? 'shop' : 'pause', true)
-    this.addTarget(ready ? 'settings' : 'sound', { x: soundX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
-    this.addTarget(ready ? 'shop' : 'pause', { x: pauseX - 24 * scale, y: layout.controlY - 24 * scale, width: 48 * scale, height: 48 * scale })
-
-    if (engine.state === GAME_STATE.READY) this.drawGameBadge(layout)
-    this.drawTitle(layout)
-
-    const gap = 10 * scale
-    const side = Math.max(18 * scale, this.width * 0.092)
-    const cardWidth = (this.width - side * 2 - gap * 2) / 3
-    const scorePop = this.getScorePop(engine)
-    const values = [
-      { label: 'SCORE', value: String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), color: COLORS.coral, pop: scorePop, decoration: 'ticks' },
-      { label: 'BEST', value: String(engine.bestScore), color: COLORS.green, pop: 0, decoration: engine.state === GAME_STATE.READY ? 'stars' : 'ticks' },
-      { label: 'TIME', value: this.formatTime(engine.elapsedSeconds), color: COLORS.blue, pop: 0, decoration: 'ticks' }
-    ]
-    values.forEach((item, index) => {
-      this.drawStatCard(side + index * (cardWidth + gap), layout.statsY, cardWidth, 50 * scale, item, scale)
-    })
+    Lobby.header(this, engine, settings, layout)
   }
 
   getHeaderControlPositions(scale) {
@@ -439,305 +306,15 @@ class Renderer {
   }
 
   drawGameplayHud(engine, settings, layout) {
-    const scale = layout.scale
-    const buttonRadius = 18 * scale
-    const pauseX = this.width - this.rightInset - 22 * scale
-    const soundX = pauseX - 44 * scale
-    const controlsY = layout.controlY
-    const canPause = engine.state === GAME_STATE.PLAYING || engine.state === GAME_STATE.REVIVING
-    this.drawCircleButton(soundX, controlsY, buttonRadius, 'sound', settings.soundEnabled)
-    this.drawCircleButton(pauseX, controlsY, buttonRadius, 'pause', canPause)
-    this.addTarget('sound', {
-      x: soundX - 22 * scale,
-      y: controlsY - 22 * scale,
-      width: 44 * scale,
-      height: 44 * scale
-    })
-    if (canPause) {
-      this.addTarget('pause', {
-        x: pauseX - 22 * scale,
-        y: controlsY - 22 * scale,
-        width: 44 * scale,
-        height: 44 * scale
-      })
-    }
-
-    const left = 10 * scale
-    const gap = 5 * scale
-    const controlsLeft = soundX - 24 * scale
-    const availableWidth = controlsLeft - 8 * scale - left
-    const cardWidth = (availableWidth - gap * 2) / 3
-    const scorePop = this.getScorePop(engine)
-    const values = [
-      { label: 'SCORE', value: String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), color: COLORS.coral, pop: scorePop },
-      { label: 'BEST', value: String(engine.bestScore), color: COLORS.green, pop: 0 },
-      { label: 'TIME', value: this.formatTime(engine.elapsedSeconds), color: COLORS.blue, pop: 0 }
-    ]
-    values.forEach((item, index) => {
-      this.drawCompactStatCard(left + index * (cardWidth + gap), layout.statsY, cardWidth, item, scale)
-    })
-    this.drawLives(engine, layout)
-    this.drawCoinCounter(engine, layout)
-    this.drawActiveEffectCounter(engine, layout)
-    this.drawComboCounter(engine, layout)
-    if (engine.practice || (engine.level && engine.level !== 'cloud')) {
-      const ctx = this.ctx
-      const intro = engine.elapsedSeconds - engine.spaceStart < 1.15 && engine.state === GAME_STATE.PLAYING
-      const stage = worlds[engine.level]
-      const text = intro ? (engine.practice ? '自由练习' : 'STAGE ' + stage.number) + '  ·  ' + stage.title :
-        engine.practice ? '练习' : 'S' + stage.number
-      const x = intro ? 109 * scale : this.width - 103 * scale
-      const y = intro ? layout.statsY + 113 * scale : layout.statsY + 64 * scale
-      ctx.save()
-      ctx.font = '900 ' + (intro ? 17 : 14) * scale + 'px ' + BODY_FONT
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.lineWidth = 4 * scale
-      ctx.strokeStyle = COLORS.ink
-      ctx.fillStyle = '#ffdc80'
-      ctx.strokeText(text, x, y)
-      ctx.fillText(text, x, y)
-      ctx.restore()
-    }
+    HUD.draw(this, engine, settings, layout)
   }
 
   drawCoinCounter(engine, layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const x = 10 * scale
-    const y = layout.statsY + 51 * scale
-    const width = 64 * scale
-    const height = 26 * scale
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 8 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2 * scale
-    ctx.stroke()
-    this.drawMiniCoin(x + 14 * scale, y + height / 2, 7 * scale)
-    const value = String(engine.runCoins || 0)
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${(value.length > 3 ? 12 : 15) * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(value, x + 27 * scale, y + height / 2 + 0.5 * scale, width - 30 * scale)
-    ctx.restore()
+    HUD.coins(this, engine, layout)
   }
 
   drawActiveEffectCounter(engine, layout) {
-    const effects = engine.activeEffects || {}
-    const active = getPrimaryActiveEffect(effects)
-    if (!active) return
-    const { type, remaining } = active
-    const ctx = this.ctx
-    const scale = layout.scale
-    const x = 80 * scale
-    const y = layout.statsY + 51 * scale
-    const width = 58 * scale
-    const height = 26 * scale
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 8 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2 * scale
-    ctx.stroke()
-    ctx.save()
-    ctx.translate(x + 14 * scale, y + 12.5 * scale)
-    const sprite = this.sprites[type]
-    if (sprite) ctx.drawImage(sprite, -8 * scale, -8 * scale, 16 * scale, 16 * scale)
-    else if (type === 'magnet') this.drawMagnetPickupGlyph(7 * scale, scale)
-    else if (type === 'shield-bubble') this.drawShieldPickupGlyph(7 * scale, scale)
-    else if (type === 'light-feather') this.drawFeatherPickupGlyph(7 * scale, scale)
-    else this.drawHourglassPickupGlyph(7 * scale, scale)
-    ctx.restore()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${14 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(type === 'shield-bubble' ? `${effects.shieldHits}` : `${Math.ceil(remaining)}s`, x + 27 * scale, y + height / 2 + 0.5 * scale)
-    ctx.restore()
-  }
-
-  drawComboCounter(engine, layout) {
-    if (!engine.comboMultiplier || engine.comboMultiplier <= 1 || !(engine.comboRemaining > 0)) return
-    const ctx = this.ctx
-    const scale = layout.scale
-    const x = 145 * scale
-    const y = layout.statsY + 51 * scale
-    const width = 58 * scale
-    const height = 26 * scale
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 8 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2 * scale
-    ctx.stroke()
-    const spark = this.sprites['combo-spark']
-    if (spark) ctx.drawImage(spark, x + 4 * scale, y + 4 * scale, 18 * scale, 18 * scale)
-    else this.drawMiniCoin(x + 13 * scale, y + height / 2, 6 * scale)
-    ctx.fillStyle = COLORS.coral
-    ctx.font = `900 ${14 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(`x${engine.comboMultiplier}`, x + 25 * scale, y + height / 2 + 0.5 * scale)
-    ctx.restore()
-  }
-
-  drawMiniCoin(x, y, radius) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.fillStyle = COLORS.yellow
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = Math.max(1.4, radius * 0.25)
-    ctx.beginPath()
-    ctx.arc(x, y, radius, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    drawStarPath(ctx, x, y, radius * 0.52, radius * 0.23)
-    ctx.fillStyle = '#ffe27a'
-    ctx.fill()
-    ctx.lineWidth = Math.max(1, radius * 0.16)
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawLives(engine, layout) {
-    const scale = layout.scale
-    const spacing = 23 * scale
-    const centerX = this.width - 45 * scale
-    const y = layout.statsY + 64 * scale
-    const lives = typeof engine.lives === 'number' ? engine.lives : 3
-    for (let index = 0; index < 3; index += 1) {
-      this.drawLifeEgg(centerX + (index - 1) * spacing, y, scale, index < lives)
-    }
-  }
-
-  drawLifeEgg(x, y, scale, active) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.fillStyle = active ? COLORS.cream : 'rgba(255, 241, 210, 0.35)'
-    ctx.strokeStyle = active ? COLORS.ink : 'rgba(23, 21, 18, 0.45)'
-    ctx.lineWidth = 2 * scale
-    ctx.beginPath()
-    ctx.ellipse(0, 0, 7.5 * scale, 10.5 * scale, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    if (active) {
-      ctx.fillStyle = COLORS.yellow
-      ctx.beginPath()
-      ctx.arc(-2 * scale, 2 * scale, 1.8 * scale, 0, Math.PI * 2)
-      ctx.fill()
-    } else {
-      ctx.beginPath()
-      ctx.moveTo(-6 * scale, -1 * scale)
-      ctx.lineTo(-2 * scale, 2 * scale)
-      ctx.lineTo(1 * scale, -2 * scale)
-      ctx.lineTo(6 * scale, 1 * scale)
-      ctx.stroke()
-    }
-    ctx.restore()
-  }
-
-  drawCompactStatCard(x, y, width, item, uiScale) {
-    const ctx = this.ctx
-    const height = 42 * uiScale
-    const popScale = 1 + (item.pop || 0) * 0.28
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetY = 2.5 * uiScale
-    ctx.shadowBlur = 0
-    roundedRect(ctx, x, y, width, height, 8 * uiScale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 2.2 * uiScale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.textAlign = 'center'
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `800 ${10 * uiScale}px ${BODY_FONT}`
-    ctx.fillText(item.label, x + width / 2, y + 13 * uiScale)
-    ctx.fillStyle = item.color
-    const valueSize = item.label === 'TIME' ? 16 : 19
-    ctx.font = `900 ${Math.round(valueSize * popScale * uiScale)}px ${BODY_FONT}`
-    ctx.fillText(item.value, x + width / 2, y + 34 * uiScale, width - 5 * uiScale)
-    ctx.restore()
-  }
-
-  drawGameBadge(layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const width = 88 * scale
-    const height = 23 * scale
-    const x = this.width / 2 - width / 2
-    const y = this.safeTop + 7 * scale
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 9 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.lineWidth = 2.2 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `800 ${12 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('BIRD CLUB', this.width / 2, y + height / 2 + 0.5 * scale)
-    this.drawAccentTicks(x - 8 * scale, y + height / 2, -1, scale * 0.7)
-    this.drawAccentTicks(x + width + 8 * scale, y + height / 2, 1, scale * 0.7)
-    ctx.restore()
-  }
-
-  drawTitle(layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const gap = 10 * scale
-    let fontSize = 60 * scale
-    ctx.save()
-    ctx.textBaseline = 'alphabetic'
-    ctx.lineJoin = 'round'
-    ctx.textAlign = 'left'
-    ctx.font = `900 ${fontSize}px ${BRAND_FONT}`
-    let birdyWidth = ctx.measureText('BIRDY').width
-    let hopWidth = ctx.measureText('HOP').width
-    const maxWidth = this.width - 94 * scale
-    if (birdyWidth + gap + hopWidth > maxWidth) {
-      fontSize *= maxWidth / (birdyWidth + gap + hopWidth)
-      ctx.font = `900 ${fontSize}px ${BRAND_FONT}`
-      birdyWidth = ctx.measureText('BIRDY').width
-      hopWidth = ctx.measureText('HOP').width
-    }
-    const startX = (this.width - birdyWidth - gap - hopWidth) / 2
-    const hopX = startX + birdyWidth + gap
-    ctx.lineWidth = 5.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.fillStyle = COLORS.yellow
-    ctx.strokeText('BIRDY', startX, layout.titleY)
-    ctx.fillText('BIRDY', startX, layout.titleY)
-    ctx.fillStyle = COLORS.coral
-    ctx.strokeText('HOP', hopX, layout.titleY)
-    ctx.fillText('HOP', hopX, layout.titleY)
-
-    const oCenterX = hopX + ctx.measureText('H').width + ctx.measureText('O').width / 2
-    const oCenterY = layout.titleY - fontSize * 0.43
-    ctx.beginPath()
-    ctx.ellipse(oCenterX, oCenterY, fontSize * 0.15, fontSize * 0.25, 0, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.lineWidth = 2.5 * scale
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(oCenterX - fontSize * 0.13, oCenterY - fontSize * 0.04)
-    ctx.lineTo(oCenterX - fontSize * 0.05, oCenterY + fontSize * 0.04)
-    ctx.lineTo(oCenterX + fontSize * 0.02, oCenterY - fontSize * 0.05)
-    ctx.lineTo(oCenterX + fontSize * 0.09, oCenterY + fontSize * 0.03)
-    ctx.lineTo(oCenterX + fontSize * 0.14, oCenterY - fontSize * 0.02)
-    ctx.stroke()
-    ctx.restore()
+    HUD.activeEffect(this, engine, layout)
   }
 
   formatTime(seconds) {
@@ -749,42 +326,10 @@ class Renderer {
 
   getScorePop(engine) {
     if (engine.lastScoreElapsed < 0) return 0
+    if (!Number.isFinite(engine.lastScoreElapsed)) return 0
     const timeSinceScore = engine.elapsedSeconds - engine.lastScoreElapsed
     if (timeSinceScore > 0.35) return 0
     return Math.sin((timeSinceScore / 0.35) * Math.PI)
-  }
-
-  drawStatCard(x, y, width, height, item, uiScale) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetY = 2.5 * uiScale
-    ctx.shadowBlur = 0
-    roundedRect(ctx, x, y, width, height, 9 * uiScale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 2.4 * uiScale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.textAlign = 'center'
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `800 ${13 * uiScale}px ${BODY_FONT}`
-    ctx.fillText(item.label, x + width / 2, y + 17 * uiScale)
-    ctx.fillStyle = item.color
-    const baseSize = item.label === 'TIME' ? 22 : 25
-    const weight = item.label === 'TIME' ? '800' : '900'
-    const popScale = 1 + (item.pop || 0) * 0.35
-    ctx.font = `${weight} ${Math.round(baseSize * popScale * uiScale)}px ${BODY_FONT}`
-    ctx.fillText(item.value, x + width / 2, y + 42 * uiScale)
-    if (item.decoration === 'stars') {
-      this.drawSmallStar(x + 13 * uiScale, y + 31 * uiScale, 7 * uiScale, COLORS.coral)
-      this.drawSmallStar(x + width - 13 * uiScale, y + 31 * uiScale, 7 * uiScale, COLORS.coral)
-    } else {
-      this.drawAccentTicks(x + 12 * uiScale, y + 32 * uiScale, 1, uiScale * 0.55)
-      this.drawAccentTicks(x + width - 12 * uiScale, y + 32 * uiScale, -1, uiScale * 0.55)
-    }
-    ctx.restore()
   }
 
   drawSmallStar(x, y, radius, color) {
@@ -800,145 +345,40 @@ class Renderer {
     ctx.restore()
   }
 
-  drawAccentTicks(x, y, direction, scale) {
-    const ctx = this.ctx
-    const offset = 7 * scale
-    ctx.save()
-    ctx.beginPath()
-    ctx.moveTo(x, y - offset)
-    ctx.lineTo(x + direction * 7 * scale, y - 12 * scale)
-    ctx.moveTo(x, y)
-    ctx.lineTo(x + direction * 9 * scale, y)
-    ctx.moveTo(x, y + offset)
-    ctx.lineTo(x + direction * 7 * scale, y + 12 * scale)
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2.5 * scale
-    ctx.lineCap = 'round'
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawCircleButton(x, y, radius, icon, enabled) {
-    const ctx = this.ctx
-    const scale = radius / 20
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetY = 3 * scale
-    ctx.shadowBlur = 0
-    ctx.beginPath()
-    ctx.arc(x, y, radius, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 2.6 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.strokeStyle = enabled ? COLORS.ink : '#928574'
-    ctx.fillStyle = enabled ? COLORS.ink : '#928574'
-    ctx.lineWidth = 3 * scale
-    ctx.lineCap = 'round'
-
-    if (icon === 'settings') {
-      ctx.beginPath()
-      ctx.arc(x, y, 6 * scale, 0, Math.PI * 2)
-      ctx.stroke()
-      for (let tooth = 0; tooth < 8; tooth += 1) {
-        const angle = tooth * Math.PI / 4
-        const inner = 8 * scale
-        const outer = 11 * scale
-        ctx.beginPath()
-        ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner)
-        ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer)
-        ctx.stroke()
-      }
-    } else if (icon === 'music') {
-      ctx.beginPath()
-      ctx.moveTo(x + 4 * scale, y + 4 * scale)
-      ctx.lineTo(x + 4 * scale, y - 10 * scale)
-      ctx.lineTo(x + 10 * scale, y - 6 * scale)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.ellipse(x - scale, y + 5 * scale, 6 * scale, 4.5 * scale, -0.45, 0, Math.PI * 2)
-      ctx.fill()
-    } else if (icon === 'shop') {
-      roundedRect(ctx, x - 9 * scale, y - 5 * scale, 18 * scale, 14 * scale, 2 * scale)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.arc(x, y - 5 * scale, 5 * scale, Math.PI, 0)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(x - 5 * scale, y - 5 * scale)
-      ctx.lineTo(x - 5 * scale, y + 9 * scale)
-      ctx.moveTo(x + 5 * scale, y - 5 * scale)
-      ctx.lineTo(x + 5 * scale, y + 9 * scale)
-      ctx.stroke()
-    } else if (icon === 'pause') {
-      ctx.fillRect(x - 6 * scale, y - 8 * scale, 4 * scale, 16 * scale)
-      ctx.fillRect(x + 3 * scale, y - 8 * scale, 4 * scale, 16 * scale)
-    } else {
-      ctx.beginPath()
-      ctx.moveTo(x - 8 * scale, y - 4 * scale)
-      ctx.lineTo(x - 3 * scale, y - 4 * scale)
-      ctx.lineTo(x + 3 * scale, y - 9 * scale)
-      ctx.lineTo(x + 3 * scale, y + 9 * scale)
-      ctx.lineTo(x - 3 * scale, y + 4 * scale)
-      ctx.lineTo(x - 8 * scale, y + 4 * scale)
-      ctx.closePath()
-      ctx.fill()
-      if (enabled) {
-        ctx.beginPath()
-        ctx.arc(x + 4 * scale, y, 7 * scale, -0.8, 0.8)
-        ctx.stroke()
-      } else {
-        ctx.beginPath()
-        ctx.moveTo(x - 10 * scale, y - 10 * scale)
-        ctx.lineTo(x + 10 * scale, y + 10 * scale)
-        ctx.stroke()
-      }
-    }
-    ctx.restore()
-  }
-
   drawPlayField(engine, layout, settings) {
-    const ctx = this.ctx
+    const {ctx,width,height} = this
     const scale = layout.scale
-    const x = layout.fullscreen ? 0 : 15 * scale
-    const y = layout.playTop
-    const width = layout.fullscreen ? this.width : this.width - x * 2
-    const height = layout.playBottom - layout.playTop
     ctx.save()
-    if (layout.fullscreen) {
-      ctx.beginPath()
-      ctx.rect(x, y, width, height)
-    } else {
-      roundedRect(ctx, x, y, width, height, 28 * scale)
-    }
-    ctx.clip()
-    const field = { x, y, width, height }
-    const ready = engine.state === GAME_STATE.READY
-    const t = ready ? this.menuTime : engine.elapsedSeconds
+    const field = { x:0, y:0, width, height }
+    const t = engine.elapsedSeconds
     const space = engine.level && engine.level !== 'cloud'
     const blend = engine.transitionRemaining ? 1 - engine.transitionRemaining / SPACE.transition : 0
     const ease = blend * blend * (3 - 2 * blend)
     if (space) {
       biomes.scene(ctx, width, height, engine.level, t, this, engine.meteorGates)
     } else {
-      scenery.sky(ctx, field, t, ready)
+      scenery.sky(ctx, field, t, false)
+      if (this.sprites.archipelago) {
+        // Keep the horizon below the flying lane. The scrolling clouds move
+        // independently of the fixed scenery and the collidable foreground.
+        ctx.save()
+        ctx.globalAlpha = 0.64
+        ctx.drawImage(this.sprites.archipelago,0,0,width,height*1.31)
+        ctx.restore()
+      }
       this.clouds.forEach((cloud) => {
         const p = this.getCloudPosition(cloud, field, t, scale)
         this.drawCloud(p.x, p.y, cloud.scale * scale, cloud.alpha * 0.73)
       })
       this.drawBottomClouds(layout)
     }
-    if (!ready) {
-      for (const pickup of engine.pickups || []) {
-        if (pickup.x < width + 42) this.drawPickup(pickup, layout, t, engine.config)
-      }
-      for (const obstacle of engine.obstacles) {
-        if (obstacle.x < width + 48) this.drawObstacle(obstacle, layout, t)
-      }
-      for (const trap of engine.traps || []) this.drawTrap(trap, layout, t)
+    for (const pickup of engine.pickups || []) {
+      if (pickup.x < width + 42) this.drawPickup(pickup, layout, t, engine.config)
     }
+    for (const obstacle of engine.obstacles) {
+      if (obstacle.x < width + 48) this.drawObstacle(obstacle, layout, t)
+    }
+    for (const trap of engine.traps || []) this.drawTrap(trap, layout, t)
     if (blend) {
       ctx.save()
       ctx.globalAlpha = ease
@@ -946,18 +386,7 @@ class Renderer {
       biomes.scene(ctx, width, height, engine.destination || 'space', t, this)
       ctx.restore()
     }
-    if (ready) {
-      const bx = this.width / 2
-      const by = y + height * 0.276 + Math.sin(t * 3) * 5 * scale
-      const heroScale = Math.min(2.45 * scale, height / 285)
-      for (let i = 0; i < 5; i++) {
-        const a = 2 * Math.PI * i / 5 + 0.3
-        scenery.sparkle(ctx, bx + Math.cos(a) * 58 * heroScale, by + Math.sin(a) * 35 * heroScale,
-          (6 + 2 * Math.sin(t * 3 + i)) * scale, '#fff9d8')
-      }
-      this.drawBird({ x: bx, y: by, rotation: -0.08 + Math.sin(t * 3) * 0.04 }, t % 1.05, 0,
-        GAME_STATE.READY, heroScale, settings.selectedSkin)
-    } else if (engine.state === GAME_STATE.REVIVING ||
+    if (engine.state === GAME_STATE.REVIVING ||
         (engine.state === GAME_STATE.PAUSED && engine.resumeState === GAME_STATE.REVIVING)) {
       this.drawReviveAnimation(engine, layout, settings.selectedSkin)
     } else {
@@ -969,15 +398,6 @@ class Renderer {
         getBirdRadiusMultiplier(engine.activeEffects, engine.config), settings.selectedSkin)
     }
     ctx.restore()
-
-    if (!layout.fullscreen) {
-      ctx.save()
-      roundedRect(ctx, x, y, width, height, 28 * scale)
-      ctx.lineWidth = 3.4 * scale
-      ctx.strokeStyle = COLORS.ink
-      ctx.stroke()
-      ctx.restore()
-    }
   }
 
   getCloudPosition(cloud, field, elapsedSeconds, uiScale) {
@@ -1008,16 +428,9 @@ class Renderer {
     ctx.bezierCurveTo(31, -2, 36, 9, 29, 16)
     ctx.quadraticCurveTo(0, 23, -31, 14)
     ctx.closePath()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 4
-    ctx.shadowOffsetY = 5
-    ctx.shadowBlur = 0
-    ctx.fillStyle = COLORS.white
+    ctx.fillStyle = kit.gradient(ctx,-18,39,'#ffffff','#f8ffff','#bbe6f6')
     ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 2.6
-    ctx.strokeStyle = '#369dc7'
-    ctx.stroke()
+    kit.oval(ctx, -1,14,39,3,'#fffafa70')
     ctx.restore()
   }
 
@@ -1027,8 +440,8 @@ class Renderer {
     const scale = layout.scale
     const edge = layout.fullscreen ? 0 : 15 * scale
     ctx.save()
-    ctx.fillStyle = COLORS.white
-    ctx.strokeStyle = COLORS.ink
+    ctx.fillStyle = kit.gradient(ctx,y-60*scale,60*scale,'#fffef3','#cdefff')
+    ctx.strokeStyle = 'rgba(255,255,255,0.73)'
     ctx.lineWidth = 2.8 * scale
     ctx.beginPath()
     ctx.moveTo(edge, y)
@@ -1921,13 +1334,24 @@ class Renderer {
     const solidRects = getObstacleSolidRects(obstacle, { top: layout.playTop, bottom: layout.playBottom })
     const topRects = solidRects.filter((rect) => rect.section === 'top')
     const bottomRects = solidRects.filter((rect) => rect.section === 'bottom')
+    const body=ctx.createLinearGradient && ctx.createLinearGradient(obstacle.x,0,obstacle.x+obstacle.width,0)
+    if (body && body.addColorStop) {
+      for (const [at,color] of [[0,'#35a99b'],[0.18,'#cffe97'],[0.4,'#83eb88'],[0.78,'#45c879'],[1,'#228591']]) {
+        body.addColorStop(at,color)
+      }
+    }
+    const rim=(y)=>{
+      const x=obstacle.x-capOverhang,w=obstacle.width+2*capOverhang
+      kit.box(ctx,x,y,w,capHeight,7*scale,kit.gradient(ctx,y,capHeight,'#ffb465','#ff6a47','#d94449'),COLORS.ink,2.6*scale)
+      ctx.shadowColor='transparent'
+      kit.box(ctx,x+5*scale,y+3*scale,w-10*scale,2.5*scale,1.25*scale,'#fff0a2')
+      for(const px of [x+7*scale,x+w-7*scale]) kit.oval(ctx,px,y+12*scale,2.5*scale,2.5*scale,'#ffdf77','#b93a31',scale)
+    }
     const drawBody = (rect) => {
-      ctx.fillStyle = COLORS.mint
+      ctx.fillStyle = body && body.addColorStop ? body : COLORS.mint
       ctx.fillRect(rect.x, rect.y, rect.width, rect.height)
       ctx.shadowColor = 'transparent'
-      ctx.fillStyle = '#5dbba0'
-      ctx.fillRect(rect.x + rect.width - 11, rect.y, 11, rect.height)
-      ctx.fillStyle = '#ccf2bf'
+      ctx.fillStyle = '#efffcd91'
       ctx.fillRect(rect.x + 3, rect.y, 5, rect.height)
       ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
       ctx.strokeStyle = 'rgba(255,255,255,0.28)'
@@ -1950,19 +1374,13 @@ class Renderer {
     ctx.shadowBlur = 0
     if (topRects.length) {
       topRects.forEach(drawBody)
-      roundedRect(ctx, obstacle.x - capOverhang, gapTop - capHeight, obstacle.width + capOverhang * 2, capHeight, 7 * scale)
-      ctx.fillStyle = COLORS.coral
-      ctx.fill()
-      ctx.stroke()
+      rim(gapTop - capHeight)
       const closest = topRects.at(-1)
       this.drawObstacleDecoration(obstacle, layout, 'top', closest.y, closest.y + closest.height - capHeight, elapsedSeconds)
     }
     if (bottomRects.length) {
       bottomRects.forEach(drawBody)
-      roundedRect(ctx, obstacle.x - capOverhang, gapBottom, obstacle.width + capOverhang * 2, capHeight, 7 * scale)
-      ctx.fillStyle = COLORS.coral
-      ctx.fill()
-      ctx.stroke()
+      rim(gapBottom)
       const closest = bottomRects[0]
       this.drawObstacleDecoration(obstacle, layout, 'bottom', closest.y + capHeight, closest.y + closest.height, elapsedSeconds)
     }
@@ -2141,6 +1559,17 @@ class Renderer {
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
     const wingFrame = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed)
+    if (state === GAME_STATE.READY && scale >= 1.3) {
+      ctx.rotate(bird.rotation)
+      ctx.save()
+      ctx.scale(76/120,76/120)
+      ctx.translate(-60,-60)
+      this.flock.draw(skin.id,wingFrame)
+      ctx.restore()
+      art.expression(ctx,skin.id,this.menuTime,state)
+      ctx.restore()
+      return
+    }
 
     if (state !== GAME_STATE.READY && !skinSprite) {
       ctx.save()
@@ -2435,126 +1864,15 @@ class Renderer {
     ctx.restore()
   }
 
-  drawReady(layout, settings) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const centerX = this.width / 2
-    const playHeight = layout.playBottom - layout.playTop
-    const buttonY = layout.playTop + playHeight * 0.57
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(centerX, buttonY, (50 + 2.4 * Math.sin(this.menuTime * 3)) * scale, 0, Math.PI * 2)
-    ctx.strokeStyle = '#fffbdfa8'
-    ctx.lineWidth = 3 * scale
-    ctx.stroke()
-    ctx.restore()
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 5 * scale
-    ctx.shadowOffsetY = 7 * scale
-    ctx.shadowBlur = 0
-    ctx.beginPath()
-    ctx.arc(centerX, buttonY, 45 * scale, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 3.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.coral
-    ctx.beginPath()
-    ctx.moveTo(centerX - 12 * scale, buttonY - 23 * scale)
-    ctx.lineTo(centerX + 23 * scale, buttonY)
-    ctx.lineTo(centerX - 12 * scale, buttonY + 23 * scale)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = COLORS.white
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 4.5 * scale
-    ctx.font = `900 ${19 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.lineJoin = 'round'
-    ctx.strokeText('点击屏幕开始', centerX, buttonY + 74 * scale)
-    ctx.fillText('点击屏幕开始', centerX, buttonY + 74 * scale)
-    ctx.restore()
-    const edge = 15 * scale
-    this.addTarget('start', { x: edge, y: layout.playTop, width: this.width - edge * 2, height: layout.playBottom - layout.playTop })
-    Panels.toolbar(this, layout, settings || {})
+  drawReady(layout, settings = {}) {
+    Lobby.start(this, layout, settings)
     if (settings && settings.clubTab) Panels.club(this, settings)
     else if (settings && settings.shopOpen) this.drawShopPanel(layout, settings)
     else if (settings && settings.settingsOpen) this.drawSettingsPanel(layout, settings)
   }
 
   drawSettingsPanel(layout, settings) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const panelWidth = Math.min(this.width - 44 * scale, 302 * scale)
-    const panelHeight = 262 * scale
-    const panelX = (this.width - panelWidth) / 2
-    const panelY = Math.max(layout.playTop + 24 * scale, this.height * 0.27)
-    const rowHeight = 48 * scale
-
-    ctx.save()
-    ctx.fillStyle = 'rgba(23, 21, 18, 0.26)'
-    ctx.fillRect(0, 0, this.width, this.height)
-    ctx.restore()
-    this.addTarget('settings-dismiss', { x: 0, y: 0, width: this.width, height: this.height })
-
-    this.drawPanel(panelX, panelY, panelWidth, panelHeight, scale)
-    ctx.save()
-    ctx.fillStyle = COLORS.ink
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.font = `900 ${20 * scale}px ${BODY_FONT}`
-    ctx.fillText('设置', panelX + 22 * scale, panelY + 30 * scale)
-    ctx.font = `900 ${15 * scale}px ${BODY_FONT}`
-    ctx.fillText('音效', panelX + 58 * scale, panelY + 78 * scale)
-    ctx.fillText('音乐', panelX + 58 * scale, panelY + 174 * scale)
-    this.drawCircleButton(panelX + 30 * scale, panelY + 174 * scale, 15 * scale, 'music', settings.musicEnabled)
-    ctx.fillText('震动', panelX + 58 * scale, panelY + 126 * scale)
-    ctx.restore()
-
-    this.drawCircleButton(panelX + 30 * scale, panelY + 78 * scale, 15 * scale, 'sound', settings.soundEnabled)
-    this.drawVibrationIcon(panelX + 30 * scale, panelY + 126 * scale, 15 * scale, settings.vibrationEnabled)
-    this.drawSettingsToggle(panelX + panelWidth - 88 * scale, panelY + 78 * scale, settings.soundEnabled, scale)
-    this.drawSettingsToggle(panelX + panelWidth - 88 * scale, panelY + 174 * scale, settings.musicEnabled, scale)
-    this.drawSettingsToggle(panelX + panelWidth - 88 * scale, panelY + 126 * scale, settings.vibrationEnabled, scale)
-
-    const closeWidth = 82 * scale
-    const closeHeight = 32 * scale
-    const closeX = panelX + panelWidth - closeWidth - 18 * scale
-    const closeY = panelY + panelHeight - closeHeight - 16 * scale
-    roundedRect(ctx, closeX, closeY, closeWidth, closeHeight, 8 * scale)
-    ctx.fillStyle = COLORS.coral
-    ctx.fill()
-    ctx.lineWidth = 2.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.save()
-    ctx.fillStyle = COLORS.white
-    ctx.font = `900 ${12 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('关闭', closeX + closeWidth / 2, closeY + closeHeight / 2)
-    ctx.restore()
-
-    this.addTarget('settings-sound', {
-      x: panelX + 14 * scale,
-      y: panelY + 53 * scale,
-      width: panelWidth - 28 * scale,
-      height: rowHeight
-    })
-    this.addTarget('settings-vibration', {
-      x: panelX + 14 * scale,
-      y: panelY + 101 * scale,
-      width: panelWidth - 28 * scale,
-      height: rowHeight
-    })
-    this.addTarget('settings-music', {
-      x: panelX + 14 * scale, y: panelY + 149 * scale, width: panelWidth - 28 * scale, height: rowHeight
-    })
-    this.addTarget('settings-close', { x: closeX - 6 * scale, y: closeY - 6 * scale, width: closeWidth + 12 * scale, height: closeHeight + 12 * scale })
+    Panels.settings(this, settings)
   }
 
   drawShopPanel(layout, settings) {
@@ -2567,276 +1885,12 @@ class Renderer {
     this.drawBird(bird, age, 0, GAME_STATE.READY, radius / 23, skin.id)
   }
 
-  drawSettingsToggle(x, y, enabled, scale) {
-    const ctx = this.ctx
-    const width = 62 * scale
-    const height = 26 * scale
-    roundedRect(ctx, x, y - height / 2, width, height, height / 2)
-    ctx.fillStyle = enabled ? COLORS.green : '#b9a995'
-    ctx.fill()
-    ctx.lineWidth = 2 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.white
-    ctx.beginPath()
-    ctx.arc(x + (enabled ? width - height / 2 : height / 2), y, 8 * scale, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
+  drawPaused(layout, engine = {}) {
+    Panels.paused(this, engine)
   }
 
-  drawVibrationIcon(x, y, radius, enabled) {
-    const ctx = this.ctx
-    const scale = radius / 15
-    ctx.save()
-    ctx.strokeStyle = enabled ? COLORS.ink : '#928574'
-    ctx.lineWidth = 2.3 * scale
-    ctx.lineCap = 'round'
-    roundedRect(ctx, x - 5 * scale, y - 9 * scale, 10 * scale, 18 * scale, 3 * scale)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(x - 10 * scale, y - 6 * scale)
-    ctx.lineTo(x - 13 * scale, y - 3 * scale)
-    ctx.moveTo(x - 10 * scale, y + 6 * scale)
-    ctx.lineTo(x - 13 * scale, y + 3 * scale)
-    ctx.moveTo(x + 10 * scale, y - 6 * scale)
-    ctx.lineTo(x + 13 * scale, y - 3 * scale)
-    ctx.moveTo(x + 10 * scale, y + 6 * scale)
-    ctx.lineTo(x + 13 * scale, y + 3 * scale)
-    ctx.stroke()
-    if (!enabled) {
-      ctx.beginPath()
-      ctx.moveTo(x - 12 * scale, y - 12 * scale)
-      ctx.lineTo(x + 12 * scale, y + 12 * scale)
-      ctx.stroke()
-    }
-    ctx.restore()
-  }
-
-  drawPanel(x, y, width, height, scale) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 4 * scale
-    ctx.shadowOffsetY = 7 * scale
-    ctx.shadowBlur = 0
-    roundedRect(ctx, x, y, width, height, 12 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 3.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawPaused(layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const playHeight = layout.playBottom - layout.playTop
-    const panelWidth = Math.min(this.width - 54 * scale, 192 * scale)
-    const panelHeight = Math.min(playHeight - 24 * scale, 210 * scale)
-    const panel = {
-      x: this.width / 2 - panelWidth / 2,
-      y: layout.playTop + Math.max(12 * scale, (playHeight - panelHeight) * 0.5),
-      width: panelWidth,
-      height: panelHeight
-    }
-    this.drawPanel(panel.x, panel.y, panel.width, panel.height, scale)
-    ctx.save()
-    ctx.textAlign = 'center'
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `900 ${27 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText('PAUSED', this.width / 2, panel.y + 39 * scale)
-    const resume = { x: this.width / 2 - 39 * scale, y: panel.y + 49 * scale, width: 78 * scale, height: 78 * scale }
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 4 * scale
-    ctx.shadowOffsetY = 6 * scale
-    ctx.beginPath()
-    ctx.arc(this.width / 2, panel.y + 88 * scale, 36 * scale, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.coral
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 3.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.cream
-    ctx.beginPath()
-    ctx.moveTo(this.width / 2 - 9 * scale, panel.y + 69 * scale)
-    ctx.lineTo(this.width / 2 + 19 * scale, panel.y + 88 * scale)
-    ctx.lineTo(this.width / 2 - 9 * scale, panel.y + 107 * scale)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.font = `800 ${19 * scale}px ${BODY_FONT}`
-    ctx.fillStyle = COLORS.ink
-    ctx.textAlign = 'left'
-    ctx.fillText('RESTART', panel.x + 62 * scale, panel.y + 151 * scale)
-    ctx.fillText('HOME', panel.x + 62 * scale, panel.y + 190 * scale)
-    this.drawRestartIcon(panel.x + 40 * scale, panel.y + 145 * scale, 13 * scale)
-    this.drawHomeIcon(panel.x + 40 * scale, panel.y + 184 * scale, 13 * scale)
-    ctx.restore()
-    this.addTarget('resume', resume)
-    this.addTarget('restart', { x: panel.x + 14 * scale, y: panel.y + 127 * scale, width: panel.width - 28 * scale, height: 39 * scale })
-    this.addTarget('home', { x: panel.x + 14 * scale, y: panel.y + 168 * scale, width: panel.width - 28 * scale, height: 38 * scale })
-  }
-
-  drawGameOver(engine, layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const playHeight = layout.playBottom - layout.playTop
-    const panelWidth = Math.min(this.width - 44 * scale, 238 * scale)
-    const panelHeight = Math.min(playHeight - 24 * scale, 286 * scale)
-    const panel = {
-      x: this.width / 2 - panelWidth / 2,
-      y: layout.playTop + Math.max(12 * scale, (playHeight - panelHeight) * 0.5),
-      width: panelWidth,
-      height: panelHeight
-    }
-    this.drawPanel(panel.x, panel.y, panel.width, panel.height, scale)
-    ctx.save()
-    ctx.textAlign = 'center'
-    const isNewBest = engine.newBest === true
-    ctx.fillStyle = isNewBest ? COLORS.coral : COLORS.ink
-    ctx.font = `900 ${24 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText(engine.practice ? '练习结束' : isNewBest ? 'NEW BEST!' : 'GAME OVER', this.width / 2, panel.y + 39 * scale)
-    if (isNewBest) {
-      this.drawSmallStar(panel.x + 20 * scale, panel.y + 32 * scale, 8 * scale, COLORS.yellow)
-      this.drawSmallStar(panel.x + panel.width - 20 * scale, panel.y + 32 * scale, 8 * scale, COLORS.yellow)
-    }
-    ctx.fillStyle = COLORS.coral
-    ctx.font = `900 ${64 * scale}px ${DISPLAY_FONT}`
-    ctx.fillText(String(engine.practice ? engine.score-worlds[engine.level].mark : engine.score), this.width / 2, panel.y + 105 * scale, panel.width - 76 * scale)
-    this.drawAccentTicks(panel.x + 31 * scale, panel.y + 78 * scale, 1, scale * 0.72)
-    this.drawAccentTicks(panel.x + panel.width - 31 * scale, panel.y + 78 * scale, -1, scale * 0.72)
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2 * scale
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(panel.x + 20 * scale, panel.y + 121 * scale)
-    ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 121 * scale)
-    ctx.stroke()
-    if (engine.practice) {
-      Panels.label(ctx,worlds[engine.level].title,this.width/2,panel.y+143*scale,18*scale)
-      Panels.label(ctx,'本局不计入金币和纪录',this.width/2,panel.y+171*scale,14*scale)
-    } else {
-      this.drawCoinSummaryRow(panel, panel.y + 145 * scale, 'RUN', engine.runCoins || 0, scale)
-      this.drawCoinSummaryRow(panel, panel.y + 174 * scale, 'TOTAL', engine.totalCoins || 0, scale)
-    }
-    ctx.beginPath()
-    ctx.moveTo(panel.x + 20 * scale, panel.y + 195 * scale)
-    ctx.lineTo(panel.x + panel.width - 20 * scale, panel.y + 195 * scale)
-    ctx.stroke()
-    const replayX = this.width / 2 + (engine.practice ? 39 : 0) * scale
-    const replayY = panel.y + 239 * scale
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 4 * scale
-    ctx.shadowOffsetY = 6 * scale
-    ctx.beginPath()
-    ctx.arc(replayX, replayY, 34 * scale, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.coral
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.lineWidth = 3.5 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    this.drawRestartIcon(replayX, replayY, 18 * scale, COLORS.cream)
-    const homeX = this.width / 2 - (engine.practice ? 40 : 73) * scale
-    ctx.beginPath()
-    ctx.arc(homeX, replayY, 27 * scale, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.stroke()
-    this.drawHomeIcon(homeX, replayY, 14 * scale)
-    this.addTarget('home', { x: homeX-31*scale, y:replayY-31*scale, width:62*scale, height:62*scale })
-    this.addTarget('replay', { x:replayX-38*scale, y:replayY-38*scale, width:76*scale,height:76*scale })
-    if (engine.practice) {
-      ctx.restore()
-      return
-    }
-    const shareX = this.width / 2 + 73 * scale
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 3 * scale
-    ctx.shadowOffsetY = 5 * scale
-    ctx.beginPath()
-    ctx.arc(shareX, replayY, 27 * scale, 0, Math.PI * 2)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.shadowColor = 'transparent'
-    ctx.stroke()
-    this.drawShareIcon(shareX, replayY)
-    ctx.restore()
-    this.addTarget('share', { x: shareX - 31 * scale, y: replayY - 31 * scale, width: 62 * scale, height: 62 * scale })
-  }
-
-  drawCoinSummaryRow(panel, y, label, value, scale) {
-    const ctx = this.ctx
-    this.drawMiniCoin(panel.x + 29 * scale, y - 5 * scale, 7 * scale)
-    ctx.fillStyle = COLORS.ink
-    ctx.font = `800 ${13 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillText(label, panel.x + 43 * scale, y)
-    ctx.font = `900 ${17 * scale}px ${BODY_FONT}`
-    ctx.textAlign = 'right'
-    ctx.fillText(String(value), panel.x + panel.width - 22 * scale, y)
-  }
-
-  drawRestartIcon(x, y, radius, color) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.strokeStyle = color || COLORS.ink
-    ctx.fillStyle = color || COLORS.ink
-    ctx.lineWidth = 4
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.arc(x, y, radius, -0.9, Math.PI * 1.45)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(x - radius + 1, y - radius * 0.2)
-    ctx.lineTo(x - radius - 3, y - radius * 0.8)
-    ctx.lineTo(x - radius * 0.35, y - radius * 0.62)
-    ctx.closePath()
-    ctx.fill()
-    ctx.restore()
-  }
-
-  drawHomeIcon(x, y, radius) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 4
-    ctx.lineJoin = 'round'
-    ctx.beginPath()
-    ctx.moveTo(x - radius, y)
-    ctx.lineTo(x, y - radius)
-    ctx.lineTo(x + radius, y)
-    ctx.moveTo(x - radius * 0.7, y - 2)
-    ctx.lineTo(x - radius * 0.7, y + radius)
-    ctx.lineTo(x + radius * 0.7, y + radius)
-    ctx.lineTo(x + radius * 0.7, y - 2)
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawShareIcon(x, y) {
-    const ctx = this.ctx
-    const points = [[x - 12, y + 4], [x + 11, y - 10], [x + 11, y + 13]]
-    ctx.save()
-    ctx.strokeStyle = COLORS.ink
-    ctx.fillStyle = COLORS.ink
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.moveTo(points[0][0], points[0][1])
-    ctx.lineTo(points[1][0], points[1][1])
-    ctx.moveTo(points[0][0], points[0][1])
-    ctx.lineTo(points[2][0], points[2][1])
-    ctx.stroke()
-    points.forEach((point) => {
-      ctx.beginPath()
-      ctx.arc(point[0], point[1], 5, 0, Math.PI * 2)
-      ctx.fill()
-    })
-    ctx.restore()
+  drawGameOver(engine, layout, ui = {}) {
+    Panels.result(this, engine, ui)
   }
 }
 

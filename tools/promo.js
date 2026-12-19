@@ -8,7 +8,7 @@ const {renderDevice} = require('./review')
 const {seeded} = require('./balance')
 const Game = require('../game/engine')
 const {stages} = require('../game/worlds')
-const {label,box} = require('../game/panels')
+const {label,box,ink} = require('../game/ui-kit')
 const {SKIN_DEFINITIONS} = require('../game/skins')
 const card = require('../game/share-card')
 
@@ -21,6 +21,7 @@ async function promo() {
   const ctx = canvas.getContext('2d')
   ctx.scale(2,2)
   renderer.ctx = ctx
+  renderer.flock = require('../game/plumage')(ctx)
   const engine = new Game({bestScore:687,random:seeded(187)})
   engine.level = 'space'
   engine.score = 185
@@ -70,26 +71,25 @@ async function promo() {
       }
       renderer.render(engine,{selectedSkin:skins[index],soundEnabled:true})
       const y = h-104+Math.max(0,1-f/14)**2*106
-      box(ctx,26,y,308,77,18,'#fff4dc')
+      box(ctx,26,y,308,77,18,'#f3fcff',ink,2.5)
       box(ctx,39,y+14,49,49,11,stage.accent,null)
       label(ctx,'0'+(index+1),64,y+39,20,'white')
       label(ctx,stage.title,103,y+26,19,stage.accent,'left')
       label(ctx,stage.hint,103,y+52,14,'#302140','left',211)
       slide(f,90)
     } else {
-      ctx.fillStyle = '#ffedc6'
-      ctx.fillRect(0,0,w,h)
-      label(ctx,'BIRDY HOP',180,54,40)
-      label(ctx,'收集 18 款小鸟，探索 5 条航线',180,99,18,'#116e59')
+      ctx.drawImage(renderer.sprites.archipelago,0,0,w,h)
+      ctx.drawImage(renderer.sprites.title,103,2,154,81)
+      label(ctx,'收集 18 款小鸟，探索 5 条航线',180,99,18,'white','center',325,ink,3.5)
       renderer.menuTime = t
       for (const [i,skin] of SKIN_DEFINITIONS.entries()) {
         const x = 72+i%3*108, y = 157+Math.floor(i/3)*76
         const age = (frame-510-i*0.6)/30
         const k = Math.min(1,Math.max(0,age*4))
-        box(ctx,x-49,y-34,98,68,12,['#ffd7c4','#c9ecde','#d7dcff'][(i+Math.floor(i/3))%3],null)
+        box(ctx,x-49,y-34,98,68,12,['#ffd7c4','#c9ecde','#d7dcff'][(i+Math.floor(i/3))%3],ink,1.5)
         renderer.drawBird({x,y:y+4*Math.sin(6*age),rotation:0},Math.max(0,age)%0.72,0,'READY',1.08*k,skin.id)
       }
-      label(ctx,'轻点拍翅，下一站见！',180,608,19)
+      label(ctx,'轻点拍翅，下一站见！',180,608,19,ink)
       slide(frame-510,90)
     }
     if (!processVideo.stdin.write(canvas.data())) await once(processVideo.stdin,'drain')

@@ -19,10 +19,10 @@ const itemNames = {
   portal:'安全传送', 'rainbow-ring':'过关加币', 'lucky-chest':'幸运宝箱', 'victory-crown':'得分 +3  金币 +6'
 }
 const grades = [
-  { title:'普通', color:'#236e70', paper:'#cef1e4' },
-  { title:'稀有', color:'#2661a6', paper:'#d4eeff' },
-  { title:'史诗', color:'#78419a', paper:'#ebd8ff' },
-  { title:'传说', color:'#93430c', paper:'#ffe29e' }
+  { title:'普通', stars:1, color:'#236e70', paper:'#cef1e4' },
+  { title:'稀有', stars:2, color:'#2661a6', paper:'#d4eeff' },
+  { title:'史诗', stars:3, color:'#78419a', paper:'#ebd8ff' },
+  { title:'传说', stars:4, color:'#93430c', paper:'#ffe29e' }
 ]
 
 function grade(id) {

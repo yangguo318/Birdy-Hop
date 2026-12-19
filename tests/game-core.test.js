@@ -219,8 +219,8 @@ test('renderer draws pickups, collection burst and active magnet status', () => 
   calls.length = 0
   const gameOverLayout = renderer.getLayout(GAME_STATE.GAME_OVER)
   renderer.drawGameOver({ score: 8, bestScore: 8, runCoins: 12, totalCoins: 37 }, gameOverLayout)
-  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === 'RUN'))
-  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === 'TOTAL'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '本局金币'))
+  assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '累计金币'))
   assert.ok(calls.some(([method, value]) => method === 'fillText' && value === '37'))
   assert.ok(renderer.getTarget('replay'))
   assert.ok(renderer.getTarget('share'))

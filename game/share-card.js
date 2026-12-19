@@ -1,6 +1,6 @@
 'use strict'
 
-const { box, label } = require('./panels')
+const { box, label, symbol, gradient, ink } = require('./ui-kit')
 const { worlds } = require('./worlds')
 const { sparkle } = require('./scenery')
 
@@ -14,21 +14,23 @@ function makeCard(runtime) {
     card.width = 750
     card.height = 600
     const c = card.getContext('2d')
-    const g = c.createLinearGradient(0,0,0,600)
-    g.addColorStop(0,'#37b3ed')
-    g.addColorStop(1,'#fff1ab')
-    c.fillStyle = g
+    const art=renderer.sprites || {}
+    c.fillStyle=gradient(c,0,600,'#2f9dea','#78e4ff','#ffefbb')
     c.fillRect(0,0,750,600)
-    for (let i=0;i<21;i++) sparkle(c,(i*274)%750,(i*163)%570,7+i%5,'#fff9cc')
-    box(c,44,92,662,454,44,'#fff4d5','#251e36',7)
-    box(c,204,45,342,89,26,'#ffcb46','#251e36',7)
-    label(c,'BIRDY HOP',375,93,51)
+    if (art.archipelago) c.drawImage(art.archipelago,0,154,800,1050,0,0,750,600)
+    if (art.title) c.drawImage(art.title,196,8,358,187)
+    else label(c,'BIRDY HOP',375,97,62,'#ffde47','center',610,ink,9)
+    for (let i=0;i<13;i++) sparkle(c,((i*274)%680)+41,(i*163)%420+61,9+i%5,'#fff9cc')
+    box(c,358,239,296,171,36,'#183766df','#fff',5)
+    symbol(c,'trophy',429,282,31)
+    label(c,worlds[engine.level].title,538,283,33,'white','center',174)
+    label(c,engine.score,508,358,83,'#ffe460','center',250,ink,8)
     const artist = Object.create(renderer)
     artist.ctx = c
-    artist.drawBird({x:214,y:285,rotation:-0.12},0.11,0,'READY',4.2,runtime.runSkin || runtime.selectedSkin)
-    label(c,worlds[engine.level].title,532,216,36,'#147855')
-    label(c,engine.score,532,315,114,'#d84934','center',248)
-    label(c,'轻点拍翅，一起来挑战我的纪录！',375,436,34,'#241e36','center',598)
+    artist.flock = require('./plumage')(c)
+    artist.menuTime = 0
+    artist.drawBird({x:200,y:332,rotation:-0.12},0.11,0,'READY',3.86,runtime.runSkin || runtime.selectedSkin)
+    label(c,'轻点拍翅，来挑战我的纪录！',375,513,39,'#fff','center',660,ink,8)
     return card.toTempFilePathSync({fileType:'png'})
   } catch (_) {
     return null

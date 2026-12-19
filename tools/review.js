@@ -14,11 +14,11 @@ const { SKIN_DEFINITIONS } = require('../game/skins')
 async function renderDevice(width, height, safeTop, rightInset) {
   const canvas = createCanvas(width, height)
   const renderer = new Renderer(canvas.getContext('2d'), width, height, {
-    safeTop, rightInset, controlY: safeTop + 19
+    safeTop, rightInset, safeBottom:safeTop>30 ? 34 : 0, controlY: safeTop + 19
   })
   renderer.birdSprite = await loadImage('assets/bird-flap.png')
   for (const skin of SKIN_DEFINITIONS.slice(1)) renderer.skinSprites[skin.id] = await loadImage(skin.sprite)
-  for (const folder of ['items', 'traps', 'hazards']) {
+  for (const folder of ['items', 'traps', 'hazards','ui']) {
     for (const name of fs.readdirSync('assets/' + folder)) {
       const id = name === 'golden-egg.png' ? 'goldenEgg' : name.split('.')[0]
       renderer.sprites[id] = await loadImage('assets/' + folder + '/' + name)
@@ -30,7 +30,7 @@ async function renderDevice(width, height, safeTop, rightInset) {
 async function renderScenes(width,height,safeTop,rightInset) {
   const {canvas,renderer} = await renderDevice(width,height,safeTop,rightInset)
   const engine = new GameEngine({ bestScore: 186, totalCoins: 345, random: () => 0.52 })
-  const sheet = createCanvas(width * 4, height * 4)
+  const sheet = createCanvas(width * 4, height * 5)
   const page = sheet.getContext('2d')
   let count = 0
   const ui = {
@@ -38,7 +38,8 @@ async function renderScenes(width,height,safeTop,rightInset) {
     totalCoins: 345, selectedSkin: 'sky', ownedSkins: ['classic','sky'], menuTime: 0.11
   }
   function frame(name, options = {}) {
-    renderer.render(engine, { ...ui, ...options })
+    if (name === 'loading') renderer.renderLoading(0.72,true)
+    else renderer.render(engine, { ...ui, ...options })
     for (const { action, rect } of renderer.targets) {
       assert.ok(rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= width + 1 &&
         rect.y + rect.height <= height + 1, name + ' ' + action + ' ' + JSON.stringify(rect))
@@ -99,11 +100,30 @@ async function renderScenes(width,height,safeTop,rightInset) {
   for (const clubTab of ['daily','badges','routes','rank']) {
     frame(clubTab,{clubTab,progress:{...demo,flights:8,runs:1,coins:12,score:9},bestScore:186})
   }
-  if (width === 320) {
-    for (let k=0;k<4;k++) {
+  frame('classic',{selectedSkin:'classic',menuTime:0.04,progress:demo})
+  frame('loading')
+  frame('shop-mid',{shopOpen:true,shopPage:1,previewSkin:'royal',randomSkin:true})
+  engine.setViewport(width,0,height)
+  engine.start()
+  engine.state=GAME_STATE.GAME_OVER
+  engine.newBest=true
+  engine.score=engine.bestScore=213
+  engine.runCoins=297
+  engine.totalCoins=642
+  frame('record',{selectedSkin:'sunset'})
+  if (width === 390) {
+    const menu = createCanvas(4*width,height)
+    const film = menu.getContext('2d')
+    for (const [col,i] of [16,1,14,19].entries()) {
+      film.drawImage(sheet,i%4*width,Math.floor(i/4)*height,width,height,col*width,0,width,height)
+    }
+    fs.writeFileSync('output/review/interface.png',menu.toBuffer('image/png'))
+  }
+  if (width === 320 || width === 390) {
+    for (let k=0;k<5;k++) {
       const sample = createCanvas(4*width,height)
       sample.getContext('2d').drawImage(sheet,0,k*height,4*width,height,0,0,4*width,height)
-      fs.writeFileSync('output/review/screens-row'+k+'.png',sample.toBuffer('image/png'))
+      fs.writeFileSync('output/review/screens-'+width+'-row'+k+'.png',sample.toBuffer('image/png'))
     }
   }
   const file = 'output/review/screens-' + width + '.png'
@@ -125,11 +145,11 @@ async function flock() {
   const renderer = new Renderer(ctx, 960, 516)
   renderer.birdSprite = await loadImage('assets/bird-flap.png')
   for (const skin of SKIN_DEFINITIONS.slice(1)) renderer.skinSprites[skin.id] = await loadImage(skin.sprite)
-  const palette = ['#ffe5a2','#ffd8c4','#cceaf9','#c4eed9','#ffd6df','#dadaff']
+  const palette = ['#ffeca9','#ffdbc6','#cceaf9','#c4eed9','#ffd6df','#dadaff']
   const animate = process.argv.includes('--gif')
   const frames = []
   for (let f = 0; f < (animate ? 16 : 1); f++) {
-    ctx.fillStyle = '#ffefcd'
+    ctx.fillStyle = '#e9f7ff'
     ctx.fillRect(0,0,960,516)
     for (const [i, skin] of SKIN_DEFINITIONS.entries()) {
       const row = Math.floor(i/6)

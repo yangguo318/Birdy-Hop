@@ -6,13 +6,17 @@
 
 ## 界面预览
 
+![首页、金币商店、关卡导航和结算](output/review/interface.png)
+
+[首页改版前后对比](output/review/home-compare.png) · [分享卡预览](output/review/score-card.png)
+
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
 ### 鸟类图鉴
 
 ![18 款角色拍翅预览](output/review/flock.gif)
 
-经典黄沿用原来的三帧动画。其他 17 款按鸟种重新设计，保留原有皮肤 ID、价格和解锁记录。商店、准备、飞行、破壳复活共用同一套精灵图。点击商店头像可放大预览，开启随机装备后，每次开局从已拥有的皮肤中抽取一个。复活时保留同一款，所有皮肤共用相同的碰撞半径。
+经典黄沿用原来的三帧动画。其他 17 款按鸟种重新设计，保留原有皮肤 ID、价格和解锁记录。首页、商店大图和结算使用矢量轮廓，飞行和破壳复活使用小尺寸三帧精灵。从首页底部的商店或左上角金币入口进入，点击头像即可放大预览，开启随机装备后，每次开局从已拥有的皮肤中抽取一个。复活时保留同一款，所有皮肤共用相同的碰撞半径。
 
 ### 角色设计来源
 
@@ -103,11 +107,11 @@ npm run promo
 ```
 
 - `npm run balance` 固定种子，分别输出[普通组前 50 局](output/review/balance-50.json)及[三组共 500 局](output/review/balance-500.json)。脚本只通过点击控制小鸟。
-- `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 64 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
+- `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 80 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
 - `npm run stress` 在桌面软件画布上反复运行五关，记录重开后的堆内存和耗时。
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
-- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵、3 张陨石图和红雀图标。此命令会写入 `assets/skins`、`assets/hazards` 和 `output/review`，不会修改经典黄。
+- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、浮岛背景和标题插画。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui` 和 `output/review`，不会修改经典黄。
 - 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构
@@ -125,6 +129,10 @@ Birdy-Hop/
 │  ├─ space.js                陨石生成、通道约束与圆形碰撞
 │  ├─ worlds.js               关卡门槛、洋流、雪暴与运动约束
 │  ├─ biomes.js               深海、火山和极光场景
+│  ├─ lobby.js                首页、导航和加载动画
+│  ├─ hud.js                  飞行分数、生命、计时和效果
+│  ├─ ui-kit.js               共用的控件和矢量图标
+│  ├─ plumage.js              角色大图及离线精灵绘制
 │  ├─ panels.js               商店、航线、每日、成就与好友榜
 │  ├─ progress.js             本地日历、任务与领奖
 │  ├─ scenery.js              云层、星空和陨石绘制

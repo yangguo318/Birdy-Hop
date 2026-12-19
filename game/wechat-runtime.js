@@ -87,6 +87,8 @@ class WechatGameRuntime {
 
     this.renderer = new this.RendererClass(ctx, width, height, {
       safeTop,
+      safeBottom: windowInfo.safeArea && windowInfo.safeArea.bottom
+        ? Math.max(0, height - windowInfo.safeArea.bottom) : 0,
       rightInset,
       controlY,
       canvas,
