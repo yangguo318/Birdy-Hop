@@ -126,30 +126,38 @@ function playInstrument(kind, frequency, time, duration) {
   )
 }
 
+function playSoftKick(time, duration) {
+  if (time < 0 || time > duration) return 0
+  const frequencyStart = 112
+  const frequencyDrop = 54
+  const phase = Math.PI * 2 * (frequencyStart * time - frequencyDrop * time * time / (2 * duration))
+  return Math.sin(phase) * Math.exp(-time * 17)
+}
+
 function renderBgm() {
-  const bpm = 112
+  const bpm = 100
   const beat = 60 / bpm
   const duration = beat * 128
   const sampleCount = duration * SAMPLE_RATE
   const samples = new Float32Array(sampleCount)
   const melodySections = [
     [
-      'C5', 'E5', 'G5', null, 'G5', 'E5', 'D5', 'E5',
-      'A4', 'C5', 'E5', 'G5', 'E5', 'D5', 'C5', null,
-      'F5', 'A5', 'G5', 'E5', 'D5', 'C5', 'D5', 'E5',
-      'G5', 'A5', 'G5', 'E5', 'D5', 'C5', 'D5', null
+      'C5', 'E5', 'G5', 'E5', 'D5', 'C5', 'A4', 'G4',
+      'C5', 'D5', 'E5', 'G5', 'E5', 'D5', 'C5', null,
+      'A4', 'C5', 'E5', 'C5', 'D5', 'E5', 'G5', 'A5',
+      'G5', 'E5', 'D5', 'C5', 'D5', 'C5', null, null
     ],
     [
-      'E5', 'G5', 'A5', null, 'C6', 'A5', 'G5', 'E5',
-      'F5', 'A5', 'C6', 'A5', 'G5', 'E5', 'D5', null,
-      'A5', 'G5', 'E5', 'D5', 'E5', 'G5', 'A5', 'C6',
-      'A5', 'G5', 'E5', 'D5', 'E5', 'D5', 'C5', null
+      'E5', 'G5', 'A5', 'G5', 'F5', 'E5', 'D5', 'E5',
+      'A5', 'C6', 'A5', 'G5', 'E5', 'D5', 'C5', null,
+      'F5', 'A5', 'C6', 'A5', 'G5', 'E5', 'D5', 'C5',
+      'E5', 'G5', 'A5', 'C6', 'A5', 'G5', 'E5', null
     ],
     [
-      'G5', 'B5', 'D6', 'B5', 'A5', 'G5', 'E5', null,
+      'G5', 'B5', 'D6', 'B5', 'A5', 'G5', 'E5', 'G5',
       'C6', 'B5', 'A5', 'G5', 'E5', 'D5', 'C5', 'E5',
       'B5', 'A5', 'G5', 'E5', 'D5', 'E5', 'G5', 'A5',
-      'D6', 'B5', 'A5', 'G5', 'E5', 'D5', 'G5', null
+      'D6', 'B5', 'A5', 'G5', 'E5', 'D5', 'C5', null
     ],
     [
       'C6', 'A5', 'G5', 'E5', 'D5', 'E5', 'G5', 'A5',
@@ -158,59 +166,53 @@ function renderBgm() {
       'G5', 'E5', 'D5', 'C5', 'A4', 'C5', 'D5', null
     ]
   ]
+  const chordSections = [
+    [['C3', 'E3', 'G3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3'], ['F2', 'A2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3']],
+    [['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['A2', 'C3', 'E3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3']],
+    [['F2', 'A2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3']],
+    [['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3']]
+  ]
   const getMelodyEvent = (beatIndex) => {
     const normalized = ((beatIndex % 128) + 128) % 128
-    const eventSection = Math.floor(normalized / 32)
-    const eventIndex = normalized % 32
+    const section = Math.floor(normalized / 32)
     return {
-      note: melodySections[eventSection][eventIndex],
+      note: melodySections[section][normalized % 32],
       kind: 'piano'
     }
   }
-  const chordSections = [
-    [['C3', 'E3', 'G3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3'], ['F2', 'A2', 'C3'], ['A2', 'C3', 'E3'], ['G2', 'B2', 'D3']],
-    [['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3']],
-    [['F2', 'A2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'E3', 'G3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3']],
-    [['C3', 'E3', 'G3'], ['G2', 'B2', 'D3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['C3', 'E3', 'G3'], ['F2', 'A2', 'C3'], ['D3', 'F3', 'A3'], ['G2', 'B2', 'D3']]
-  ]
   for (let index = 0; index < sampleCount; index += 1) {
     const time = index / SAMPLE_RATE
     const beatPosition = time / beat
-    const section = Math.floor(beatPosition / 32) % melodySections.length
+    const barIndex = Math.floor(beatPosition / 4)
+    const beatInBar = Math.floor(beatPosition) % 4
+    const section = Math.floor(barIndex / 8) % chordSections.length
     const melodyIndex = Math.floor(beatPosition)
     const currentMelody = getMelodyEvent(melodyIndex)
     const previousMelody = getMelodyEvent(melodyIndex - 1)
     const melodyTime = (beatPosition % 1) * beat
     const melodyNote = currentMelody.note || previousMelody.note
     let melodyValue = melodyNote
-      ? playInstrument(currentMelody.note ? currentMelody.kind : previousMelody.kind, noteFrequency(melodyNote), melodyTime, beat * 1.06) * 0.115
+      ? playInstrument(currentMelody.note ? currentMelody.kind : previousMelody.kind, noteFrequency(melodyNote), melodyTime, beat * 1.05) * 0.12
       : 0
     if (melodyTime < beat * 0.06 && previousMelody.note) {
-      melodyValue += playInstrument(previousMelody.kind, noteFrequency(previousMelody.note), melodyTime + beat, beat * 1.06) * 0.03
+      melodyValue += playInstrument(previousMelody.kind, noteFrequency(previousMelody.note), melodyTime + beat, beat * 1.05) * 0.025
     }
-    const chordIndex = Math.floor((beatPosition % 32) / 4)
+    const chordIndex = barIndex % 8
     const chord = chordSections[section][chordIndex]
-    const chordTime = (beatPosition % 4) * beat
-    const chordEnvelope = envelope(chordTime, beat * 4, 0.24, 0.52)
+    const chordTime = (beatInBar % 4) * beat
+    const chordEnvelope = envelope(chordTime, beat * 4, 0.18, 0.55)
     const padValue = chord.reduce((sum, note, chordNoteIndex) => {
       const gain = chordNoteIndex === 0 ? 0.026 : 0.016
       return sum + oscillator('sine', noteFrequency(note), chordTime) * gain
     }, 0) * chordEnvelope
-    const strumTime = (beatPosition % 2) * beat
-    const strum = chord.reduce((sum, note, chordNoteIndex) => {
-      const local = strumTime - chordNoteIndex * 0.018
-      return sum + playInstrument('pluck', noteFrequency(note) * 2, local, beat * 1.15) * 0.02
-    }, 0)
-    const beatInBar = Math.floor(beatPosition) % 4
     const bassTime = (beatPosition % 1) * beat
-    const bass = beatInBar % 2 === 0
-      ? oscillator('sine', noteFrequency(chord[0]), bassTime) * envelope(bassTime, beat * 0.82, 0.025, 0.3) * 0.078
+    const bass = (beatInBar === 0 || beatInBar === 2)
+      ? oscillator('sine', noteFrequency(chord[0]) / 2, bassTime) * envelope(bassTime, beat * 0.9, 0.025, 0.28) * 0.082
       : 0
-    const blockTime = (beatPosition % 1) * beat
-    const woodblock = beatInBar % 2 === 1
-      ? playInstrument('marimba', 720, blockTime, beat * 0.32) * 0.012
+    const gentlePulse = (beatInBar === 1 || beatInBar === 3)
+      ? playInstrument('pluck', noteFrequency(chord[1]) * 2, bassTime, beat * 0.35) * 0.014
       : 0
-    samples[index] = Math.tanh((melodyValue + padValue + strum + bass + woodblock) * 1.42)
+    samples[index] = Math.tanh((melodyValue + padValue + bass + gentlePulse) * 1.42)
   }
   return samples
 }
@@ -246,14 +248,14 @@ const tones = {
     { frequency: 196, type: 'sine', start: 0.36, duration: 0.34, gain: 0.17, release: 0.26 }
   ]),
   'sfx-electric-warning': renderTone(0.3, [
-    { frequency: 220, type: 'square', duration: 0.08, gain: 0.16 },
-    { frequency: 330, type: 'square', start: 0.1, duration: 0.08, gain: 0.16 },
-    { frequency: 220, type: 'square', start: 0.2, duration: 0.08, gain: 0.16 }
+    { frequency: 260, type: 'sine', duration: 0.09, gain: 0.2 },
+    { frequency: 340, type: 'triangle', start: 0.1, duration: 0.09, gain: 0.16 },
+    { frequency: 260, type: 'sine', start: 0.2, duration: 0.09, gain: 0.18 }
   ]),
-  'sfx-electric-arc': renderTone(0.28, [
-    { frequency: 95, type: 'sawtooth', duration: 0.08, gain: 0.22 },
-    { frequency: 720, type: 'square', start: 0.05, duration: 0.07, gain: 0.18 },
-    { frequency: 160, type: 'sawtooth', start: 0.12, duration: 0.15, gain: 0.2 }
+  'sfx-electric-arc': renderTone(0.32, [
+    { frequency: 140, type: 'sine', duration: 0.1, gain: 0.24 },
+    { frequency: 520, type: 'triangle', start: 0.055, duration: 0.085, gain: 0.11 },
+    { frequency: 220, type: 'sine', start: 0.13, duration: 0.19, gain: 0.2 }
   ])
 }
 

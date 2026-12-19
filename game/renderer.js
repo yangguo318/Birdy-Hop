@@ -2044,12 +2044,13 @@ class Renderer {
   drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale, skinId) {
     const ctx = this.ctx
     const skin = getSkinDefinition(skinId)
+    const skinSprite = this.skinSprites[skin.id]
     ctx.save()
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
     const wingFrame = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed)
 
-    if (state !== GAME_STATE.READY) {
+    if (state !== GAME_STATE.READY && !skinSprite) {
       ctx.save()
       ctx.strokeStyle = COLORS.ink
       ctx.lineWidth = 2.5
@@ -2079,7 +2080,6 @@ class Renderer {
     ctx.lineWidth = 3
     ctx.lineJoin = 'round'
 
-    const skinSprite = this.skinSprites[skin.id]
     if (skinSprite) {
       ctx.drawImage(
         skinSprite,
@@ -2088,7 +2088,6 @@ class Renderer {
         SKIN_SPRITE.drawWidth,
         SKIN_SPRITE.drawHeight
       )
-      this.drawBirdAlert(state, bird.rotation)
       ctx.restore()
       return
     }

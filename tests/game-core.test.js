@@ -97,8 +97,9 @@ test('renderer keeps the original animated sprite as classic and uses equipped s
   calls.length = 0
   const sunsetSprite = {}
   renderer.skinSprites.sunset = sunsetSprite
-  renderer.drawBird({ x: 120, y: 220, rotation: 0 }, 0, 0, GAME_STATE.PLAYING, 1, 'sunset')
+  renderer.drawBird({ x: 120, y: 220, rotation: 0 }, 0, 0, GAME_STATE.GAME_OVER, 1, 'sunset')
   assert.ok(calls.some(([method, image]) => method === 'drawImage' && image === sunsetSprite))
+  assert.equal(calls.some(([method]) => method === 'lineTo'), false)
 })
 
 test('renderer keeps the ready scene framed and expands active states to fullscreen', () => {
