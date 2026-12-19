@@ -1,5 +1,13 @@
 # Birdy Hop 太空关设计方案
 
+> 2026-12-19 实施记录
+>
+> 关卡和几何逻辑集中在 [space.js](game/space.js)，状态与计分由 [engine.js](game/engine.js) 管理。转场使用 `pendingLevel` 与 `transitionRemaining`，不增加独立状态枚举。分数奖励可能使总分跳过 150，完成当前通道后按总分大于等于 150 判断。
+>
+> 星空、行星和陨石回退绘制见 [scenery.js](game/scenery.js)。三个陨石变体使用 `assets/hazards/meteor-0.png` 至 `meteor-2.png`。云层末段速度 200 px/s，进入太空后降到 178 px/s 供玩家适应。实测范围与未验收事项见[报告](LOCAL_REVIEW.md)。
+>
+> [第一版构图](output/ui-concepts/space-stage-ui-concept.png) · [第二版构图](output/ui-concepts/space-stage-ui-concept-v2.png) · [第三版构图](output/ui-concepts/space-stage-gameplay-v3.png) · [游戏渲染预览](output/review/gameplay.png)
+
 ## 1. 目标与范围
 
 在不改变单指点击飞行、三条生命、暂停和本地最高分的前提下，为一局游戏加入第二关：太空关。
@@ -88,7 +96,7 @@
 | 参数 | 建议值 | 说明 |
 | --- | ---: | --- |
 | 解锁分数 | 150 | 达到后在完成当前云层通道后切换。 |
-| 太空初始速度 | 178 px/s | 比 150 分云层平台略快，但不突然跃升。 |
+| 太空初始速度 | 178 px/s | 比云层末段略慢，留出识别新关卡的时间。 |
 | 速度上限 | 205 px/s | 每 12 分增加约 3 px/s。 |
 | 通道基础间距 | 270 px | 比云层柱距稍宽，为圆形避让留出观察时间。 |
 | 最小安全走廊高度 | 164 px | 包含小鸟半径、控制误差和视觉余量。 |

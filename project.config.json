@@ -23,6 +23,7 @@
       { "value": "app.json", "type": "file" },
       { "value": "app.wxss", "type": "file" },
       { "value": "sitemap.json", "type": "file" },
+      { "value": "LOCAL_REVIEW.md", "type": "file" },
       { "value": "README.md", "type": "file" },
       { "value": "DEVELOPMENT_PLAN.md", "type": "file" },
       { "value": "NEXT_PHASE_ITEM_SYSTEM_PLAN.md", "type": "file" },

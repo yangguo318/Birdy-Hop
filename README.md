@@ -4,16 +4,19 @@
 
 ## 界面预览
 
-<p align="center">
-  <img src="output/ui-concepts/01-ready.png" alt="准备界面" width="23%">
-  <img src="output/ui-concepts/02-playing.png" alt="游戏界面" width="23%">
-  <img src="output/ui-concepts/03-paused.png" alt="暂停界面" width="23%">
-  <img src="output/ui-concepts/04-game-over.png" alt="结算界面" width="23%">
-</p>
+![首页、云层关与太空关](output/review/gameplay.png)
+
+### 鸟类图鉴
+
+![18 款角色拍翅预览](output/review/flock.gif)
+
+经典黄沿用原来的三帧动画。其他 17 款按鸟种重新设计，保留原有皮肤 ID、价格和解锁记录。商店、准备、飞行、破壳复活共用同一套精灵图。皮肤不影响碰撞半径。
 
 ### 角色设计来源
 
 小鸟角色的原始设计参考保存在 [`output/ui-concepts/bird-character-reference.jpg`](output/ui-concepts/bird-character-reference.jpg)。游戏运行时使用的 [`assets/bird.png`](assets/bird.png) 和 [`assets/bird-flap.png`](assets/bird-flap.png) 均基于该参考图整理和制作。
+
+新版画面由游戏运行时的 Canvas 2D 绘制。旧版[界面概念图](output/ui-concepts/)和[图标原稿](assets/birdy-hop-icon.png)保留作参考。
 
 ## 功能特点
 
@@ -22,7 +25,9 @@
 - 难度随分数逐步提升，并设置最高速度上限。
 - 相邻柱子之间生成安全金币路线，支持本局计数、累计金币和收集反馈。
 - 支持 15 种道具与金币连击：包括生命恢复、吸币、护盾、减重、减速、穿透、缩小、上升气流、陷阱停用、强化拍翅、双倍金币、传送与奖励道具。
-- 支持准备、游戏中、暂停和游戏结束四种状态。
+- 每局有三条生命，碰撞后可以原地破壳复活。机械陷阱共六种，另有彩旗。
+- 总分达到或超过 150 并通过云层柱子后进入太空。转场耗时约 0.8 秒，随后穿越每组陨石可得 1 分。
+- 从首页打开金币商店即可购买或装备皮肤，设置面板可以独立控制音乐、音效和震动。
 - 本地保存历史最高分、累计金币和反馈开关。
 - 支持暂停、继续、重新开始和微信成绩分享。
 - 提供 Web Audio 音效与轻量震动反馈，不支持相关能力时不影响核心玩法。
@@ -56,7 +61,7 @@
 
 - 微信开发者工具稳定版本，导入时项目类型选择“小游戏”。
 - 微信小游戏基础库 `3.6.4` 或更高版本。
-- Node.js 18 或更高版本，仅运行自动化测试时需要。
+- 开发脚本使用 Node.js 和 npm，本机验证使用 Node.js 24。运行小游戏无需安装开发依赖。
 
 ### 导入项目
 
@@ -76,24 +81,30 @@
 
 - 准备状态：点击游戏区域开始。
 - 游戏状态：点击游戏区域让小鸟向上飞行。
-- 右上角按钮：切换反馈或暂停游戏。
+- 游戏中顶部按钮可切换音效或暂停。返回微信后手动继续游戏。
 - 暂停面板：继续、重新开始或返回准备状态。
 - 结算面板：立即重玩或分享当前成绩。
 
-## 自动化测试
-
-项目没有第三方运行时依赖。安装 Node.js 后执行：
+## 开发与验证
 
 ```powershell
+npm ci
 npm test
+npm run balance
+npm run review
+npm run size
 ```
 
-测试覆盖状态切换、碰撞边界、障碍开口约束、金币路线与结算、单次计分和最高分更新。
+- `npm run balance` 使用固定种子运行 50 局，输出 [逐局记录](output/review/balance.json)。测试脚本只模拟点击。
+- `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 32 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
+- `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
+- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵和 3 张陨石图。此命令会写入 `assets/skins` 与 `assets/hazards`，不会修改经典黄。
+- 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构
 
 ```text
-bird-fly/
+Birdy-Hop/
 ├─ game.js                    微信小游戏入口
 ├─ game.json                  微信小游戏配置
 ├─ game/
@@ -101,7 +112,10 @@ bird-fly/
 │  ├─ engine.js               游戏状态机与核心循环数据
 │  ├─ physics.js              运动计算
 │  ├─ collision.js            碰撞检测
-│  ├─ spawner.js              障碍生成
+│  ├─ spawner.js              云层障碍生成
+│  ├─ space.js                陨石生成、通道约束与圆形碰撞
+│  ├─ scenery.js              云层、星空和陨石绘制
+│  ├─ skins.js                皮肤目录、购买与装备
 │  ├─ pickups.js              金币、道具、路线生成与拾取判定
 │  ├─ renderer.js             Canvas 2D 绘制与交互区域
 │  └─ wechat-runtime.js        画布、触摸、生命周期与分享适配
@@ -113,4 +127,4 @@ bird-fly/
 
 ## 方案文档
 
-完整的产品范围、玩法参数、状态设计、Skyline 配置、性能目标和验收标准参见 [开发方案书](DEVELOPMENT_PLAN.md)。
+历史方案见[开发方案书](DEVELOPMENT_PLAN.md)，当前进度见[本机验收](LOCAL_REVIEW.md)和[太空关说明](SPACE_STAGE_DESIGN.md)。
