@@ -48,6 +48,7 @@ const GAMEPLAY_SPRITES = Object.freeze({
   archipelago: 'assets/ui/archipelago.jpg',
   title: 'assets/ui/title.png',
   vistas: 'assets/ui/vistas.jpg',
+  monsters: 'assets/hazards/monsters.png',
   'meteor-0': 'assets/hazards/meteor-0.png',
   'meteor-1': 'assets/hazards/meteor-1.png',
   'meteor-2': 'assets/hazards/meteor-2.png',
@@ -382,7 +383,7 @@ class Renderer {
     }
     for (const trap of engine.traps || []) this.drawTrap(trap, layout, t)
     for (const enemy of engine.monsters || []) {
-      if (enemy.x < width+38) drawMonster(ctx,enemy,t)
+      if (enemy.x < width+50) drawMonster(ctx,enemy,t,this.sprites.monsters)
     }
     if (blend) {
       ctx.save()

@@ -10,7 +10,36 @@ const { createCanvas } = require('@napi-rs/canvas')
 const { renderDevice } = require('./review')
 const { seeded, pilot } = require('./balance')
 const { stages } = require('../game/worlds')
+const { names } = require('../game/monsters')
+const { drawMonster } = require('../game/monster-art')
+const { sky } = require('../game/scenery')
+const { ink, label, box } = require('../game/ui-kit')
 const Game = require('../game/engine')
+
+// Compare the original vector fallback and the shipped sprites at the
+// same in-game scale, without the warning graphics covering either pose.
+function compare(atlas) {
+  assert.ok(atlas,'Missing monster atlas')
+  const canvas=createCanvas(1180,404)
+  const c=canvas.getContext('2d')
+  c.scale(2,2)
+  sky(c,{x:0,y:0,width:590,height:230},0,false)
+  c.fillStyle='#ffffff88'
+  c.fillRect(0,0,590,101)
+  c.fillStyle='white'
+  c.fillRect(0,101,590,1)
+  for (const [row,title] of ['原版','新版'].entries()) {
+    const y=61+row*87
+    box(c,10,y-11,47,22,11,row?'#136d9e':'#566e87',null)
+    label(c,title,33.5,y,12,'white')
+    for (const [i,{id}] of stages.entries()) {
+      const x=118+103*i
+      if (!row) label(c,names[id],x,16,14,ink)
+      drawMonster(c,{level:id,x,y,phase:0,radius:17},0,row?atlas:null)
+    }
+  }
+  fs.writeFileSync('output/review/monster-compare.png',canvas.toBuffer('image/png'))
+}
 
 async function capture() {
   const width=320, height=568
@@ -22,6 +51,7 @@ async function capture() {
   renderer.ctx=c
   renderer.flock=require('../game/plumage')(c)
   fs.mkdirSync('output/review',{recursive:true})
+  compare(renderer.sprites.monsters)
   const movie=process.argv.includes('--video') && spawn('ffmpeg',[
     '-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','640x1136','-r','30','-i','pipe:0',
     '-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',

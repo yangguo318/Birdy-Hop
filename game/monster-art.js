@@ -3,6 +3,15 @@
 const { oval,path,gradient,star,fill } = require('./ui-kit')
 
 const ink='#261635'
+// A 2x sprite centered on the collision circle, including space for extended wings.
+const MONSTER_FRAME={width:200,height:136}
+const poses={
+  cloud:{row:0,speed:20,badgeX:-41,badgeY:-29},
+  space:{row:1,speed:11,badgeX:-34,badgeY:-25},
+  ocean:{row:2,speed:17,badgeX:-29,badgeY:-25},
+  lava:{row:3,speed:15,badgeX:-30,badgeY:-21},
+  ice:{row:4,speed:10,badgeX:-32,badgeY:-27}
+}
 const palettes={
   cloud:['#f5acff','#ac50eb','#5925a3'],
   space:['#bbff97','#35dbac','#106684'],
@@ -63,23 +72,9 @@ function eye(c,x,y,r) {
   oval(c,x-r*0.1,y-r*0.23,r*0.18,r*0.18,'white')
 }
 
-// Only the round core is solid. Ears, fins and wings are decorative.
-function drawMonster(c,m,t) {
-  c.save()
-  c.translate(m.x,m.y)
-  c.lineCap=c.lineJoin='round'
-  const beat=Math.sin(13*t+m.phase)
-  if (m.spent) {
-    for(let i=0;i<3;i++) {
-      const a=t*5+i*2.094
-      star(c,Math.cos(a)*15,Math.sin(a)*8,5,'#fff484','#a85a23',1.3)
-    }
-    c.restore()
-    return
-  }
+// A failed or pending image load must never turn an enemy invisible.
+function drawFallback(c,m,beat) {
   const colors=palettes[m.level]
-  c.save()
-  c.rotate(0.07*beat)
   appendages(c,m.level,beat,colors)
   oval(c,0,0,m.radius,m.radius,gradient(c,-17,35,...colors),ink,2.5)
   oval(c,-4,-13,5,1.5,'#ffffff9f',null,0,-0.22)
@@ -97,20 +92,49 @@ function drawMonster(c,m,t) {
     path(c,[-7,7,-3,8,-5,12, -7,7],'white')
     path(c,[7,7,3,8,5,12],'white')
   }
+}
+
+function drawMonster(c,m,t,atlas) {
+  c.save()
+  c.translate(m.x,m.y)
+  c.lineCap=c.lineJoin='round'
+  if (m.spent) {
+    for(let i=0;i<3;i++) {
+      const a=t*5+i*2.094
+      star(c,Math.cos(a)*15,Math.sin(a)*8,5,'#fff484','#a85a23',1.3)
+    }
+    c.restore()
+    return
+  }
+  const beat=Math.sin(13*t+m.phase)
+  const pose=poses[m.level]
+  c.save()
+  if (atlas) {
+    const frame=Math.sin(pose.speed*t+m.phase)>=0 ? 0 : 1
+    c.rotate(0.045*beat)
+    const {width:w,height:h}=MONSTER_FRAME
+    c.drawImage(atlas,frame*w,pose.row*h,w,h,-w/4,-h/4,w/2,h/2)
+  } else {
+    c.rotate(0.07*beat)
+    drawFallback(c,m,beat)
+  }
   c.restore()
   if (m.warning) {
     // A yellow chevron points away from the attack and toward the clear lane.
     c.save()
     c.scale(1,-m.side)
-    c.translate(0,37+2*beat)
+    c.translate(0,39+2*beat)
     path(c,[-10,-5,0,0,10,-5,10,1,0,7,-10,1],'#ffe553',ink,1.9)
     path(c,[-8,-3,0,1,8,-3],null,'#fffcd4',1.4)
     c.restore()
-    oval(c,21,-19,9,9,'#ff3f37','white',1.8)
-    path(c,[21,-24,21,-19],null,'white',2.8)
-    oval(c,21,-15,1.35,1.35,'white')
+    // Keep the warning on the leading side, clear of both poses.
+    if (atlas) c.translate(pose.badgeX,pose.badgeY)
+    else c.translate(-21,-19)
+    oval(c,0,0,9,9,'#ff3f37','white',1.8)
+    path(c,[0,-5,0,0],null,'white',2.8)
+    oval(c,0,4,1.35,1.35,'white')
   }
   c.restore()
 }
 
-module.exports={ drawMonster }
+module.exports={ drawMonster, MONSTER_FRAME }
