@@ -1,6 +1,6 @@
 'use strict'
 
-const { box, label } = require('./ui-kit')
+const { box, label, oval } = require('./ui-kit')
 const { names } = require('./monsters')
 const { sparkle } = require('./scenery')
 const { SKIN_DEFINITIONS } = require('./skins')
@@ -96,7 +96,7 @@ function trail(ctx, bird, t, id, scale = 1) {
   ctx.restore()
 }
 
-function notice(ctx, engine, layout, width) {
+function notice(ctx, engine, layout, width, sprites) {
   const item = engine.lastPickup
   const first = engine.monsters && engine.monsters[0]
   const hint = first && first.intro && !first.spent && first.warning && first.x <= width
@@ -108,8 +108,15 @@ function notice(ctx, engine, layout, width) {
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)
   const y = hint ? layout.controlY+77*s : layout.statsY + (116-age*13)*s
-  if (hint) box(ctx,width/2-92*s,y-13*s,184*s,26*s,13*s,'#1a294ae6','#ffdb65',1.5*s)
-  label(ctx,message,width/2,y,15*s,'#fff2a3','center',width-32*s,'#241933',3*s)
+  const icon = !hint && sprites && sprites[item.type === 'shield-bubble-block' ? 'shield-bubble' : item.type]
+  const textWidth = Math.min(width-62*s, (hint ? 166 : message.length*15)*s)
+  const w = textWidth + (icon ? 44 : 18)*s
+  box(ctx,(width-w)/2,y-14*s,w,28*s,14*s,'#192e55ed',hint ? '#ffdb65' : '#6fffea',1.6*s)
+  if (icon) {
+    oval(ctx,(width-w)/2+15*s,y,11*s,11*s,'#cbf8ff')
+    ctx.drawImage(icon, (width-w)/2+5*s, y-10*s, 20*s, 20*s)
+  }
+  label(ctx,message,width/2+(icon ? 10*s : 0),y,15*s,hint ? '#fff2a3' : 'white','center',textWidth)
   ctx.restore()
 }
 

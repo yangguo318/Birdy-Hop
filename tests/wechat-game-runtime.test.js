@@ -281,3 +281,28 @@ test('menu sound and music controls persist independently, space stays quiet on 
   assert.equal(runtime.audioManager.musicMode, null)
   runtime.destroy()
 })
+
+test('flight music resumes after space and continues through the next transitions', () => {
+  const {runtime,handlers} = createHarness()
+  runtime.start()
+  runtime.loading = false
+  runtime.renderer.action = 'start'
+  handlers.touchStart({changedTouches:[{clientX:100,clientY:100}]})
+  const stage = runtime.engine.options.onStage
+  const audio = runtime.audioManager.musicAudio
+  runtime.engine.destination = 'space'
+  stage('transition')
+  assert.equal(audio.stopCount,1)
+  stage('space')
+  assert.equal(runtime.audioManager.musicMode,null)
+  stage('ocean')
+  assert.equal(audio.playCount,2)
+  for (const level of ['lava','ice']) {
+    runtime.engine.destination = level
+    stage('transition')
+    stage(level)
+  }
+  assert.equal(audio.playCount,2)
+  assert.equal(audio.stopCount,1)
+  runtime.destroy()
+})

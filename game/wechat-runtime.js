@@ -105,8 +105,11 @@ class WechatGameRuntime {
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
       onStage: (stage) => {
         if (!this.audioManager) return
-        if (stage === 'transition' || stage === 'space') this.audioManager.stopMusic()
-        else this.audioManager.startMusic()
+        if (stage === 'space' || (stage === 'transition' && this.engine.destination === 'space')) {
+          this.audioManager.stopMusic()
+        } else if (stage !== 'transition' && this.audioManager.musicMode !== 'gameplay') {
+          this.audioManager.startMusic(true)
+        }
         this.audioManager.play(stage === 'transition' ? 'powerup' : 'ui')
       },
       onCoinCollect: () => this.giveCoinFeedback(),
@@ -197,6 +200,7 @@ class WechatGameRuntime {
       const deltaSeconds = this.lastFrameTime ? (timestamp - this.lastFrameTime) / 1000 : 0
       this.lastFrameTime = timestamp
       this.engine.update(deltaSeconds)
+      if (this.audioManager && this.engine.state !== GAME_STATE.PAUSED) this.audioManager.updateMix(deltaSeconds)
       if (this.clubTab && (!this.dayCheck || timestamp-this.dayCheck > 1000)) {
         this.dayCheck = timestamp
         const day = Progress.dayKey(new Date())
@@ -343,7 +347,7 @@ class WechatGameRuntime {
       this.setGameViewport(GAME_STATE.PLAYING)
       this.startFlight()
       if (this.audioManager) {
-        this.audioManager.startMusic()
+        this.audioManager.startMusic(true)
       }
       this.giveFeedback('light')
       return
@@ -423,7 +427,7 @@ class WechatGameRuntime {
         this.setGameViewport(GAME_STATE.PLAYING)
         if (this.audioManager) this.audioManager.stopMenuMusic()
         this.startFlight(stage.id)
-        if (this.audioManager && stage.id === 'cloud') this.audioManager.startMusic()
+        if (this.audioManager && stage.id === 'cloud') this.audioManager.startMusic(true)
       }
     }
     return true
@@ -446,7 +450,7 @@ class WechatGameRuntime {
     if (startImmediately) {
       this.startFlight(practice)
       if (this.audioManager && (!practice || practice === 'cloud')) {
-        this.audioManager.startMusic()
+        this.audioManager.startMusic(true)
       }
     } else if (this.audioManager) {
       this.audioManager.startMenuMusic()

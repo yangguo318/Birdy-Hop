@@ -15,6 +15,8 @@ const { GAME_STATE } = require('./config')
 const { getFlagGeometry } = require('./collision')
 const { getObstacleSolidRects } = require('./obstacle-geometry')
 const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
+const { getItemDefinition } = require('./items')
+const { TRAP_DEFINITIONS } = require('./trap-config')
 const { getTrapGeometry } = require('./trap-motion')
 const { SKIN_DEFINITIONS, getSkinDefinition } = require('./skins')
 
@@ -303,7 +305,7 @@ class Renderer {
     } else {
       this.drawPlayField(engine, layout, ui)
       this.drawGameplayHud(engine, ui, layout)
-      if (engine.state === GAME_STATE.PLAYING) art.notice(ctx, engine, layout, this.width)
+      if (engine.state === GAME_STATE.PLAYING) art.notice(ctx, engine, layout, this.width, this.sprites)
     }
     if (engine.state === GAME_STATE.PAUSED || engine.state === GAME_STATE.GAME_OVER) {
       ctx.fillStyle = 'rgba(25, 49, 89, 0.12)'
@@ -526,18 +528,22 @@ class Renderer {
     ctx.globalAlpha = pickup.collected ? 1 - progress : 1
 
     const sprite = this.sprites[pickup.type]
-    if (!pickup.collected && pickup.type !== 'coin') {
+    const item = getItemDefinition(pickup.type)
+    const rare = item && item.rarity === 'rare'
+    if (!pickup.collected && item) {
+      const rim = radius * 1.12
+      kit.oval(ctx, 0, 0, rim, rim, rare ? '#ef8521' : '#0babb8', '#182654', 2.4*scale)
+      kit.oval(ctx, 0, -0.6*scale, rim-2*scale, rim-2*scale, rare ? '#fff3bb' : '#d9fffa', rare ? '#ffda43' : '#61ffe3', 1.8*scale)
       ctx.beginPath()
-      ctx.arc(0,0,radius*1.09,0,2*Math.PI)
-      ctx.fillStyle = 'rgba(241,255,248,0.76)'
-      ctx.fill()
-      ctx.strokeStyle = '#147966'
-      ctx.lineWidth = 1.6*scale
+      ctx.arc(0, -0.6*scale, rim-2*scale, 3.54, 5.1)
+      ctx.strokeStyle = 'white'
+      ctx.lineWidth = 1.8*scale
       ctx.stroke()
     }
     if (!pickup.collected) this.drawPickupMotionAccent(pickup.type, radius, elapsedSeconds, phase, scale)
     if (sprite && pickup.type !== 'coin') {
-      ctx.drawImage(sprite, -radius, -radius, radius * 2, radius * 2)
+      const extent = radius * 0.93
+      ctx.drawImage(sprite, -extent, -extent, extent*2, extent*2)
     } else if (pickup.type === 'coin') this.drawCoinPickupGlyph(radius, scale)
     else if (pickup.type === 'goldenEgg') this.drawGoldenEggPickupGlyph(radius, scale)
     else if (pickup.type === 'magnet') this.drawMagnetPickupGlyph(radius, scale)
@@ -547,6 +553,11 @@ class Renderer {
     else this.drawSpecialPickupFallback(pickup.type, radius, scale)
 
     if (pickup.collected) this.drawPickupBurst(radius, progress, scale)
+    else if (item) {
+      const shine = (3.6 + 1.4*Math.sin(elapsedSeconds*5 + phase))*scale
+      scenery.sparkle(ctx, radius*0.81, -radius*0.81, shine+1.7*scale, rare ? '#ffad17' : '#06bfbd')
+      scenery.sparkle(ctx, radius*0.81, -radius*0.81, shine, '#fff')
+    }
     ctx.restore()
   }
 
@@ -1041,31 +1052,19 @@ class Renderer {
     const pulse = (Math.sin((elapsedSeconds || 0) * 8 + (trap.phase || 0) * Math.PI * 2) + 1) / 2
     const sprite = this.sprites[trap.type]
     ctx.save()
-    if (trap.disabled || trap.state === 'cooldown') ctx.globalAlpha = 0.28
-    if (trap.state === 'warning' && !trap.disabled && trap.x < this.width + 24) {
-      const x = Math.min(trap.x,this.width-15)
-      const y = Math.max(layout.statsY+99*scale,(trap.y || geometry.y || this.height/2)-45*scale)
-      ctx.beginPath()
-      ctx.arc(x,y,10*scale,0,Math.PI*2)
-      ctx.fillStyle = '#d43a32'
-      ctx.fill()
-      ctx.strokeStyle = '#fff2b2'
-      ctx.lineWidth = 2
-      ctx.stroke()
-      Panels.label(ctx,'!',x,y,14*scale,'white')
-    }
+    const warning = !trap.disabled && trap.state === 'warning'
+    ctx.globalAlpha = trap.disabled ? 0.24 : trap.state === 'cooldown' ? 0.33 : warning ? 0.72 : 1
     if (sprite) {
       this.drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds)
-      if (trap.state === 'warning') this.drawTrapWarningOutline(geometry, scale, pulse, trap)
-      ctx.restore()
-      return
     }
-    if (trap.state === 'warning') {
+    if (warning) {
       this.drawTrapWarningOutline(geometry, scale, pulse, trap)
+      this.drawTrapAlert(trap, geometry, layout, pulse)
+    }
+    if (sprite || warning || trap.disabled) {
       ctx.restore()
       return
     }
-    ctx.globalAlpha = trap.state === 'cooldown' ? 0.3 : 1
     ctx.strokeStyle = COLORS.ink
     ctx.fillStyle = trap.type === 'electric-gate' ? COLORS.blue : COLORS.coral
     ctx.lineWidth = 2.4 * scale
@@ -1083,20 +1082,50 @@ class Renderer {
     ctx.restore()
   }
 
+  drawTrapAlert(trap, geometry, layout, pulse) {
+    const ctx = this.ctx, s = layout.scale
+    if (trap.x > this.width + 20*s || trap.x < -20*s) return
+    let x = trap.x, y = trap.gapY
+    if (trap.type === 'electric-gate') x -= 26*s
+    else if (trap.type === 'falling-boulder') y = trap.impactY
+    else if (trap.type === 'spike-piston') {
+      x -= 34*s
+      y = geometry.y + (trap.side === 'top' ? 1 : -1)*TRAP_DEFINITIONS[trap.type].extension/2
+    } else {
+      x = geometry.x
+      y = geometry.y + (geometry.y < trap.gapY ? -1 : 1)*(geometry.radius+19*s)
+    }
+    ctx.globalAlpha = 1
+    ctx.setLineDash([])
+    ctx.translate(Math.min(x, this.width-15*s), Math.min(this.height-16*s, Math.max(layout.statsY+96*s, y)))
+    ctx.scale(s*(1+pulse*0.08), s*(1+pulse*0.08))
+    ctx.lineJoin = 'round'
+    const triangle = [0,-12, 12,9, -12,9]
+    kit.path(ctx, triangle, '#ffdf38', '#431738', 5)
+    kit.path(ctx, triangle, '#ffdf38', '#fa4634', 2.5)
+    kit.label(ctx, '!', 0, 1, 15, '#461432')
+  }
+
   drawTrapWarningOutline(geometry, scale, pulse, trap) {
     const ctx = this.ctx
-    ctx.strokeStyle = COLORS.yellow
-    ctx.globalAlpha = 0.5 + pulse * 0.35
-    ctx.lineWidth = 2 * scale
+    ctx.strokeStyle = '#a5253b'
+    ctx.globalAlpha = 0.72 + pulse * 0.28
+    ctx.lineWidth = 4 * scale
     ctx.setLineDash([5 * scale, 4 * scale])
     ctx.beginPath()
     if (geometry.shape === 'circle') {
       ctx.arc(geometry.x, geometry.y, geometry.radius + 6 * scale, 0, Math.PI * 2)
+    } else if (trap.type === 'spike-piston') {
+      const reach = TRAP_DEFINITIONS[trap.type].extension
+      ctx.rect(geometry.x-2, geometry.y-(trap.side === 'top' ? 0 : reach), geometry.width+4, reach)
     } else {
       ctx.rect(geometry.x - 4 * scale, geometry.y, geometry.width + 8 * scale, Math.max(18 * scale, geometry.height))
     }
     ctx.stroke()
-    if (trap && trap.type === 'falling-boulder' && typeof trap.impactY === 'number') {
+    ctx.strokeStyle = '#ffef81'
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    if (trap.type === 'falling-boulder' && typeof trap.impactY === 'number') {
       ctx.globalAlpha = 0.45 + pulse * 0.35
       ctx.setLineDash([3 * scale, 5 * scale])
       ctx.beginPath()
@@ -1106,6 +1135,13 @@ class Renderer {
       ctx.setLineDash([])
       ctx.beginPath()
       ctx.arc(trap.x, trap.impactY, geometry.radius + 8 * scale + pulse * 3 * scale, 0, Math.PI * 2)
+      ctx.fillStyle = '#ff534450'
+      ctx.fill()
+      ctx.strokeStyle = '#d53335'
+      ctx.lineWidth = 4*scale
+      ctx.stroke()
+      ctx.lineWidth = 2*scale
+      ctx.strokeStyle = '#ffef81'
       ctx.stroke()
     }
     if (trap && trap.type === 'pendulum-ball' && geometry.anchorX !== undefined) {
@@ -1122,40 +1158,43 @@ class Renderer {
   drawTrapSprite(sprite, trap, geometry, scale, elapsedSeconds) {
     const ctx = this.ctx
     const elapsed = elapsedSeconds || 0
-    ctx.globalAlpha = trap.state === 'warning' ? 0.48 : trap.state === 'cooldown' ? 0.3 : 1
+    const live = !trap.disabled && trap.state === 'active'
     if (trap.type === 'windmill') {
-      const size = 58 * scale
-      const sway = Math.sin(elapsed * 9 + (trap.phase || 0) * Math.PI * 2) * 1.2 * scale
+      const size = geometry.radius * 2.15
       ctx.save()
-      ctx.translate(geometry.x, geometry.y + sway)
+      ctx.translate(geometry.x, geometry.y)
       ctx.rotate(trap.angle || 0)
       ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
       ctx.restore()
       return
     }
     if (trap.type === 'headwind-cloud') {
-      const size = 96 * scale
+      const size = geometry.radius * 1.75
       const sway = Math.sin(elapsed * 4 + (trap.phase || 0) * Math.PI * 2) * 4 * scale
       ctx.save()
       ctx.translate(geometry.x + sway, geometry.y)
       ctx.scale(1 + Math.sin(elapsed * 5) * 0.035, 1 - Math.sin(elapsed * 5) * 0.035)
       ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
-      this.drawHeadwindLines(0, 0, scale, elapsed, trap.phase)
+      if (live) this.drawHeadwindLines(-size*0.42, size*0.12, scale, elapsed, trap.phase)
       ctx.restore()
       return
     }
     if (trap.type === 'pendulum-ball') {
-      const size = 64 * scale
+      const size = geometry.radius * 2.1
       ctx.save()
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 2 * scale
-      ctx.globalAlpha = trap.state === 'warning' ? 0.45 : 0.85
-      ctx.setLineDash([4 * scale, 3 * scale])
+      ctx.strokeStyle = '#201933'
+      ctx.lineWidth = 5 * scale
       ctx.beginPath()
       ctx.moveTo(geometry.anchorX, geometry.anchorY)
       ctx.lineTo(geometry.x, geometry.y)
       ctx.stroke()
+      ctx.strokeStyle = '#d6ebff'
+      ctx.lineWidth = 2.3 * scale
+      ctx.setLineDash([4 * scale, 2 * scale])
+      ctx.stroke()
       ctx.setLineDash([])
+      kit.oval(ctx, geometry.anchorX, geometry.anchorY, 6*scale, 6*scale, '#e63535', COLORS.ink, 2*scale)
+      kit.oval(ctx, geometry.anchorX, geometry.anchorY, 2.5*scale, 2.5*scale, '#fff3cf')
       ctx.translate(geometry.x, geometry.y)
       ctx.rotate(Math.sin(trap.angle || 0) * 0.12)
       ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
@@ -1163,34 +1202,39 @@ class Renderer {
       return
     }
     if (trap.type === 'falling-boulder') {
-      const size = 64 * scale
+      const size = geometry.radius * 2.05
       const rotation = (trap.stateElapsed || 0) * 3.5 * (trap.side === 'top' ? 1 : -1)
       ctx.save()
       ctx.translate(geometry.x, geometry.y)
       ctx.rotate(rotation)
       ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
-      if (trap.state === 'active' && geometry.progress >= 1) this.drawImpactDust(0, size * 0.42, scale, elapsed)
+      if (live && geometry.progress >= 1) this.drawImpactDust(0, size * 0.42, scale, elapsed)
       ctx.restore()
       return
     }
     if (trap.type === 'electric-gate') {
-      const verticalLength = geometry.height
-      const horizontalSize = 50 * scale
+      // Draw only the two end caps. The middle is a live arc, never a stretched still.
+      if (!trap.disabled && trap.state !== 'cooldown') this.drawElectricArc(trap, geometry, elapsed, scale)
+      const cap = Math.round(sprite.width * 0.25)
+      const w = 30*scale, h = w * cap / sprite.height
       ctx.save()
       ctx.translate(geometry.x + geometry.width / 2, geometry.y + geometry.height / 2)
       ctx.rotate(Math.PI / 2)
-      ctx.drawImage(sprite, -verticalLength / 2, -horizontalSize / 2, verticalLength, horizontalSize)
+      ctx.drawImage(sprite, 0, 0, cap, sprite.height, -geometry.height/2-h*0.6, -w/2, h, w)
+      ctx.drawImage(sprite, sprite.width-cap, 0, cap, sprite.height, geometry.height/2-h*0.4, -w/2, h, w)
       ctx.restore()
-      this.drawElectricArc(trap, geometry, elapsed, scale)
       return
     }
-    const size = 74 * scale
-    const warningShake = trap.state === 'warning' ? Math.sin(elapsed * 28 + (trap.phase || 0) * Math.PI * 2) * 1.25 * scale : 0
-    const extensionBounce = trap.state === 'active' ? Math.sin(Math.min(trap.stateElapsed || 0, 0.18) * 28) * 1.4 * scale : 0
+    const warningShake = !trap.disabled && trap.state === 'warning' ? Math.sin(elapsed * 28) * 1.25 * scale : 0
+    const flip = trap.side === 'top' ? -1 : 1
+    const base = flip < 0 ? geometry.y : geometry.y+geometry.height
+    const width = geometry.width+12*scale
+    const height = width*sprite.height/sprite.width
     ctx.save()
-    ctx.translate(trap.x + warningShake, geometry.y + geometry.height / 2 + extensionBounce)
-    ctx.scale(1, trap.side === 'top' ? -1 : 1)
-    ctx.drawImage(sprite, -size / 2, -size / 2, size, size)
+    ctx.translate(trap.x + warningShake, base)
+    ctx.scale(1, flip)
+    kit.box(ctx, -7, -geometry.height, 14, geometry.height+14, 4, '#95b3db', COLORS.ink, 2)
+    ctx.drawImage(sprite, -width/2, -geometry.height, width, height)
     ctx.restore()
   }
 
@@ -1344,8 +1388,9 @@ class Renderer {
       ctx.lineTo(centerX, bottom)
       ctx.stroke()
     }
-    drawBolt(COLORS.white, 4.2 * scale, 0.72, 0)
-    drawBolt(COLORS.blue, 2.15 * scale, 1, 0.8)
+    drawBolt('#302478', 9 * scale, 0.86, 0)
+    drawBolt('#00e2ff', 6.5 * scale, 1, 0)
+    drawBolt('#f3ffff', 2.7 * scale, 1, 0)
     ctx.fillStyle = COLORS.yellow
     ctx.globalAlpha = 0.72 + Math.sin(phase) * 0.2
     for (let index = 0; index < 2; index += 1) {

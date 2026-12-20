@@ -14,22 +14,23 @@ const AUDIO_ASSETS = Object.freeze({
   electricArc: 'assets/audio/sfx-electric-arc.mp3'
 })
 
+const FLIGHT_VOLUME = 0.2
 const SFX_RULES = Object.freeze({
-  coin: { minInterval: 0.045, volume: 0.52 },
-  ui: { minInterval: 0.08, volume: 0.42 },
-  powerup: { minInterval: 0.08, volume: 0.58 },
-  shield: { minInterval: 0.12, volume: 0.62 },
-  collision: { minInterval: 0.18, volume: 0.84 },
-  revive: { minInterval: 0.18, volume: 0.6 },
-  gameOver: { minInterval: 0.3, volume: 0.7 },
-  electricWarning: { minInterval: 0.42, volume: 0.54 },
-  electricArc: { minInterval: 0.24, volume: 0.66 }
+  coin: { minInterval: 0.045, volume: 0.29 },
+  ui: { minInterval: 0.08, volume: 0.26 },
+  powerup: { minInterval: 0.08, volume: 0.34, duck: 0.27 },
+  shield: { minInterval: 0.12, volume: 0.37, duck: 0.25 },
+  collision: { minInterval: 0.18, volume: 0.42, duck: 0.35 },
+  revive: { minInterval: 0.18, volume: 0.36, duck: 0.36 },
+  gameOver: { minInterval: 0.3, volume: 0.44 },
+  electricWarning: { minInterval: 0.42, volume: 0.48, duck: 0.32 },
+  electricArc: { minInterval: 0.24, volume: 0.37, duck: 0.25 }
 })
 
 const FALLBACK_PATTERNS = Object.freeze({
-  coin: [[880, 0.045, 'triangle'], [1320, 0.07, 'sine']],
+  coin: [[880, 0.054, 'sine'], [1175, 0.11, 'sine']],
   ui: [[620, 0.045, 'sine']],
-  powerup: [[440, 0.07, 'triangle'], [660, 0.08, 'triangle'], [990, 0.1, 'sine']],
+  powerup: [[587, 0.078, 'sine'], [740, 0.078, 'sine'], [880, 0.078, 'sine'], [1175, 0.16, 'sine']],
   shield: [[180, 0.08, 'sine'], [420, 0.12, 'triangle']],
   collision: [[180, 0.14, 'sine'], [120, 0.22, 'triangle'], [72, 0.26, 'sine']],
   revive: [[330, 0.09, 'sine'], [520, 0.1, 'triangle'], [780, 0.15, 'sine']],
@@ -54,6 +55,8 @@ class AudioManager {
     this.lastPlayedAt = Object.create(null)
     this.musicStarted = false
     this.musicMode = null
+    this.duckRemaining = 0
+    this.flightVolume = FLIGHT_VOLUME
   }
 
   init() {
@@ -67,7 +70,7 @@ class AudioManager {
       }
     }
     if (this.platform.createInnerAudioContext) {
-      this.musicAudio = this.createMusicAudio(this.assetPaths.bgm, 0.2)
+      this.musicAudio = this.createMusicAudio(this.assetPaths.bgm, FLIGHT_VOLUME)
     }
     return this
   }
@@ -130,10 +133,13 @@ class AudioManager {
     return this.setMusicEnabled(!this.musicEnabled)
   }
 
-  startMusic() {
+  startMusic(fadeIn = false) {
     if (!this.musicEnabled || !this.musicAudio || typeof this.musicAudio.play !== 'function') return false
     this.stopMenuMusic()
     try {
+      this.duckRemaining = 0
+      this.flightVolume = fadeIn ? 0.04 : FLIGHT_VOLUME
+      this.musicAudio.volume = this.flightVolume
       this.musicAudio.play()
       this.musicStarted = true
       this.musicMode = 'gameplay'
@@ -141,6 +147,18 @@ class AudioManager {
     } catch (error) {
       return false
     }
+  }
+
+  // Use the game clock so pause, backgrounding and mute never leave a timer running.
+  updateMix(delta) {
+    if (this.musicMode !== 'gameplay' || !(delta > 0)) return
+    const target = this.duckRemaining > 0 ? FLIGHT_VOLUME*0.7 : FLIGHT_VOLUME
+    this.duckRemaining = Math.max(0, this.duckRemaining-delta)
+    if (this.flightVolume === target) return
+    this.flightVolume = target < this.flightVolume
+      ? Math.max(target, this.flightVolume-delta*1.2)
+      : Math.min(target, this.flightVolume+delta*0.48)
+    try { this.musicAudio.volume = this.flightVolume } catch (error) {}
   }
 
   startMenuMusic() {
@@ -200,19 +218,24 @@ class AudioManager {
     const now = this.audioContext && Number.isFinite(this.audioContext.currentTime)
       ? this.audioContext.currentTime
       : Date.now() / 1000
-    if (now - (this.lastPlayedAt[name] || -Infinity) < rule.minInterval) return false
+    if (now - this.lastPlayedAt[name] < rule.minInterval) return false
     this.lastPlayedAt[name] = now
 
     const audio = this.getSfxAudio(name, rule.volume)
+    let played = false
     if (audio && typeof audio.play === 'function') {
       try {
         if (typeof audio.stop === 'function') audio.stop()
         audio.volume = options && Number.isFinite(options.volume) ? options.volume : rule.volume
         audio.play()
-        return true
+        played = true
       } catch (error) {}
     }
-    return this.playFallback(name, options)
+    if (!played) played = this.playFallback(name, options)
+    if (played && rule.duck && this.musicMode === 'gameplay') {
+      this.duckRemaining = Math.max(this.duckRemaining, rule.duck)
+    }
+    return played
   }
 
   getSfxAudio(name, volume) {

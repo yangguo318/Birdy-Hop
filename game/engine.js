@@ -293,14 +293,7 @@ class GameEngine {
       this.random,
       this.score
     )
-    const trapStates = new Map(this.traps.map((trap) => [trap, trap.state]))
     advanceTraps(this.traps, distance, delta)
-    this.traps.forEach((trap) => {
-      if (trapStates.get(trap) !== trap.state) this.onTrapState({ type: trap.type, state: trap.state })
-    })
-    this.traps.forEach((trap) => {
-      trap.disabled = this.activeEffects.lightningRemaining > 0
-    })
     spawnedObstacles.forEach((obstacle) => {
       const index = this.obstacles.indexOf(obstacle)
       const previousObstacle = index > 0 ? this.obstacles[index - 1] : null
@@ -403,6 +396,10 @@ class GameEngine {
     })
     this.traps.forEach((trap) => {
       trap.disabled = this.activeEffects.lightningRemaining > 0
+      // Resolve the cue after pickups. A lightning pickup in this frame silences the gate.
+      const audible = !trap.disabled && trap.x <= this.width && trap.x >= this.bird.x - this.bird.radius
+      if (audible && trap.cueState !== trap.state) this.onTrapState({ type: trap.type, state: trap.state })
+      trap.cueState = audible ? trap.state : null
     })
     if (collectedCoins > 0) this.addRunCoins(collectedCoins)
 

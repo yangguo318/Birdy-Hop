@@ -114,6 +114,7 @@ function getPrimaryActiveEffect(effects) {
 }
 
 module.exports = {
+  ACTIVE_EFFECT_PRIORITY,
   applyItemEffect,
   consumeShield,
   createActiveEffects,

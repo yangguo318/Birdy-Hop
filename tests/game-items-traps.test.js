@@ -445,6 +445,82 @@ test('renderer draws new pickups, traps and effect aura with fallback canvas gly
   assert.ok(calls.some(([method]) => method === 'fillText'))
 })
 
+test('HUD shows next expiry alongside shield and reserves space for a combo', () => {
+  const calls=[]
+  const ctx = new Proxy({},{
+    get(target,key) { return target[key] || ((...args)=>calls.push([key,...args])) }
+  })
+  const renderer=new Renderer(ctx,320,568)
+  const layout=renderer.getLayout(GAME_STATE.PLAYING)
+  const e={activeEffects:{shieldHits:1,magnetRemaining:2,hourglassRemaining:0.8},comboMultiplier:2,comboRemaining:1}
+  for (const type of ['shield-bubble','magnet','hourglass']) renderer.sprites[type]={type}
+  renderer.drawActiveEffectCounter(e,layout)
+  const shown=()=>calls.filter(([name])=>name==='drawImage').map(([,image])=>image.type)
+  assert.deepEqual(shown(),['hourglass','shield-bubble'])
+  assert.ok(calls.some(([method,text])=>method==='fillText' && text==='1s'))
+  calls.length=0
+  e.comboRemaining=0
+  renderer.drawActiveEffectCounter(e,layout)
+  assert.deepEqual(shown(),['hourglass','shield-bubble','magnet'])
+})
+
+test('trap cues follow visible threats, including lightning collected on the activation frame', () => {
+  const events=[]
+  const engine=new GameEngine({random:()=>0.4,onTrapState:e=>events.push(e.state)})
+  engine.setViewport(390,0,820)
+  engine.start()
+  const gate=createTrapForChannel(...createChannel(),engine.bounds,CONFIG,()=>0,70,{force:true,type:'electric-gate'})
+  engine.traps=[gate]
+  gate.x=410
+  engine.update(0)
+  assert.deepEqual(events,[])
+  gate.x=320
+  engine.update(0)
+  engine.update(0)
+  assert.deepEqual(events,['warning'])
+  const bird=engine.bird
+  gate.stateElapsed=0.72
+  engine.pickups=[{type:'lightning',x:bird.x,y:bird.y,radius:18,phase:0}]
+  engine.update(0)
+  assert.equal(gate.state,'active')
+  assert.equal(gate.disabled,true)
+  assert.deepEqual(events,['warning'])
+  engine.activeEffects.lightningRemaining=0
+  engine.update(0)
+  assert.deepEqual(events,['warning','active'])
+  gate.x=bird.x-60
+  gate.stateElapsed=1
+  engine.update(0)
+  assert.deepEqual(events,['warning','active'])
+})
+
+test('electric gate caps stay fixed across heights, disabled gates have no warning or current', () => {
+  const images=[]
+  let arcs=0, warnings=0
+  const ctx=new Proxy({
+    drawImage(...args) { images.push(args) }
+  },{get(target,property) { return target[property] || (()=>{}) }})
+  const r=new Renderer(ctx,390,844)
+  r.sprites['electric-gate']={width:240,height:77}
+  r.drawElectricArc=()=>arcs++
+  r.drawTrapAlert=()=>warnings++
+  const gate=createTrapForChannel(...createChannel(),{top:0,bottom:820},CONFIG,()=>0,70,{force:true,type:'electric-gate'})
+  const layout=r.getLayout(GAME_STATE.PLAYING)
+  r.drawTrap(gate,layout,1)
+  gate.gapHeight+=60
+  gate.state='active'
+  r.drawTrap(gate,layout,2)
+  assert.equal(images.length,4)
+  assert.deepEqual(images[0].slice(-2),images[2].slice(-2))
+  assert.equal(images[0][5]-images[2][5],30)
+  gate.disabled=true
+  r.drawTrap(gate,layout,3)
+  gate.state='warning'
+  r.drawTrap(gate,layout,4)
+  assert.equal(arcs,2)
+  assert.equal(warnings,1)
+})
+
 test('renderer loads cropped item and trap sprites and calls them when available', () => {
   const calls = []
   const context = new Proxy({}, {

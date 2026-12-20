@@ -2,8 +2,9 @@
 
 const { GAME_STATE } = require('./config')
 const { worlds } = require('./worlds')
-const { ink, box, label, circle, symbol } = require('./ui-kit')
-const { getPrimaryActiveEffect } = require('./item-effects')
+const { ink, box, label, circle, symbol, oval } = require('./ui-kit')
+const { ACTIVE_EFFECT_PRIORITY } = require('./item-effects')
+const { getItemDefinition } = require('./items')
 const shade = 'rgba(17,46,91,0.82)'
 const rim = 'rgba(223,252,255,0.73)'
 
@@ -18,23 +19,64 @@ function coins(r,e,l) {
 }
 function activeEffect(r,e,l) {
   const effects=e.activeEffects || {}
-  const active=getPrimaryActiveEffect(effects)
-  if (!active) return
-  const {type,remaining}=active
+  // Show seconds for the next expiry. A permanent shield gets a compact
+  // badge alongside the timer, with room left for the combo and stage.
+  const limit = e.comboMultiplier>1 && e.comboRemaining>0 ? 2 : 3
+  let first, expiry = Infinity
+  for (const entry of ACTIVE_EFFECT_PRIORITY) {
+    const key = entry[1]
+    if (!(effects[key]>0)) continue
+    const time = key==='shieldHits' ? Infinity : effects[key]
+    if (!first || time<expiry) {
+      first=entry
+      expiry=time
+    }
+  }
+  if (!first) return 97
+  drawEffect(r,e,l,first[0],effects[first[1]],97,false)
+  let x=167, count=1
+  for (const entry of ACTIVE_EFFECT_PRIORITY) {
+    const [type,key]=entry
+    if (entry===first || !(effects[key]>0)) continue
+    drawEffect(r,e,l,type,effects[key],x,true)
+    x+=33
+    if (++count === limit) break
+  }
+  return x
+}
+function drawEffect(r,e,l,type,remaining,x,compact) {
   const c=r.ctx, s=l.scale, y=l.controlY+46*s
-  pill(c,97*s,y,62,s)
+  c.save()
+  c.translate(x*s,y)
+  pill(c,0,0,compact ? 26 : 62,s)
   const img=r.sprites[type]
-  if (img) c.drawImage(img,99*s,y-11*s,22*s,22*s)
-  else {
+  if (img) {
+    oval(c,13*s,0,11*s,11*s,'#cbf8ff')
+    c.drawImage(img,3*s,-10*s,20*s,20*s)
+  } else {
     c.save()
-    c.translate(110*s,y)
+    c.translate(13*s,0)
     if (type==='magnet') r.drawMagnetPickupGlyph(8*s,s)
     else if (type==='shield-bubble') r.drawShieldPickupGlyph(8*s,s)
-    else r.drawHourglassPickupGlyph(8*s,s)
+    else if (type==='hourglass') r.drawHourglassPickupGlyph(8*s,s)
+    else if (type==='light-feather') r.drawFeatherPickupGlyph(8*s,s)
+    else r.drawSpecialPickupFallback(type,8*s,s)
     c.restore()
   }
-  const text=type==='shield-bubble' ? effects.shieldHits : Math.ceil(remaining)+'s'
-  label(c,text,139*s,y,14*s,'white','center',33*s)
+  const shield = type==='shield-bubble'
+  const accent = !shield && remaining<=1 ? '#ffbd5b' : '#66ffdc'
+  if (!shield) {
+    const item = getItemDefinition(type)
+    const duration = (e.config && e.config[item.durationConfig]) || item.duration
+    c.beginPath()
+    c.arc(13*s,0,12*s,-Math.PI/2,Math.PI*(2*Math.min(1,remaining/duration)-0.5))
+    c.strokeStyle = accent
+    c.lineWidth = 2.2*s
+    c.stroke()
+  }
+  const text=shield ? '×'+remaining : Math.ceil(remaining)+'s'
+  if (!compact) label(c,text,42*s,0,14*s,accent,'center',33*s)
+  c.restore()
 }
 function draw(r,e,ui,l) {
   const c=r.ctx, s=l.scale, y=l.controlY
@@ -56,11 +98,10 @@ function draw(r,e,ui,l) {
   label(c,e.bestScore || 0,cut+32*s,y-8*s,15*s,'#ffdf5c','left',width-cut-25*s,ink,3*s)
   label(c,r.formatTime(e.elapsedSeconds || 0),cut+5*s,y+12*s,14*s,'white','left',width-cut,ink,3*s)
   coins(r,e,l)
-  activeEffect(r,e,l)
+  const nextX=activeEffect(r,e,l)
   const rowY=y+46*s
   if (e.comboMultiplier>1 && e.comboRemaining>0) {
-    const x=(getPrimaryActiveEffect(e.activeEffects || {})?167:97)*s
-    label(c,'×'+e.comboMultiplier,x+20*s,rowY,20*s,'#ffde48','center',48*s,ink,4*s)
+    label(c,'×'+e.comboMultiplier,(nextX+20)*s,rowY,20*s,'#ffde48','center',48*s,ink,4*s)
   }
   for (let i=0;i<3;i++) {
     c.save()

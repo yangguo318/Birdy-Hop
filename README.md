@@ -12,6 +12,16 @@
 
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
+### 道具、陷阱与配乐
+
+[30 秒带声音的实跑预览](output/review/flight-mix.mp4) · [图标图鉴](output/review/icons.png) · [首页配乐](assets/audio/bgm-menu.mp3) · [飞行配乐](assets/audio/bgm-main.mp3)
+
+普通道具用薄荷色边框，稀有道具用金色边框。拾取提示会显示对应图标和作用。顶部最多同时显示三种效果，连击时保留两种。最先结束的效果显示秒数，最后一秒变为橙色。护盾按可抵挡次数显示。
+
+机械陷阱使用红色金属、刀刃和警示纹。三角叹号提示危险，虚线标出影响范围或落石轨迹。停用的电门会变暗，电弧和警报同时消失。
+
+两首原创配乐共用一段旋律。首页以电钢琴和拨弦为主，起飞时换成木琴、笛声和鼓点。拾取道具、触发电门、护盾抵挡或受伤时，配乐短暂降低音量。太空关保留安静的音效设计，深海恢复配乐，之后两次转场继续播放。
+
 ### 五关动态背景
 
 [观看五关同屏动画](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [原画与生成提示词](output/landscape-art/prompts.md)
@@ -144,6 +154,9 @@ npm ci
 npm test
 npm run balance
 npm run review
+npm run review:icons
+npm run music:check
+npm run review:mix
 npm run landscapes
 npm run encounters
 npm run stress
@@ -160,7 +173,9 @@ npm run promo
 - `npm run art:monsters` 用开发依赖 sharp 从[透明原画](output/monster-art/monsters-source.png)裁出十个动作，按身体中心对齐，输出[怪物图集](assets/hazards/monsters.png)。更换原画时同步检查 `tools/pack-monsters.js` 的裁切框和中心坐标。原画和[绘图提示词](output/monster-art/prompts.md)不随游戏打包。
 - `npm run art:landscapes` 将[场景原画](output/landscape-art/)压缩为五张 JPEG 和两张透明图集。更换原画时需在 `game/landscapes.js` 检查风车轴心、火山口等位置，设计坐标为 360 × 640。
 - `npm run landscapes` 根据五关练习中的实际飞行距离录制 9 秒同屏动画，输出视频、动图和截图，包含完整的冰原风暴周期，需安装 FFmpeg。
-- `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集和五关背景。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes` 和 `output/review`，不会覆盖经典黄的原始三帧图。
+- `npm run art:icons` 从[道具和陷阱原画](output/icon-art/)裁出 21 个透明图标。原画由内置 imagegen 生成，已保存[绘图提示词](output/icon-art/prompts.md)。`npm run review:icons` 输出图鉴和四档屏幕下的 36 个布景样例。
+- `npm run music` 根据 [32 小节曲谱和音色](tools/music.js) 离线合成两条立体声 MP3。`npm run audio:pickups` 重建金币和道具音效。`npm run music:check` 解码检查时长、接缝、响度与峰值。`npm run review:mix` 录制首页和固定种子实跑，模拟游戏音量变化。上述音频命令需安装带 libmp3lame 的 FFmpeg。
+- `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集、五关背景和道具陷阱图标。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes`、`assets/items`、`assets/traps` 和 `output/review`，不会覆盖经典黄的原始三帧图。
 - 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构
