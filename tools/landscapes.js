@@ -3,16 +3,24 @@
 // A complete nine-second ice storm cycle, rendered by the same scene code
 // used in flight. Clip each viewport so drifting clouds cannot cross panels.
 const fs = require('node:fs')
-const { spawn } = require('node:child_process')
+const { spawn, execFileSync } = require('node:child_process')
 const { once } = require('node:events')
 const { createCanvas } = require('@napi-rs/canvas')
 const { renderDevice } = require('./review')
 const { stages } = require('../game/worlds')
 const { scene } = require('../game/biomes')
+const Game = require('../game/engine')
+const { seeded, pilot } = require('./balance')
 
 async function capture() {
   const w=360,h=640,fps=30
   const {renderer}=await renderDevice(w,h,0,0)
+  const runs=stages.map(({id},i)=>{
+    const game=new Game({random:seeded([3,2,0,4,7][i])})
+    game.setViewport(w,0,h)
+    game.startPractice(id)
+    return game
+  })
   const film=createCanvas(w*stages.length,h)
   const c=film.getContext('2d')
   fs.mkdirSync('output/review',{recursive:true})
@@ -30,8 +38,12 @@ async function capture() {
         c.beginPath()
         c.rect(0,0,w,h)
         c.clip()
-        scene(c,w,h,id,frame/fps,renderer)
+        const game=runs[i]
+        scene(c,w,h,id,game.elapsedSeconds,renderer,null,game.flightDistance)
         c.restore()
+        if (frame%2===0) pilot(game,0)
+        game.update(1/60)
+        game.update(1/60)
       }
       if (frame===fps) fs.writeFileSync('output/review/landscapes.png',film.toBuffer('image/png'))
       if (!video.stdin.write(film.data())) await once(video.stdin,'drain')
@@ -40,6 +52,9 @@ async function capture() {
     video.stdin.end()
   }
   if ((await done)[0]) throw Error('Failed to encode landscape preview')
+  execFileSync('ffmpeg',['-v','error','-y','-i','output/review/landscapes.mp4',
+    '-filter_complex','fps=12,scale=900:320:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=2',
+    '-loop','0','output/review/landscapes.gif'],{windowsHide:true})
 }
 
 capture().catch(error=>{console.error(error);process.exitCode=1})

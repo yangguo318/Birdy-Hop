@@ -51,6 +51,7 @@ const GAMEPLAY_SPRITES = Object.freeze({
   vistas: 'assets/ui/vistas.jpg',
   monsters: 'assets/hazards/monsters.png',
   clouds: 'assets/landscapes/clouds.png',
+  parallax: 'assets/landscapes/parallax.png',
   'meteor-0': 'assets/hazards/meteor-0.png',
   'meteor-1': 'assets/hazards/meteor-1.png',
   'meteor-2': 'assets/hazards/meteor-2.png',
@@ -385,7 +386,7 @@ class Renderer {
     const blend = engine.transitionRemaining ? 1 - engine.transitionRemaining / SPACE.transition : 0
     const ease = blend * blend * (3 - 2 * blend)
     if (level !== 'cloud' || this.backgrounds.cloud) {
-      biomes.scene(ctx, width, height, level, t, this, engine.meteorGates)
+      biomes.scene(ctx, width, height, level, t, this, engine.meteorGates, engine.flightDistance)
     } else {
       scenery.sky(ctx, field, t, false)
       if (this.sprites.archipelago) {
@@ -393,7 +394,7 @@ class Renderer {
         // independently of the fixed scenery and the collidable foreground.
         ctx.save()
         ctx.globalAlpha = 0.64
-        ctx.drawImage(this.sprites.archipelago,0,0,width,height*1.31)
+        scenery.skyport(ctx,this.sprites,width,height*1.31,t)
         ctx.restore()
       }
       this.clouds.forEach((cloud) => {
@@ -415,7 +416,7 @@ class Renderer {
     if (blend) {
       ctx.save()
       ctx.globalAlpha = ease
-      biomes.scene(ctx, width, height, engine.destination || 'space', t, this)
+      biomes.scene(ctx, width, height, engine.destination || 'space', t, this, null, engine.flightDistance)
       ctx.restore()
     }
     if (engine.state === GAME_STATE.REVIVING ||

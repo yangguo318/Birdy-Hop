@@ -28,7 +28,7 @@ test('painted stages cover every screen, animate at fixed camera position, and f
     game.startPractice(id)
     const c = renderer.ctx
     function picture() {
-      scene(c,360,640,id,game.elapsedSeconds,renderer)
+      scene(c,360,640,id,game.elapsedSeconds,renderer,null,game.flightDistance)
       return Buffer.from(c.getImageData(0,0,360,640).data)
     }
     const start = picture()
@@ -39,6 +39,81 @@ test('painted stages cover every screen, animate at fixed camera position, and f
     game.update(1)
     assert.ok(moving.equals(picture()),id+' moved on pause')
   }
+})
+
+test('travel integrates actual speed across hourglass, pause, transition and restart', () => {
+  const game=new Game()
+  game.setViewport(360,0,640)
+  game.start()
+  const dt=1/60
+  const speed=game.getSpeed()
+  game.update(dt)
+  assert.equal(game.flightDistance,speed*dt)
+  game.activeEffects.hourglassRemaining=2
+  game.update(dt)
+  const distance=speed*dt+speed*0.6*dt
+  assert.equal(game.flightDistance,distance)
+  game.pause()
+  game.update(dt)
+  game.resume()
+  game.pendingLevel='space'
+  game.update(dt)
+  assert.equal(game.flightDistance,distance)
+  game.reset()
+  assert.equal(game.flightDistance,0)
+})
+
+test('both parallax tracks scroll at stable rates and only loop offscreen in all five worlds', async () => {
+  const {renderer:r}=await renderDevice(360,640,0,0)
+  const atlas=r.sprites.parallax
+  assert.deepEqual([atlas.width,atlas.height],[544,560])
+  const c=r.ctx
+  const draw=c.drawImage.bind(c)
+  const layers=[]
+  c.drawImage=(image,...args)=>{
+    if (image===atlas) layers.push(args)
+    draw(image,...args)
+  }
+  for (const [row,{id}] of stages.entries()) {
+    function positions(d) {
+      layers.length=0
+      scene(c,360,640,id,0,r,null,d)
+      const visible=new Map()
+      for (const [sx,sy,sw,sh,x,y,width] of layers) {
+        assert.equal(sy,row*112)
+        assert.ok(sx===0 || sx===272)
+        assert.equal(sw,272)
+        assert.equal(sh,112)
+        assert.ok(y>=-256,'terrain intrudes into the middle of the route')
+        visible.set(width,x)
+      }
+      return visible
+    }
+    for (const [rate,length] of [[0.17,794],[0.54,1016]]) {
+      const before=positions(length/rate-1)
+      const after=positions(length/rate+1)
+      let matched=false
+      for (const [width,x] of before) {
+        if (x+width<=2 || x>=358) continue
+        assert.ok(after.has(width),id+' scenery disappeared inside the viewport')
+        const step=x-after.get(width)
+        if (Math.abs(step-2*rate)<0.001) matched=true
+      }
+      assert.ok(matched,id+' missing moving track at '+rate)
+    }
+  }
+})
+
+test('the animated home background moves independently of its menu controls', async () => {
+  const {renderer:r}=await renderDevice(390,844,47,113)
+  const game=new Game()
+  function sample(t) {
+    r.render(game,{menuTime:t,selectedSkin:'classic'})
+    return {mill:Buffer.from(r.ctx.getImageData(337,380,53,55).data),start:r.getTarget('start')}
+  }
+  const a=sample(0), b=sample(0.55)
+  assert.ok(!a.mill.equals(b.mill))
+  assert.deepEqual(a.start,b.start)
 })
 
 test('runtime only loads the current and upcoming paintings and ignores late practice callbacks', () => {

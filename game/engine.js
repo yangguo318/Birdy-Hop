@@ -84,6 +84,7 @@ class GameEngine {
     this.runCoins = 0
     this.committedRunCoins = 0
     this.elapsedSeconds = 0
+    this.flightDistance = 0
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
@@ -365,6 +366,7 @@ class GameEngine {
       this.config.gravity * getGravityMultiplier(this.activeEffects, this.config) * headwindMultiplier * current(this.level, this.elapsedSeconds)
     )
     const distance = this.getSpeed() * delta
+    this.flightDistance += distance
     advancePickups(this.pickups, distance, delta, this.config)
     if (this.level !== 'cloud') advanceGates(this, distance)
     else this.advanceCloud(distance, delta)

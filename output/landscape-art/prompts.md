@@ -1,10 +1,26 @@
 # 五关场景原画
 
-原画均使用内置 imagegen 生成。运行 `npm run art:landscapes` 会输出[五张竖版游戏背景和一张透明云层图集](../../assets/landscapes/)。云端草原使用第二次生成的 [cloud-tower.png](cloud-tower.png)，风车叶片由游戏单独绘制和旋转。
+原画均使用内置 imagegen 生成。运行 `npm run art:landscapes` 会输出[五张竖版背景、云层图集和滚动景物图集](../../assets/landscapes/)。云端草原使用第二次生成的 [cloud-tower.png](cloud-tower.png)，风车叶片由游戏单独绘制和旋转。
+
+## [parallax.png](parallax.png)
+
+透明原画分五行两列，每行对应一关。在[游戏图集](../../assets/landscapes/parallax.png)中，每块景物占 272 × 112 像素。图片按实际飞行距离滚动。
+
+```text
+Use case: stylized-concept.
+Asset type: a single SQUARE transparent game art SPRITE SHEET. Exactly TEN isolated environment cutouts in TWO columns and FIVE rows. Invisible grid of ten equal cells, precise centers at x=25% and 75%, y=10%,30%,50%,70%,90%. Give each sprite transparent margins on ALL sides so the shapes never touch. Each motif a horizontal landscape cluster roughly 2.5 to 3 times wider than tall. Fill most of the width of each cell. The shapes taper naturally at left and right, everything connected to a base. All ten must fit including the bottom row.
+Art direction: polished colorful hand-painted 2D side-scrolling arcade game scenery for a whimsical flying game. Crisp graphic silhouettes, beautifully sculpted forms with luminous colored rim lights and atmospheric depth. Chunky stylized graphic color planes, painterly cel shading like a feature animation background, no cartoon outlines. Each cluster designed for great readability when small. These landscape cutouts will scroll in parallax near the bottom of a screen. From the front like a landscape, NOT isometric. The two sprites in each row have different silhouettes and sizes of features.
+Row 1 (top): TWO small floating grassy sky islands, dark cool blue-violet tapered faceted rock bottoms, lush vivid spring green turf, warm sunlit round trees and bushes, a few pink flowers. One long low island with two windswept trees, the other with a cluster of tall pointy conifers and a tiny ivory cottage with a red roof. No mountains behind them, no clouds, no waterfall.
+Row 2: TWO outcrops of jagged alien moon rocks. Dark indigo and deep navy rugged meteor boulder silhouettes, irregular groups of angular rocks with brilliant thin turquoise blue light along upper edges and subtle violet reflections. One has a natural rocky bridge, the other has a tall cluster of purple crystals on dark rocks. No stars, no planets.
+Row 3: TWO tropical coral reefs. A rocky dark teal seabed base with big scarlet and coral-pink branching fan corals, glowing aqua and indigo plants, tube sponges. On the right cluster, tall curling turquoise seaweed leaves and lilac coral. No bubbles or fish.
+Row 4: TWO dramatic volcanic outcrops, jagged obsidian basalt spires in deep purple with glowing orange and gold rim light from behind and bright thin molten lava cracks, different profiles, one taller on its left, other taller on its right. No smoke or sky.
+Row 5 (bottom): TWO snowy banks in luminous arctic moonlight with groups of deep blue snow-laden evergreen trees and large light blue icy crystals jutting out of the ground. One mostly snowy pine forest silhouette, the other mostly turquoise ice crystals and a small pine. Cool periwinkle shadows, cyan glints.
+Important: ONLY the ten separated painted cutouts. Transparent alpha everywhere outside the opaque shapes. No gradients fading out the shapes. No framing, no border, no background, no canvas texture, no separated particles, no ground shadows, no white outline, no text, no numbers, no grid lines, no characters.
+```
 
 ## [clouds.png](clouds.png)
 
-本图使用透明背景，其他原画使用不透明背景。
+本图使用透明背景，五关底图使用不透明背景。
 
 ```text
 Use case: stylized-concept

@@ -186,10 +186,10 @@ function hazard(c, rock, level, t, side) {
   }
   c.restore()
 }
-function scene(c, w, h, level, t, renderer, gates) {
+function scene(c, w, h, level, t, renderer, gates, distance) {
   c.save()
   const art=renderer.backgrounds[level]
-  if (art) landscapes.draw(c,w,h,level,t,art,renderer.texture,renderer.sprites.clouds)
+  if (art) landscapes.draw(c,w,h,level,t,art,renderer,distance)
   else if (level === 'space') scenery.cosmos(c,w,h,t,renderer.texture)
   else if (level === 'ocean') sea(c,w,h,t)
   else if (level === 'lava') volcano(c,w,h,t)

@@ -1,7 +1,47 @@
 'use strict'
 
 const TAU = Math.PI * 2
-const { box, oval, gradient } = require('./ui-kit')
+const { box, oval, gradient, path } = require('./ui-kit')
+
+function sails(c,x,y,k,t) {
+  c.save()
+  c.translate(x,y)
+  c.scale(0.87*k,k)
+  c.rotate(0.72+1.28*t)
+  for (let i=0;i<4;i++) {
+    c.rotate(Math.PI/2)
+    path(c,[0,0,0,-43],null,'#a45527',1.9)
+    path(c,[0,-12,7,-16,10,-41,0,-41],'#fff4ca','#c17941',0.95)
+    for (let j=0;j<3;j++) path(c,[0,-21-j*7,8+j,-21-j*7],null,'#e7b476',0.8)
+  }
+  oval(c,0,0,4.6,4.6,'#d4863d','#8d4629',1.2)
+  oval(c,-0.5,0,1.8,1.8,'#ffecaa')
+  c.restore()
+}
+
+// Keep the tower and the waterfall attached to the painted 400 x 800 lobby.
+function skyport(c,art,w,h,t) {
+  c.save()
+  c.scale(w/400,h/800)
+  c.drawImage(art.archipelago,0,0,400,800)
+  sails(c,371.52,386.79,0.9,t)
+  const beam=Math.max(0,Math.cos(t*2))
+  glow(c,29,405,9+beam*21,'#fff791e0','#ffca3300')
+  sparkle(c,29,405,3+beam*7,'white')
+  c.fillStyle='#f3ffffb5'
+  for (let i=0;i<13;i++) {
+    const f=(t*0.94+i*0.31)%1
+    c.fillRect(51+(i*7)%15,514+102*f*f,1,3+11*f)
+  }
+  if (art.clouds) {
+    c.globalAlpha*=0.65
+    for (const [start,y,size,speed,row] of [[38,106,168,14,0],[342,287,158,25,1],[172,546,206,32,0]]) {
+      const x=400-(t*speed+start)%(400+size)
+      c.drawImage(art.clouds,0,72*row,216,72,x,y+4*Math.sin(t+y),size,size/3)
+    }
+  }
+  c.restore()
+}
 
 function balloon(c,x,y,k) {
   c.save()
@@ -230,4 +270,4 @@ function rocks(ctx, gates, sprites, t, w) {
   }
 }
 
-module.exports = { sky, sparkle, cosmos, rocks, rockArt, balloon, glow }
+module.exports = { sky, sparkle, cosmos, rocks, rockArt, balloon, glow, sails, skyport }

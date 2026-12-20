@@ -25,7 +25,7 @@
 | 首页、商店、航线和结算 | [新版界面图集](output/review/interface.png) · [本轮首页对比](output/review/detail-compare.png) |
 | 五关遇敌 | [实跑视频 12.5 秒](output/review/monsters.mp4) · [遇敌截图](output/review/monsters.png) · [怪物造型对比](output/review/monster-compare.png) |
 | 五关图集 | [1950 × 844](output/review/gameplay.png) |
-| 动态背景 | [五关同屏 9 秒](output/review/landscapes.mp4) · [无界面预览](output/review/landscapes.png) |
+| 动态背景 | [五关同屏 9 秒](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [无界面预览](output/review/landscapes.png) |
 | 拍翅图鉴 | [18 款小鸟 GIF](output/review/flock.gif) |
 | 分享卡示例 | [750 × 600](output/review/score-card.png) |
 | 竖屏预告 | [20 秒 · 720 × 1280 · 30 FPS](output/review/birdy-hop.mp4) |

@@ -121,13 +121,14 @@ function island(x,y,s,building) {
     }
   })
 }
-function mill() {
+function mill(withSails=true) {
   shape('M-25 6L-18 -62H18L25 6Z','#fff1c0','#585578',2)
   shape('M8 -61H17L24 5H9Z','#f1aa74')
   shape('M-26 -59L-4 -86L6 -85L28 -59L12 -56L-21 -56Z','#e94753','#6c4058',2)
   shape('M-22 -61L-4 -84L4 -84L-4 -61Z','#ff9e53')
   shape('M-6 3V-10A7 7 0 0 1 8 -10V3Z','#794666')
   oval(1,-33,6,7,'#4a72a4')
+  if (!withSails) return
   at(0,-55,1,()=>{
     for(let i=0;i<4;i++) {
       c.rotate(pi/2)
@@ -210,7 +211,7 @@ function backdrop() {
   hills(678,150,7,ramp(435,210,'#79cbef','#cef0fc'),'#ffffff37')
   hills(720,175,6,ramp(475,240,'#49b7db','#a8e9ec'),'#d2fff94f')
   for(let i=0;i<10;i++) bank(i*51,605+random()*65,0.68+random()*0.44)
-  island(369,429,0.63,mill)
+  island(369,429,0.63,()=>mill(false))
   island(26,495,0.85,beacon)
   for(let i=0;i<4;i++) bank(i*132,702+random()*22,1.42)
   bank(-27,627,1.6)
@@ -285,9 +286,12 @@ function logo() {
   for(const [x,y,r] of [[17,45,11],[319,65,12],[69,17,6],[267,154,8]]) {
     at(x,y,r/10,()=>shape('M0 -12 Q1 -2 9 0Q2 1 0 12Q-1 2 -9 0Q-2 -1 0 -12Z','#ffdc40','#fffded',2.8))
   }
-  fs.writeFileSync(root+'title.png',canvas.toBuffer('image/png'))
+  // Keep the full-resolution lettering while making room for the moving scenery.
+  return require('sharp')(canvas.toBuffer('image/png'))
+    .png({palette:true,effort:9,dither:0.35,compressionLevel:9})
+    .toFile(root+'title.png')
 }
-logo()
+logo().catch(error=>{console.error(error);process.exitCode=1})
 
 // One strip for the five route illustrations. Each cell has a 2-unit
 // vertical bleed so scaled previews never sample a neighbouring world.

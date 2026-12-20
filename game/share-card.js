@@ -2,7 +2,7 @@
 
 const { box, label, symbol, gradient, ink } = require('./ui-kit')
 const { worlds } = require('./worlds')
-const { sparkle } = require('./scenery')
+const { sparkle, skyport } = require('./scenery')
 
 function makeCard(runtime) {
   const {engine,platform,renderer} = runtime
@@ -17,7 +17,12 @@ function makeCard(runtime) {
     const art=renderer.sprites || {}
     c.fillStyle=gradient(c,0,600,'#2f9dea','#78e4ff','#ffefbb')
     c.fillRect(0,0,750,600)
-    if (art.archipelago) c.drawImage(art.archipelago,0,154,800,1050,0,0,750,600)
+    if (art.archipelago) {
+      c.save()
+      c.translate(0,-154*600/1050)
+      skyport(c,art,750,1600*600/1050,0)
+      c.restore()
+    }
     if (art.title) c.drawImage(art.title,196,8,358,187)
     else label(c,'BIRDY HOP',375,97,62,'#ffde47','center',610,ink,9)
     for (let i=0;i<13;i++) sparkle(c,((i*274)%680)+41,(i*163)%420+61,9+i%5,'#fff9cc')

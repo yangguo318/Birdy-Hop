@@ -11,6 +11,7 @@ const {stages} = require('../game/worlds')
 const {label,box,ink} = require('../game/ui-kit')
 const {SKIN_DEFINITIONS} = require('../game/skins')
 const card = require('../game/share-card')
+const {skyport} = require('../game/scenery')
 
 const w = 360, h = 640
 const output = 'output/review/'
@@ -78,7 +79,7 @@ async function promo() {
       label(ctx,stage.hint,103,y+52,14,'#302140','left',211)
       slide(f,90)
     } else {
-      ctx.drawImage(renderer.sprites.archipelago,0,0,w,h)
+      skyport(ctx,renderer.sprites,w,h,t)
       ctx.drawImage(renderer.sprites.title,103,2,154,81)
       label(ctx,'收集 18 款小鸟，探索 5 条航线',180,99,18,'white','center',325,ink,3.5)
       renderer.menuTime = t

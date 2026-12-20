@@ -1,7 +1,7 @@
 'use strict'
 
 const { ink,box,label,oval,gradient,circle,shell,symbol,timber,bolt,path,round } = require('./ui-kit')
-const { sparkle, balloon } = require('./scenery')
+const { sparkle, balloon, skyport } = require('./scenery')
 const { trail } = require('./flight-art')
 const progress = require('./progress')
 const navigation = [
@@ -21,7 +21,7 @@ function targets(r,name,x,y,w,h) {
 function sky(c,r,ui,l) {
   const {s,w,h,mid,room,top}=placement(r,l)
   const t=r.menuTime
-  if (r.sprites.archipelago) c.drawImage(r.sprites.archipelago,0,0,w,h)
+  if (r.sprites.archipelago) skyport(c,r.sprites,w,h,t)
   else {
     c.fillStyle=gradient(c,0,h,'#248de2','#76e0ff','#fff7d0')
     c.fillRect(0,0,w,h)
@@ -34,8 +34,8 @@ function sky(c,r,ui,l) {
   } else {
     label(c,'BIRDY HOP',mid,logoY+logoH/2,47*s,'#ffdd45','center',logoW,ink,8*s)
   }
-  balloon(c,w*0.116,top+room*0.355+6*Math.sin(t),s*0.75)
-  balloon(c,w*0.887,top+room*0.317+4*Math.cos(1.6*t),s*0.44)
+  balloon(c,w*0.116+14*s*Math.sin(0.69*t),top+room*0.355+12*Math.sin(t),s*0.75)
+  balloon(c,w*0.887+11*s*Math.sin(0.73*t),top+room*0.317+9*Math.cos(1.6*t),s*0.44)
   const k=Math.min(2.82*s,room*0.0042)
   const x=mid+Math.sin(1.9*t)*4*s
   const y=top+room*0.517+Math.sin(3.2*t)*5*s

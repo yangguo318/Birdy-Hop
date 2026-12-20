@@ -4,6 +4,31 @@ const fs = require('node:fs')
 const sharp = require('sharp')
 const { stages } = require('../game/worlds')
 
+async function packParallax() {
+  const sheet=sharp('output/landscape-art/parallax.png')
+  const {width,height,hasAlpha}=await sheet.metadata()
+  if (width!==1254 || height!==1254 || !hasAlpha) throw Error('Check landscape cutout boundaries')
+  const rows=[9,259,486,731,971,1225]
+  const layers=[]
+  const background='#00000000'
+  // Fit each cutout into its own cell. Clear gutters prevent neighbouring
+  // terrain leaking into transparent edges during fractional scrolling.
+  for (let row=0;row<5;row++) for (let col=0;col<2;col++) {
+    const input=await sheet.clone()
+      .extract({left:627*col,top:rows[row],width:627,height:rows[row+1]-rows[row]})
+      .resize(268,108,{fit:'contain',background}).png().toBuffer()
+    layers.push({input,left:col*272+2,top:row*112+2})
+  }
+  const {data,info}=await sharp({create:{width:544,height:560,channels:4,background}})
+    .composite(layers).raw().toBuffer({resolveWithObject:true})
+  for (let i=3;i<data.length;i+=4) {
+    if (data[i]<38) data[i]=0
+    if (data[i]>236) data[i]=255
+  }
+  return sharp(data,{raw:info}).png({palette:true,dither:0.2,effort:9,compressionLevel:9})
+    .toFile('assets/landscapes/parallax.png')
+}
+
 async function pack() {
   fs.mkdirSync('assets/landscapes', { recursive:true })
   let total = 0
@@ -27,7 +52,9 @@ async function pack() {
   const clouds = await sharp(data,{raw:info}).png({palette:true,dither:0,effort:9,compressionLevel:9})
     .toFile('assets/landscapes/clouds.png')
   console.log('clouds',clouds.size,'bytes')
-  console.log('Total landscape bytes',total+clouds.size)
+  const parallax=await packParallax()
+  console.log('parallax',parallax.size,'bytes')
+  console.log('Total landscape bytes',total+clouds.size+parallax.size)
 }
 
 pack().catch(error=>{console.error(error);process.exitCode=1})
