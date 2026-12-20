@@ -4,6 +4,7 @@ const scenery = require('./scenery')
 const HUD = require('./hud')
 const kit = require('./ui-kit')
 const biomes = require('./biomes')
+const { worlds } = require('./worlds')
 const { drawMonster } = require('./monster-art')
 const createFlock = require('./plumage')
 const Lobby = require('./lobby')
@@ -49,6 +50,7 @@ const GAMEPLAY_SPRITES = Object.freeze({
   title: 'assets/ui/title.png',
   vistas: 'assets/ui/vistas.jpg',
   monsters: 'assets/hazards/monsters.png',
+  clouds: 'assets/landscapes/clouds.png',
   'meteor-0': 'assets/hazards/meteor-0.png',
   'meteor-1': 'assets/hazards/meteor-1.png',
   'meteor-2': 'assets/hazards/meteor-2.png',
@@ -60,14 +62,10 @@ const GAMEPLAY_SPRITES = Object.freeze({
   'shrink-moon': 'assets/items/shrink-moon.png',
   updraft: 'assets/items/updraft.png',
   lightning: 'assets/items/lightning.png',
-  'revive-heart': 'assets/items/revive-heart.png',
   'spring-shoe': 'assets/items/spring-shoe.png',
-  'copper-star': 'assets/items/copper-star.png',
-  'gold-star': 'assets/items/gold-star.png',
   'double-star': 'assets/items/double-star.png',
   magnet: 'assets/items/magnet.png',
   'rainbow-ring': 'assets/items/rainbow-ring.png',
-  'combo-spark': 'assets/items/combo-spark.png',
   portal: 'assets/items/portal.png',
   'lucky-chest': 'assets/items/lucky-chest.png',
   'victory-crown': 'assets/items/victory-crown.png',
@@ -143,6 +141,7 @@ class Renderer {
     this.flock = createFlock(ctx)
     this.birdSprite = null
     this.sprites = {}
+    this.backgrounds = {}
     this.skinSprites = {}
     this.lazySkins = settings.lazySkins
     this.onAssetsReady = settings.onAssetsReady || function () {}
@@ -192,6 +191,8 @@ class Renderer {
   }
 
   loadGameplaySprites(createImage) {
+    this.createBackground = createImage
+    this.prepareBackgrounds('cloud')
     Object.entries(GAMEPLAY_SPRITES).forEach(([key, source]) => {
       const image = createImage()
       if (!image) return
@@ -199,6 +200,28 @@ class Renderer {
       image.onerror = () => {}
       image.src = source
     })
+  }
+
+  // Limit live background textures to this stage and its incoming transition.
+  prepareBackgrounds(level, incoming) {
+    if (!this.createBackground || (level===this.currentBackdrop && incoming===this.nextBackdrop)) return
+    this.currentBackdrop = level
+    this.nextBackdrop = incoming
+    for (const key of Object.keys(this.backgrounds)) {
+      if (key!==level && key!==incoming) delete this.backgrounds[key]
+    }
+    for (const key of [level,incoming]) {
+      if (!key || key in this.backgrounds) continue
+      const image = this.createBackground()
+      if (!image) continue
+      this.backgrounds[key] = null
+      image.onload = () => {
+        // An old practice request may finish after the player has left.
+        if (key in this.backgrounds) this.backgrounds[key] = image
+      }
+      image.onerror = () => {}
+      image.src = 'assets/landscapes/'+key+'.jpg'
+    }
   }
 
   loadSkinSprites(createImage, skins = SKIN_DEFINITIONS) {
@@ -273,6 +296,7 @@ class Renderer {
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     if (engine.state === GAME_STATE.READY) {
+      this.prepareBackgrounds('cloud')
       this.drawHeader(engine, ui, layout)
       this.drawReady(layout, ui)
     } else {
@@ -354,11 +378,14 @@ class Renderer {
     ctx.save()
     const field = { x:0, y:0, width, height }
     const t = engine.elapsedSeconds
-    const space = engine.level && engine.level !== 'cloud'
+    const level = engine.level || 'cloud'
+    const next = worlds[level].next
+    const upcoming = !engine.practice && next && engine.score >= next.mark-12
+    this.prepareBackgrounds(level, engine.destination || engine.pendingLevel || (upcoming ? next.id : undefined))
     const blend = engine.transitionRemaining ? 1 - engine.transitionRemaining / SPACE.transition : 0
     const ease = blend * blend * (3 - 2 * blend)
-    if (space) {
-      biomes.scene(ctx, width, height, engine.level, t, this, engine.meteorGates)
+    if (level !== 'cloud' || this.backgrounds.cloud) {
+      biomes.scene(ctx, width, height, level, t, this, engine.meteorGates)
     } else {
       scenery.sky(ctx, field, t, false)
       if (this.sprites.archipelago) {
@@ -388,7 +415,6 @@ class Renderer {
     if (blend) {
       ctx.save()
       ctx.globalAlpha = ease
-      ctx.translate((1 - ease) * width * 0.45, 0)
       biomes.scene(ctx, width, height, engine.destination || 'space', t, this)
       ctx.restore()
     }

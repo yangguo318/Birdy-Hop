@@ -12,6 +12,20 @@
 
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
+### 五关动态背景
+
+[观看五关同屏动画](output/review/landscapes.mp4) · [查看纯背景图](output/review/landscapes.png) · [原画与生成提示词](output/landscape-art/prompts.md)
+
+| 航线 | 动态细节 |
+| --- | --- |
+| 云端草原 | 云层以不同速度掠过浮岛，热气球随风漂移，风车、灯塔和瀑布各自运动 |
+| 星环轨道 | 星尘分层移动，流星划过星空，光点沿星环掠过 |
+| 珊瑚深海 | 光束透过水面，鱼群从远处游过，气泡上浮 |
+| 熔岩峡谷 | 火山口间歇喷发，火星沿弧线落下，熔岩河泛起亮光 |
+| 极光冰原 | 极光与湖面倒影流动，村庄灯光闪烁，雪线随风暴加速 |
+
+背景动画跟随游戏时间，暂停时定格。正式飞行距离下一关还有 12 分时开始预载，转场时两幅画面交叉淡入淡出。每关保留原有的 Canvas 场景，供图片加载期间或失败时使用。
+
 ### 飞行路线与怪物
 
 ![五关怪物首次进场](output/review/monsters.png)
@@ -128,6 +142,7 @@ npm ci
 npm test
 npm run balance
 npm run review
+npm run landscapes
 npm run encounters
 npm run stress
 npm run size
@@ -141,7 +156,9 @@ npm run promo
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
 - `npm run art:monsters` 用开发依赖 sharp 从[透明原画](output/monster-art/monsters-source.png)裁出十个动作，按身体中心对齐，输出[怪物图集](assets/hazards/monsters.png)。更换原画时同步检查 `tools/pack-monsters.js` 的裁切框和中心坐标。原画和[绘图提示词](output/monster-art/prompts.md)不随游戏打包。
-- 修改绘制脚本后，运行 `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、浮岛背景、标题、五条航线的小图合集和怪物图集。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui` 和 `output/review`，不会覆盖经典黄的原始三帧图。
+- `npm run art:landscapes` 将[场景原画](output/landscape-art/)压缩为五张 JPEG 和一张透明云层图集。更换原画时需在 `game/landscapes.js` 检查风车轴心、火山口等位置，设计坐标为 360 × 640。
+- `npm run landscapes` 使用游戏渲染代码录制 9 秒五关同屏动画，包含完整的冰原风暴周期，需安装 FFmpeg。
+- `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集和五关背景。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes` 和 `output/review`，不会覆盖经典黄的原始三帧图。
 - 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构
@@ -160,7 +177,8 @@ Birdy-Hop/
 │  ├─ spawner.js              云层障碍生成
 │  ├─ space.js                陨石生成、通道约束与圆形碰撞
 │  ├─ worlds.js               关卡门槛、洋流、雪暴与运动约束
-│  ├─ biomes.js               深海、火山和极光场景
+│  ├─ biomes.js               各关场景、障碍和备用背景
+│  ├─ landscapes.js           竖屏取景、分层动画和天气
 │  ├─ lobby.js                首页、导航和加载动画
 │  ├─ hud.js                  飞行分数、生命、计时和效果
 │  ├─ ui-kit.js               共用的控件和矢量图标

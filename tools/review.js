@@ -17,6 +17,8 @@ async function renderDevice(width, height, safeTop, rightInset) {
     safeTop, rightInset, safeBottom:safeTop>30 ? 34 : 0, controlY: safeTop + 19
   })
   renderer.birdSprite = await loadImage('assets/bird-flap.png')
+  renderer.sprites.clouds = await loadImage('assets/landscapes/clouds.png')
+  for (const {id} of stages) renderer.backgrounds[id] = await loadImage('assets/landscapes/'+id+'.jpg')
   for (const skin of SKIN_DEFINITIONS.slice(1)) renderer.skinSprites[skin.id] = await loadImage(skin.sprite)
   for (const folder of ['items', 'traps', 'hazards','ui']) {
     for (const name of fs.readdirSync('assets/' + folder)) {

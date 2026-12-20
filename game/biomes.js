@@ -1,6 +1,6 @@
 'use strict'
 
-const { storm, current } = require('./worlds')
+const landscapes = require('./landscapes')
 const scenery = require('./scenery')
 const ink = '#261e40'
 const tau = Math.PI * 2
@@ -136,17 +136,7 @@ function glacier(c,w,h,t) {
     poly(c,'#b6ecf8',[x-56,h,x,y,x+45,y+16,x+74,h])
     poly(c,'#609ac3',[x,y,x+45,y+16,x+74,h,x+10,h])
   }
-  const gust = storm(t)
-  const fall = 1+4*(current('ice',t)-1)
-  c.strokeStyle = 'rgba(255,255,255,0.75)'
-  c.beginPath()
-  for (let i=0;i<72;i++) {
-    const x = (w+32) - ((i*109+t*39+gust*64)%(w+40)), y = (i*73+t*(34+i%17))%h
-    c.moveTo(x,y)
-    c.lineTo(x-1-14*gust,y+(i%3+2)*fall)
-  }
-  c.lineWidth = 1.6
-  c.stroke()
+  landscapes.snow(c,w,h,t)
 }
 function hazard(c, rock, level, t, side) {
   const {x,y,radius:r} = rock
@@ -197,15 +187,17 @@ function hazard(c, rock, level, t, side) {
   c.restore()
 }
 function scene(c, w, h, level, t, renderer, gates) {
-  if (level === 'space') {
-    scenery.cosmos(c,w,h,t,renderer.texture)
-    if (gates) scenery.rocks(c,gates,renderer.sprites,t,w)
-    return
-  }
   c.save()
-  if (level === 'ocean') sea(c,w,h,t)
+  const art=renderer.backgrounds[level]
+  if (art) landscapes.draw(c,w,h,level,t,art,renderer.texture,renderer.sprites.clouds)
+  else if (level === 'space') scenery.cosmos(c,w,h,t,renderer.texture)
+  else if (level === 'ocean') sea(c,w,h,t)
   else if (level === 'lava') volcano(c,w,h,t)
   else glacier(c,w,h,t)
+  c.restore()
+  if (!gates || level==='cloud') return
+  if (level==='space') return scenery.rocks(c,gates,renderer.sprites,t,w)
+  c.save()
   for (const gate of gates || []) {
     for (const rock of gate.meteors) {
       if (rock.x < w+48 && rock.x > -48) hazard(c,rock,level,t,Math.sign(rock.y-gate.corridor.centerY))

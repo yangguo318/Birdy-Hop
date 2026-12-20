@@ -1,7 +1,7 @@
 'use strict'
 
 const { ink,box,label,oval,gradient,circle,shell,symbol,timber,bolt,path,round } = require('./ui-kit')
-const { sparkle } = require('./scenery')
+const { sparkle, balloon } = require('./scenery')
 const { trail } = require('./flight-art')
 const progress = require('./progress')
 const navigation = [
@@ -17,27 +17,6 @@ function placement(r,l) {
 }
 function targets(r,name,x,y,w,h) {
   r.addTarget(name,{x:x-w/2,y:y-h/2,width:w,height:h})
-}
-function balloon(c,x,y,k) {
-  c.save()
-  c.translate(x,y)
-  c.scale(k,k)
-  c.lineWidth=1.5
-  c.strokeStyle='#935d5d'
-  c.beginPath()
-  c.moveTo(-9,19)
-  c.lineTo(-5,32)
-  c.lineTo(6,32)
-  c.lineTo(9,19)
-  c.stroke()
-  box(c,-6,30,12,8,2,'#da7340','#985666',1)
-  box(c,-7,29,14,3,1,'#ffcc60')
-  oval(c,0,0,20,23,gradient(c,-23,46,'#ffb26b','#ff6752','#cb3853'))
-  oval(c,0,0,13,23,'#fff6bb')
-  oval(c,0,0,6,23,'#ff7151')
-  box(c,-6,21,12,4,2,'#f19036')
-  oval(c,-11,-12,5,2,'#ffffff9e',null,0,-0.85)
-  c.restore()
 }
 function sky(c,r,ui,l) {
   const {s,w,h,mid,room,top}=placement(r,l)

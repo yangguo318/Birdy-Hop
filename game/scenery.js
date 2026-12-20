@@ -1,6 +1,29 @@
 'use strict'
 
 const TAU = Math.PI * 2
+const { box, oval, gradient } = require('./ui-kit')
+
+function balloon(c,x,y,k) {
+  c.save()
+  c.translate(x,y)
+  c.scale(k,k)
+  c.lineWidth=1.5
+  c.strokeStyle='#935d5d'
+  c.beginPath()
+  c.moveTo(-9,19)
+  c.lineTo(-5,32)
+  c.lineTo(6,32)
+  c.lineTo(9,19)
+  c.stroke()
+  box(c,-6,30,12,8,2,'#da7340','#985666',1)
+  box(c,-7,29,14,3,1,'#ffcc60')
+  oval(c,0,0,20,23,gradient(c,-23,46,'#ffb26b','#ff6752','#cb3853'))
+  oval(c,0,0,13,23,'#fff6bb')
+  oval(c,0,0,6,23,'#ff7151')
+  box(c,-6,21,12,4,2,'#f19036')
+  oval(c,-11,-12,5,2,'#ffffff9e',null,0,-0.85)
+  c.restore()
+}
 
 function disc(ctx, x, y, radius, fill) {
   ctx.fillStyle = fill
@@ -207,4 +230,4 @@ function rocks(ctx, gates, sprites, t, w) {
   }
 }
 
-module.exports = { sky, sparkle, cosmos, rocks, rockArt }
+module.exports = { sky, sparkle, cosmos, rocks, rockArt, balloon, glow }
