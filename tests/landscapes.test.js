@@ -63,6 +63,31 @@ test('travel integrates actual speed across hourglass, pause, transition and res
   assert.equal(game.flightDistance,0)
 })
 
+test('animated backdrops leave the middle of the flight lane low in contrast', async () => {
+  const {renderer} = await renderDevice(360,640,0,0)
+  // Count sharp edges in scenery alone. Include a full-strength ice gust,
+  // but allow a few flakes, bubbles and stars to cross the central band.
+  for (const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
+    const c = createCanvas(w,h).getContext('2d')
+    for (const {id} of stages) for (const t of [0,1,3,6,8.5]) {
+      scene(c,w,h,id,t,renderer)
+      const height = Math.floor(h*0.27)
+      const {data} = c.getImageData(0,Math.floor(h*0.36),w,height)
+      let edges=0
+      for (let y=1;y<height;y++) for (let x=1;x<w;x++) {
+        const offset=(y*w+x)*4
+        for (let k=offset;k<offset+3;k++) {
+          if (Math.abs(data[k]-data[k-4])>32 || Math.abs(data[k]-data[k-w*4])>32) {
+            edges++
+            break
+          }
+        }
+      }
+      assert.ok(edges < w*height*0.01, id+' too busy at '+w+'px, '+t+'s')
+    }
+  }
+})
+
 test('both parallax tracks scroll at stable rates and only loop offscreen in all five worlds', async () => {
   const {renderer:r}=await renderDevice(360,640,0,0)
   const atlas=r.sprites.parallax

@@ -24,7 +24,9 @@
 
 ### 五关动态背景
 
-[观看五关同屏动画](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [原画与生成提示词](output/landscape-art/prompts.md)
+[背景改版前后对比](output/review/backgrounds-compare.png) · [观看五关同屏动画](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [卡通背景原画与生成提示词](output/landscape-art/cartoon/prompts.md)
+
+五关采用低细节卡通背景。山丘、海底遗迹和雪峰集中在画面下方，中间以开阔的天空或海水为主。星点、气泡和雪片减少，让小鸟、怪物和拾取物的深色轮廓更清晰。
 
 首页风车转动，云朵漂过灯塔。起飞后，近景和中景按实际飞行距离向左移动，速度分别为障碍移动速度的 54% 和 17%。分数提高时景物随之加速，沙漏生效时同步减速。
 
@@ -171,7 +173,7 @@ npm run promo
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
 - `npm run art:monsters` 用开发依赖 sharp 从[透明原画](output/monster-art/monsters-source.png)裁出十个动作，按身体中心对齐，输出[怪物图集](assets/hazards/monsters.png)。更换原画时同步检查 `tools/pack-monsters.js` 的裁切框和中心坐标。原画和[绘图提示词](output/monster-art/prompts.md)不随游戏打包。
-- `npm run art:landscapes` 将[场景原画](output/landscape-art/)压缩为五张 JPEG 和两张透明图集。更换原画时需在 `game/landscapes.js` 检查风车轴心、火山口等位置，设计坐标为 360 × 640。
+- `npm run art:landscapes` 从[卡通原画](output/landscape-art/cartoon/)的日景、夜景和滚动景物图集中裁出五张 JPEG 与一张透明图集，首页另用[原有云层](output/landscape-art/clouds.png)。更换原画时需在 `game/landscapes.js` 检查风车轴心、火山口等位置，设计坐标为 360 × 640。
 - `npm run landscapes` 根据五关练习中的实际飞行距离录制 9 秒同屏动画，输出视频、动图和截图，包含完整的冰原风暴周期，需安装 FFmpeg。
 - `npm run art:icons` 从[道具和陷阱原画](output/icon-art/)裁出 21 个透明图标。原画由内置 imagegen 生成，已保存[绘图提示词](output/icon-art/prompts.md)。`npm run review:icons` 输出图鉴和四档屏幕下的 36 个布景样例。
 - `npm run music` 根据 [32 小节曲谱和音色](tools/music.js) 离线合成两条立体声 MP3。`npm run audio:pickups` 重建金币和道具音效。`npm run music:check` 解码检查时长、接缝、响度与峰值。`npm run review:mix` 录制首页和固定种子实跑，模拟游戏音量变化。上述音频命令需安装带 libmp3lame 的 FFmpeg。

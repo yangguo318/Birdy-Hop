@@ -11,7 +11,7 @@
 - 首页采用全屏浮岛插画、近景花叶和木质导航栏，底部提供每日、成就、商店、航线和好友榜入口。局内采用紧凑的分数、道具与生命显示。
 
 - 18 款小鸟的菜单大图加入连续拍翅、眼部高光和分层羽毛。经典黄保留原飞行动画。商店支持动态预览、按页浏览、兑换与每局随机装备。
-- 五条航线各有独立的小风景插画，刷新纪录时会出现金星与彩纸。
+- 五关采用简洁的卡通背景，云朵、鱼群、极光随场景变化。航线列表保留独立的小风景插画，刷新纪录时会出现金星与彩纸。
 - 15 个道具、6 个陷阱换用新图。拾取时可看到效果说明和图标，限时效果配有倒计时环，陷阱用三角警示和虚线标出危险区域。
 - 首页和飞行使用两首原创循环曲。道具拾取与电门警报响起时，配乐短暂减弱。音乐和音效仍可分别关闭。
 - 30 分起加入五种关卡怪物。红色叹号提前预警，沿黄色箭头绕行。50 分后逐分提速，转场保留速度，900 分达到基础速度上限。
@@ -29,7 +29,7 @@
 | 五关图集 | [1950 × 844](output/review/gameplay.png) |
 | 道具与陷阱 | [图标图鉴](output/review/icons.png) · [原画和提示词](output/icon-art/prompts.md) |
 | 视听预览 | [30 秒 · 780 × 1688 · 30 FPS](output/review/flight-mix.mp4) |
-| 动态背景 | [五关同屏 9 秒](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [无界面预览](output/review/landscapes.png) |
+| 动态背景 | [五关同屏 9 秒](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [无界面预览](output/review/landscapes.png) · [新旧背景对比](output/review/backgrounds-compare.png) |
 | 拍翅图鉴 | [18 款小鸟 GIF](output/review/flock.gif) |
 | 分享卡示例 | [750 × 600](output/review/score-card.png) |
 | 竖屏预告 | [20 秒 · 720 × 1280 · 30 FPS](output/review/birdy-hop.mp4) |

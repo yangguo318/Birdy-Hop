@@ -1,61 +1,68 @@
 'use strict'
 
-const { glow, sparkle, balloon, sails } = require('./scenery')
+const { sparkle, balloon, sails } = require('./scenery')
 const { oval, path, box } = require('./ui-kit')
 const { storm, current, worlds } = require('./worlds')
 
-// Landmarks use a common 360 x 640 coordinate space. Draw them with the
-// painting's camera transform so the hub, falls, crater and lake stay aligned.
+// The five backdrops and their moving landmarks share a 360 x 640 artboard.
 const { sin, cos, PI } = Math
+const ringCenter={x:267,y:140}
 const cloudBanks = [
-  // offset, height, width, speed, sprite row, opacity
-  [106,133,164,6,1,0.55], [354,207,167,11,0,0.77], [190,254,78,5,1,0.33],
-  [83,366,107,9,1,0.6], [276,410,103,5,0,0.5],
-  [225,636,242,21,2,0.91], [522,655,325,31,2,1]
+  // Offset, height, width, speed and opacity. The lowest two drift over the hilltops.
+  [108,136,118,6,0.52], [328,187,102,11,0.68], [197,234,56,5,0.26],
+  [64,374,88,9,0.34], [265,415,98,5,0.44],
+  [241,617,227,21,0.78], [532,645,313,31,0.95]
 ]
-const falls = [[54,539,4,27],[184,559,9,49],[294,562,5,38]]
 
-function clouds(c,t,sheet,travel) {
-  if (!sheet) return
-  const alpha=c.globalAlpha
-  for (const [offset,y,w,speed,row,opacity] of cloudBanks) {
+const sunsetBanks = [[238,130,85,6,0.3],[77,177,155,9,0.23],[405,221,79,5,0.17]]
+
+function clouds(c,t,travel,banks,color,aspect=1) {
+  for (const [offset,y,w,speed,opacity] of banks) {
     const x=360-((offset+travel*speed/92)%(360+w))
-    c.globalAlpha=alpha*opacity
-    c.drawImage(sheet,0,72*row,216,72,x,y-w/6+3*sin(t*0.6+offset),w,w/3)
+    c.save()
+    c.translate(x,y+3*sin(t*0.6+offset))
+    c.scale(w/100,w/100*aspect)
+    c.globalAlpha*=opacity
+    c.beginPath()
+    c.moveTo(4,0)
+    c.bezierCurveTo(-7,-1,5,-19,24,-15)
+    c.bezierCurveTo(30,-39,64,-38,68,-16)
+    c.bezierCurveTo(85,-25,106,0,94,0)
+    c.closePath()
+    c.fillStyle=color
+    c.fill()
+    c.restore()
   }
-  c.globalAlpha=alpha
 }
 
-function meadow(c,t,travel,renderer) {
-  // Distant balloons cross the frame more slowly than the low mist.
+function meadow(c,t,travel) {
+  clouds(c,t,travel,cloudBanks,'#fffefa')
   c.save()
-  c.globalAlpha*=0.69
-  balloon(c,385-(travel*0.085+104)%410,151+13*sin(0.8*t),0.65)
-  balloon(c,380-(travel*0.055+311)%400,193+9*sin(0.95*t+2),0.38)
+  c.globalAlpha*=0.66
+  balloon(c,385-(travel*0.085+104)%410,153+10*sin(0.8*t),0.56)
+  balloon(c,380-(travel*0.055+311)%400,199+8*sin(0.95*t+2),0.36)
   c.restore()
-  sails(c,287.5,493.6,1,t)
-  for (const [x,y,w,h] of falls) {
-    for (let i=0;i<9;i++) {
-      const f=(t*(1.12+i%3*0.1)+i*0.277)%1
-      c.fillStyle=i%2?'#ffffff87':'#b5f6ffb0'
-      c.fillRect(x+sin(i*13)*w*0.45,y+h*0.81*f*f,0.85,2+6*f)
-    }
-    glow(c,x,y+h*0.83,8+2*sin(t*4+x),'#dbffff96','#b6eaff00')
+
+  // Windmill on the mint hill. One silhouette and a single cool shadow.
+  path(c,[245,528,249,502,265,502,269,528],'#fff5d9')
+  path(c,[261,502,265,502,269,528,263,528],'#a1d3db')
+  box(c,254,518,6,10,3,'#4985ac')
+  path(c,[245,504,257,492,269,504],'#e16a5c')
+  sails(c,257,505,0.58,t)
+  // The white streaks follow the waterfall on the right island.
+  for (let i=0;i<5;i++) {
+    const f=(t*0.94+i*0.2)%1
+    const x=294+i*3.2+5*(1-f)**4
+    box(c,x,595+49*f,1.8,6+9*f,1,'#e1fffbaf')
   }
   const light=Math.max(0,cos(1.85*t))
-  const sweep=0.22*sin(1.85*t)-0.13
   c.save()
-  c.translate(38,506)
-  c.rotate(sweep)
+  c.translate(48,537)
+  c.rotate(0.16*sin(1.85*t)-0.19)
   c.globalAlpha*=light
-  const beam=c.createLinearGradient(0,0,117,0)
-  beam.addColorStop(0,'#fff9b9e0')
-  beam.addColorStop(1,'#fffac200')
-  path(c,[0,-1,118,-19,118,19,0,1],beam)
+  path(c,[0,-1,84,-12,84,12,0,1],'#fff8bc8c')
   c.restore()
-  glow(c,38,506,5+15*light,'#fff9a6c0','#ffba4200')
-  sparkle(c,38,506,2+4*light,'#fffdea')
-  clouds(c,t,renderer.sprites.clouds,travel)
+  sparkle(c,48,537,2+5*light,'#fffdd1')
 }
 
 function satellite(c,t) {
@@ -66,12 +73,12 @@ function satellite(c,t) {
   // On the far half of the orbit the planet occludes the solar panels.
   if (depth<0) {
     c.beginPath()
-    c.rect(-32,-32,424,704)
-    c.moveTo(310,169)
-    c.arc(271,169,39,0,-2*PI,true)
+    c.rect(-135,-85,270,170)
+    c.moveTo(39,0)
+    c.arc(0,0,39,0,-2*PI,true)
     c.clip()
   }
-  c.translate(271+94*cos(a),169+34*depth+15*cos(a))
+  c.translate(94*cos(a),34*depth+15*cos(a))
   c.rotate(0.34*sin(a+0.8))
   c.scale(k,k)
   c.globalAlpha*=0.82
@@ -88,28 +95,57 @@ function satellite(c,t) {
   c.restore()
 }
 
+function planet(c,t) {
+  c.save()
+  c.rotate(-0.32)
+  // Two halves of the same ellipse keep the ring and its glint together.
+  const ring = (from,to) => {
+    c.beginPath()
+    c.ellipse(0,0,63,11,0,from,to)
+    c.strokeStyle='#ffe0ab'
+    c.lineWidth=5
+    c.stroke()
+  }
+  ring(PI,2*PI)
+  oval(c,0,0,37,37,'#ed899e')
+  c.save()
+  c.clip()
+  oval(c,-8,-9,39,39,'#ffb389')
+  c.fillStyle='#ffcf95'
+  c.fillRect(-39,-23,78,9)
+  c.fillStyle='#ee889b'
+  c.fillRect(-39,-9,78,5)
+  c.fillStyle='#df789d'
+  c.fillRect(-39,19,78,6)
+  c.restore()
+  ring(0,PI)
+  const sweep=PI*(t*0.22%1)
+  sparkle(c,-63*cos(sweep),11*sin(sweep),4.8*sin(sweep),'#fffbe2')
+  c.restore()
+}
+
 function orbit(c,t,travel,renderer) {
   const stars=renderer.texture
-  for (let i=0;i<stars.length;i++) {
+  for (let i=0;i<stars.length;i+=3) {
     const star=stars[i]
     const x=366-((star.x*372+travel*(0.035+i%4*0.063))%372)
     const y=star.y*477
     // Do not slide distant stars over the face of the planet.
-    if ((x-271)**2+(y-169)**2<42*42) continue
+    if ((x-ringCenter.x)**2+(y-ringCenter.y)**2<34*34) continue
     const pulse=(1+sin(t*(1.6+i%4)+i*1.8))*0.5
-    if (i%10===0) sparkle(c,x,y,1.6+3.2*pulse,'#d6faff')
+    if (i%7===0) sparkle(c,x,y,1.6+2.5*pulse,'#d6faff')
     else {
       c.fillStyle=i%3?'#ace6ff9a':'#fff4ceac'
       const r=0.4+pulse*1.35
       c.fillRect(x,y,r,r)
     }
   }
-  glow(c,305,497,42+11*sin(t*1.9),'#fff3c080','#f695e500')
-  // Only the near half of the tilted ring catches this moving highlight.
-  const sweep=(t*0.22)%1
-  const a=PI*sweep
-  sparkle(c,271-70*cos(a)+3*sin(a),170+23*cos(a)+9*sin(a),5*sin(a),'#fff3c7')
+  c.save()
+  c.translate(ringCenter.x,ringCenter.y)
+  c.scale(0.83,0.83)
+  planet(c,t)
   satellite(c,t)
+  c.restore()
   // Short, tapering light trails in the distance, above the main route.
   for (let i=0;i<2;i++) {
     const f=(t*0.27+0.13+i*0.55)%1
@@ -119,7 +155,6 @@ function orbit(c,t,travel,renderer) {
     tail.addColorStop(0,'#fbffff')
     tail.addColorStop(1,'#88dcff00')
     path(c,[x,y-1.3,x+90,y-31,x+90,y-29,x,y+1.3],tail)
-    glow(c,x,y,9,'#ffffffba','#83defb00')
     sparkle(c,x,y,4.5,'#f5ffff')
   }
 }
@@ -147,7 +182,7 @@ function whale(c,t,travel) {
   c.save()
   c.translate(434-(travel*0.14+23*t+126)%544,381+13*sin(t*0.93))
   c.rotate(-0.06*cos(phase)-0.07)
-  c.globalAlpha*=0.32
+  c.globalAlpha*=0.21
   c.fillStyle='#075282'
   c.beginPath()
   c.moveTo(-52,0)
@@ -177,23 +212,22 @@ function whale(c,t,travel) {
 }
 
 function reef(c,t,travel) {
-  // Soft shafts fan out from the moving caustics, fading with depth.
-  for (let i=0;i<6;i++) {
-    c.save()
-    c.translate(-32+i*39+8*sin(t*0.68+i),6)
-    c.rotate(-0.44+0.06*sin(t*0.75+i*0.85))
-    c.scale(17+9*cos(i*4),310+60*sin(t+i))
-    glow(c,0,0,1,'#baffee54','#c6f6ff00')
-    c.restore()
+  // Broad translucent ribbons stop above the flight lane.
+  const light=c.createLinearGradient(0,22,0,192)
+  light.addColorStop(0,'#c2ffef40')
+  light.addColorStop(1,'#c2ffef00')
+  for (const [left,width] of [[15,43],[76,16],[209,32]]) {
+    const x=left+7*sin(t*0.65+left)
+    const dx=75+18*cos(t*0.54+left)
+    path(c,[x,14,x+width,14,x+dx+width*1.6,195,x+dx,195],light)
   }
-  for (let i=0;i<14;i++) {
+  for (let i=0;i<7;i++) {
     const x=15+(i*93)%336, y=9+i%3*8+5*sin(t*1.5+i)
     sparkle(c,x,y,1.6+1.5*sin(t*2.7+i*2),'#edffffbe')
   }
-  shoal(c,t,372-(travel*0.11+t*18+137)%526,179+10*sin(t*0.78),1.19)
-  shoal(c,t,375-(travel*0.09+t*12+292)%470,425+9*cos(t*0.56),0.8)
+  shoal(c,t,372-(travel*0.11+t*18+137)%526,162+10*sin(t*0.78),1)
   whale(c,t,travel)
-  for (let i=0;i<27;i++) {
+  for (let i=0;i<13;i++) {
     const x=370-(i*97+travel*(0.05+i%3*0.04))%380+5*sin(t*1.7+i*2)
     const y=650-((i*79+t*(21+i%8*4))%663)
     const r=1.5+i%5
@@ -202,98 +236,85 @@ function reef(c,t,travel) {
   }
 }
 
-function caldera(c,t) {
+function caldera(c,t,travel) {
+  clouds(c,t,travel,sunsetBanks,'#ffc6a5',0.52)
   const burst=Math.max(0,sin(2.2*t))**3
-  // Gas expands and cools as it rises to the right of the vent.
-  for (let i=0;i<8;i++) {
-    const f=(t*0.34+i/8)%1
-    const x=251+77*f*f+5*sin(4*t-i)
-    const y=458-74*f
+  // A few round puffs peel away from the vent, staying below the flight lane.
+  for (let i=0;i<4;i++) {
+    const f=(t*0.29+i/4)%1
     c.save()
-    c.globalAlpha*=sin(PI*f)*0.53
-    glow(c,x,y,14+25*f,'#943a63c9','#f3736300')
+    c.globalAlpha*=0.28*sin(PI*f)
+    oval(c,235+51*f*f+3*sin(3*t-i),505-67*f,6+14*f,6+10*f,'#bc6376')
     c.restore()
   }
-  glow(c,251,464,36+burst*64,'#ffed79e5','#ff571000')
-  const jet=c.createLinearGradient(0,464,0,410)
-  jet.addColorStop(0,'#fff293f0')
-  jet.addColorStop(1,'#ff813b40')
-  for (let i=-2;i<=2;i++) {
-    const height=(9+45*burst)*(0.78+0.2*sin(i*4+t*8))
-    const x=251+4*i
+  oval(c,233,512,36,3.6,'#ff9352')
+  oval(c,233,511,28+5*burst,2+burst,'#ffde78')
+  for (let i=-1;i<=1;i++) {
+    const height=burst*(i===0?34:18+5*sin(i*4+t*8))
+    const x=233+10*i
     c.beginPath()
-    c.moveTo(x-4,464)
-    c.quadraticCurveTo(x-3,464-height*0.8,x+8*i,464-height)
-    c.quadraticCurveTo(x+2,464-height*0.6,x+4,464)
-    c.fillStyle=jet
+    c.moveTo(x-6,511)
+    c.bezierCurveTo(x-6,511-height*0.65,x+10*i-7,511-height,x+10*i,511-height)
+    c.bezierCurveTo(x+10*i+7,511-height,x+6,511-height*0.65,x+6,511)
+    c.fillStyle=i?'#ffad50':'#ffde78'
     c.fill()
   }
-  // Short ballistic arcs originate at the painted crater lip.
-  for (let i=0;i<21;i++) {
-    const age=(t*0.9+i*0.291)%1
-    const launch=t-age/0.9
-    const power=0.28+0.72*Math.max(0,sin(2.2*launch))
-    const x=251+sin(i*8.23)*(6+age*47)
-    const y=464-age*(1-age)*power*(130+i%5*39)
-    const r=(1-age)*1.7+0.45
-    oval(c,x,y,r,r*1.55,i%3?'#ff9a37':'#fff18a')
+  for (let i=0;i<9;i++) {
+    const age=(t*0.86+i*0.291)%1
+    const power=0.22+0.78*Math.max(0,sin(2.2*(t-age/0.86)))
+    const x=233+sin(i*8.23)*(6+age*47)
+    const y=511-age*(1-age)*power*(110+i%5*34)
+    const r=(1-age)*1.8+0.6
+    oval(c,x,y,r,r*1.36,i%3?'#ffae4d':'#fff198')
   }
-  // Eddies of hot ash at two depths. They thin out above the skyline.
-  for (let i=0;i<47;i++) {
-    const f=(t*(0.055+0.008*(i%6))+i*0.191)%1
+  for (let i=0;i<14;i++) {
+    const f=(t*(0.11+0.009*(i%6))+i*0.191)%1
     const x=(i*97+427-54*f+8*sin(i+t*1.6))%385-8
-    const y=648-f*(366+i%7*33)
-    const size=(1+i%3*0.48)*sin(PI*f)
-    oval(c,x,y,size*0.7,size*1.6,i%4?'#ffdb80c4':'#fff9e7de',null,0,-0.5)
+    const y=620-f*(300+i%7*37)
+    const size=(1.2+i%3*0.4)*sin(PI*f)
+    oval(c,x,y,size*0.8,size*1.45,'#ffe5a59a',null,0,-0.5)
   }
-  // The glowing highlights follow the bends in the lava river.
-  for (let i=0;i<8;i++) {
-    const f=(t*0.29+i/8)%1
-    const y=574+73*f
-    const x=156-46*sin(f*6.8-0.02)+130*f*f+7*cos(i*17)
-    glow(c,x,y,5+7*f,'#fff6a894','#ff7d1e00')
+  // Short flat streaks trace the painted river bend.
+  for (let i=0;i<4;i++) {
+    const f=(t*0.35+i/4)%1
+    const x=181-26*sin(f*6.8-0.9)
+    oval(c,x,602+41*f,(3+9*f)*sin(PI*f),1.6,'#ffdd72bf')
   }
 }
 
 function aurora(c,t) {
-  // A travelling curtain of light and its shorter reflection on the fjord.
-  const green=c.createRadialGradient(0,0,0,0,0,1)
-  green.addColorStop(0,'#75ffd970')
-  green.addColorStop(1,'#71ffed00')
-  const violet=c.createRadialGradient(0,0,0,0,0,1)
-  violet.addColorStop(0,'#ceafff6a')
-  violet.addColorStop(1,'#bd8fff00')
-  for (let i=0;i<=40;i++) {
-    const x=i*9
-    const y=194-0.13*x+19*sin(t*1.25+i*0.22)+7*sin(t*1.83+i*0.61)
-    c.save()
-    c.translate(x,y-17)
-    c.rotate(0.3)
-    c.scale(24,52+16*sin(t+i*0.49))
-    c.globalAlpha*=0.58+0.42*sin(i*0.31+t*1.65+(i%2)*PI)
-    c.fillStyle=i%2?green:violet
-    c.fillRect(-1,-1,2,2)
-    c.restore()
-    if (x>62 && x<300) {
-      c.save()
-      c.translate(x,581-(y-180)*0.32)
-      c.scale(12,27+7*sin(t+i))
-      c.globalAlpha*=0.32+0.22*sin(i*0.31+t*1.65+(i%2)*PI)
-      c.fillStyle=i%2?green:violet
-      c.fillRect(-1,-1,2,2)
-      c.restore()
-    }
-  }
-  for (let i=0;i<32;i++) {
-    const x=72+(i*41)%234+4*sin(t+i)
-    const y=552+(i*23)%52+1.3*sin(2*t+i)
-    const k=0.55+0.45*cos(t*2.7+i*96)
-    oval(c,x,y,1+8*k,k*0.8,i%3?'#91fff36b':'#f8e2ff70')
+  // Two continuous paper-like ribbons replace the many individual glow gradients.
+  for (let band=0;band<2;band++) {
+    const y=135+band*11+9*sin(0.83*t+band*1.7)
+    const wave=26*sin(t*0.86+band)
+    const color=c.createLinearGradient(0,80,0,211)
+    color.addColorStop(0,'#92ffe500')
+    color.addColorStop(0.62,band?'#ccbaff68':'#67ffdd9c')
+    color.addColorStop(1,band?'#e8beff98':'#9affdd55')
+    c.beginPath()
+    c.moveTo(-10,y+22)
+    c.bezierCurveTo(91,y-59+wave,214,y+73-wave,370,y-19)
+    c.lineTo(370,y-77)
+    c.bezierCurveTo(210,y+43-wave,88,y-99+wave,-10,y-27)
+    c.closePath()
+    c.fillStyle=color
+    c.fill()
   }
   for (let i=0;i<8;i++) {
-    const x=159+i*22
-    const y=542-(x-159)*0.045
-    glow(c,x,y,3+3*(1+sin(t*1.7+i*7)),'#fff7be96','#ffa95d00')
+    const x=34+(i*137)%307
+    sparkle(c,x,120+i*11+7*sin(i*3),1.8+1.4*sin(t*1.86+i*3),'#f1fffbd4')
+  }
+  for (let i=0;i<12;i++) {
+    const x=51+(i*71)%270+4*sin(t+i)
+    const y=582+(i*23)%33+1.3*sin(2*t+i)
+    const k=0.55+0.45*cos(t*1.72+i*96)
+    oval(c,x,y,3+9*k,k*1.3,i%3?'#c4fff2bd':'#f9e7ffba')
+  }
+  for (const x of [213,264]) {
+    for (let i=0;i<3;i++) {
+      const sway=2.1*cos(t*1.7+i*5+x)
+      oval(c,x+sway,580+i*5,6-i+sway,1.3,'#fff5b898')
+    }
   }
 }
 
@@ -303,9 +324,9 @@ function snow(c,w,h,t) {
   // Integrate the 9s gust envelope so flakes never reverse when the wind drops.
   const phase=t%9
   const wind=4*Math.floor(t/9)+(phase<4?0:phase<5?(phase-4)**2/2:phase<8?phase-4.5:4-(9-phase)**2/2)
-  c.strokeStyle = 'rgba(255,255,255,0.75)'
+  c.strokeStyle = 'rgba(255,255,255,0.58)'
   c.beginPath()
-  for (let i=0;i<72;i++) {
+  for (let i=0;i<38;i++) {
     const x = (w+32) - ((i*109+i*i*7+t*(28+i%21)+wind*66)%(w+40))
     const y = (i*73+i*i*17+t*(34+i%17))%h
     c.moveTo(x,y)
@@ -335,14 +356,14 @@ function terrain(c,w,h,level,t,sheet,distance) {
   for (const [index,{speed,cycle,items}] of tracks.entries()) {
     const far=index===0
     const offset=distance*speed/k%cycle
-    c.globalAlpha=alpha*(far?(islands?0.58:0.78):1)
+    c.globalAlpha=alpha*(far?(islands?0.44:0.64):1)
     for (const [start,size,col] of items) {
-      const width=far && islands ? size*0.72 : size
+      const width=far && islands ? size*0.66 : size
       const first=(start-offset+width+cycle)%cycle-width
       const height=width*112/272
       const y=far && islands
-        ? -h/k*0.35-height*0.5+5*sin(t+col*2)
-        : -height*(far?0.86:0.76)
+        ? -h/k*0.29-height*0.5+4*sin(t+col*2)
+        : -height*(far?0.82:0.64)
       for (let x=first;x<view;x+=cycle) {
         c.drawImage(sheet,col*272,row*112,272,112,x,y,width,height)
       }
@@ -353,13 +374,14 @@ function terrain(c,w,h,level,t,sheet,distance) {
 
 const effects={cloud:meadow,space:orbit,ocean:reef,lava:caldera,ice:aurora}
 // Bias the crop toward the lighthouse, ringed planet, sun or moon on tall phones.
-const focus={cloud:0.49,space:0.82,ocean:0.5,lava:0.31,ice:0.34}
+const focus={cloud:0.42,space:0.78,ocean:0.5,lava:0.11,ice:0.24}
 
 function draw(c,w,h,level,t,image,renderer,distance=185*t) {
   const k=Math.max(w/340,h/640)
   const extra=360*k-w
   const travel=distance/k
-  const x=-extra*focus[level]-Math.min(10,extra*0.16)*sin(travel/414)
+  const anchor=extra*focus[level]
+  const x=-anchor-Math.min(10,extra*0.16,anchor)*sin(travel/414)
   c.save()
   c.translate(x,(h-640*k)*0.67)
   c.scale(k,k)
