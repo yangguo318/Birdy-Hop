@@ -18,6 +18,17 @@
 
 暖色砂岩柱用嫩绿草边标出开口，柱身有羽翼刻纹、摇摆藤蔓和铆钉木板。红黄彩旗伸入通道的部分仍会碰撞。遇到电门时，黄黑条纹标出电极，薄荷绿灯标出绕行口。
 
+### 后四关主题障碍
+
+[12 种外观图鉴](output/review/world-hazards.png) · [四关后期同屏实跑](output/review/world-hazards.mp4)
+
+| 关卡 | 障碍与动态 |
+| --- | --- |
+| 星环轨道 | 三色晶矿嵌入陨石，通道上下两侧反向自转 |
+| 珊瑚深海 | 水母随潮汐起伏，伞盖轻缩，发光触须错落摆动 |
+| 熔岩峡谷 | 岩壳间露出火芯，尾焰朝通道外侧摆动 |
+| 极光冰原 | 上方浮冰覆雪，下方冰尖结霜，晶面交替闪光 |
+
 ### 道具、陷阱与配乐
 
 [30 秒带声音的实跑预览](output/review/flight-mix.mp4) · [图标图鉴](output/review/icons.png) · [首页配乐](assets/audio/bgm-menu.mp3) · [飞行配乐](assets/audio/bgm-main.mp3)
@@ -164,6 +175,7 @@ npm run balance
 npm run review
 npm run review:icons
 npm run review:pillars
+npm run review:hazards -- --video
 npm run music:check
 npm run review:mix
 npm run landscapes
@@ -211,7 +223,8 @@ Birdy-Hop/
 │  ├─ plumage.js              角色大图及离线精灵绘制
 │  ├─ panels.js               商店、航线、每日、成就与好友榜
 │  ├─ progress.js             本地日历、任务与领奖
-│  ├─ scenery.js              云层、星空和陨石绘制
+│  ├─ scenery.js              云层、星空和浮岛绘制
+│  ├─ hazard-art.js           晶矿陨石、水母、火球与浮冰绘制
 │  ├─ skins.js                皮肤目录、购买与装备
 │  ├─ pickups.js              金币、道具、路线生成与拾取判定
 │  ├─ renderer.js             Canvas 2D 绘制与交互区域

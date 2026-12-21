@@ -28,6 +28,7 @@
 | 五关遇敌 | [实跑视频 12.5 秒](output/review/monsters.mp4) · [遇敌截图](output/review/monsters.png) · [怪物造型对比](output/review/monster-compare.png) |
 | 五关图集 | [1950 × 844](output/review/gameplay.png) |
 | 云端草原障碍柱 | [五种样式](output/review/pillars.png) · [改版对比](output/review/pillars-compare.png) |
+| 后四关主题障碍 | [12 种外观](output/review/world-hazards.png) · [8 秒后期同屏实跑，无声](output/review/world-hazards.mp4) |
 | 道具与陷阱 | [图标图鉴](output/review/icons.png) · [原画和提示词](output/icon-art/prompts.md) |
 | 视听预览 | [30 秒 · 780 × 1688 · 30 FPS](output/review/flight-mix.mp4) |
 | 动态背景 | [五关同屏 9 秒](output/review/landscapes.mp4) · [循环动图](output/review/landscapes.gif) · [无界面预览](output/review/landscapes.png) · [新旧背景对比](output/review/backgrounds-compare.png) |

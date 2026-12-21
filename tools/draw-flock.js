@@ -13,7 +13,7 @@ function build() {
     const rock = canvas.getContext('2d')
     rock.translate(78, 78)
     rock.scale(1.5, 1.5)
-    require('../game/scenery').rockArt(rock, i)
+    require('../game/hazard-art').rockArt(rock, i)
     fs.writeFileSync('assets/hazards/meteor-' + i + '.png', canvas.toBuffer('image/png'))
   }
   for (const skin of SKIN_DEFINITIONS) {

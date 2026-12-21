@@ -2,29 +2,24 @@
 
 const landscapes = require('./landscapes')
 const scenery = require('./scenery')
-const ink = '#261e40'
+const { drawHazards } = require('./hazard-art')
 const tau = Math.PI * 2
 
-function paint(c, fill, line) {
+function paint(c, fill) {
   c.fillStyle = fill
   c.fill()
-  if (line) {
-    c.lineWidth = line
-    c.strokeStyle = ink
-    c.stroke()
-  }
 }
-function oval(c,x,y,rx,ry,color,line) {
+function oval(c,x,y,rx,ry,color) {
   c.beginPath()
   c.ellipse(x,y,rx,ry,0,0,tau)
-  paint(c,color,line)
+  paint(c,color)
 }
-function poly(c, color, points, line) {
+function poly(c, color, points) {
   c.beginPath()
   c.moveTo(points[0],points[1])
   for (let i=2; i<points.length; i+=2) c.lineTo(points[i],points[i+1])
   c.closePath()
-  paint(c,color,line)
+  paint(c,color)
 }
 function wash(c,h,colors) {
   const g = c.createLinearGradient(0,0,0,h)
@@ -138,54 +133,6 @@ function glacier(c,w,h,t) {
   }
   landscapes.snow(c,w,h,t)
 }
-function hazard(c, rock, level, t, side) {
-  const {x,y,radius:r} = rock
-  c.save()
-  c.translate(x,y)
-  c.scale(r/30,r/30)
-  c.lineJoin = 'round'
-  if (level === 'ocean') {
-    const wiggle = 4*Math.sin(t*6+x/55)
-    for (let i=-2;i<=2;i++) {
-      const a = 9*i
-      c.beginPath()
-      c.moveTo(a,0)
-      c.bezierCurveTo(a+wiggle,13,a-2*wiggle,16,a+wiggle,28-3*Math.abs(i))
-      c.lineCap = 'round'
-      c.lineWidth = 7
-      c.strokeStyle = ink
-      c.stroke()
-      c.lineWidth = 3
-      c.strokeStyle = '#ff96dc'
-      c.stroke()
-    }
-    c.beginPath()
-    c.arc(0,0,29,Math.PI,tau)
-    c.bezierCurveTo(28,16,17,7,12,8)
-    c.quadraticCurveTo(0,17,-12,8)
-    c.bezierCurveTo(-18,7,-28,16,-29,0)
-    paint(c,'#fa7cbd',3)
-    oval(c,0,-8,23,15,'#ffb0d6')
-    oval(c,-10,-17,6,3,'#fff7d3')
-    for (const i of [-1,1]) oval(c,9*i,-3,3,4,ink)
-  } else if (level === 'lava') {
-    c.scale(1,-side)
-    const f = 6*Math.sin(t*11+x)
-    poly(c,'#ff973d',[-24,-10,-27,-38,-12,-29,0,-51-f,13,-24,22,-36,24,-9],2)
-    oval(c,0,0,29,29,'#d93035',3)
-    oval(c,-1,1,25,25,'#ff812f')
-    poly(c,'#ffe565',[-18,-5,-7,0,0,-16,10,-5,16,-9,19,7,8,19,-9,20,-20,7])
-    oval(c,-2,8,8,8,'#fff6bb')
-  } else {
-    c.scale(1,-side)
-    poly(c,'#71bcf7',[-29,-5,-18,-23,7,-29,27,-15,25,7,15,22,12,9,1,32,-10,13,-16,22,-22,15],3)
-    poly(c,'#e1ffff',[-27,-6,-17,-21,6,-27,13,-13,-5,-9,0,28,-11,7,-16,16,-19,12])
-    poly(c,'#5873cd',[0,28,12,-12,25,-14,23,6,16,15,13,4])
-    poly(c,'#fff',[-15,-16,6,-24,-3,-14,-19,-8])
-    scenery.sparkle(c,-20,-10,6+2*Math.cos(t*5),'white')
-  }
-  c.restore()
-}
 function scene(c, w, h, level, t, renderer, gates, distance) {
   c.save()
   const art=renderer.backgrounds[level]
@@ -196,13 +143,6 @@ function scene(c, w, h, level, t, renderer, gates, distance) {
   else glacier(c,w,h,t)
   c.restore()
   if (!gates || level==='cloud') return
-  if (level==='space') return scenery.rocks(c,gates,renderer.sprites,t,w)
-  c.save()
-  for (const gate of gates || []) {
-    for (const rock of gate.meteors) {
-      if (rock.x < w+48 && rock.x > -48) hazard(c,rock,level,t,Math.sign(rock.y-gate.corridor.centerY))
-    }
-  }
-  c.restore()
+  drawHazards(c,gates,level,t,w,renderer.sprites)
 }
 module.exports = { scene }
