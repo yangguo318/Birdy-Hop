@@ -507,6 +507,7 @@ test('electric gate caps stay fixed across heights, disabled gates have no warni
   const gate=createTrapForChannel(...createChannel(),{top:0,bottom:820},CONFIG,()=>0,70,{force:true,type:'electric-gate'})
   const layout=r.getLayout(GAME_STATE.PLAYING)
   r.drawTrap(gate,layout,1)
+  gate.obstacle.gapHeight+=60
   gate.gapHeight+=60
   gate.state='active'
   r.drawTrap(gate,layout,2)

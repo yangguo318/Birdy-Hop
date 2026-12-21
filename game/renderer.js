@@ -12,8 +12,7 @@ const Panels = require('./panels')
 const art = require('./flight-art')
 const { SPACE } = require('./space')
 const { GAME_STATE } = require('./config')
-const { getFlagGeometry } = require('./collision')
-const { getObstacleSolidRects } = require('./obstacle-geometry')
+const { drawPillar } = require('./pillar-art')
 const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
 const { getItemDefinition } = require('./items')
 const { TRAP_DEFINITIONS } = require('./trap-config')
@@ -1047,6 +1046,15 @@ class Renderer {
   drawTrap(trap, layout, elapsedSeconds) {
     const geometry = getTrapGeometry(trap)
     if (!geometry) return
+    if (trap.type === 'electric-gate' && trap.obstacle) {
+      // The live span is based on two neighbouring gaps. Clip this frame's
+      // drawing to the attached pillar so the bolt never crosses solid stone.
+      const {gapY,gapHeight} = trap.obstacle
+      const bottom = Math.min(geometry.y+geometry.height, gapY+gapHeight/2)
+      geometry.y = Math.max(geometry.y, gapY-gapHeight/2)
+      geometry.height = bottom-geometry.y
+      if (geometry.height <= 0) return
+    }
     const ctx = this.ctx
     const scale = layout.scale
     const pulse = (Math.sin((elapsedSeconds || 0) * 8 + (trap.phase || 0) * Math.PI * 2) + 1) / 2
@@ -1217,8 +1225,25 @@ class Renderer {
       if (!trap.disabled && trap.state !== 'cooldown') this.drawElectricArc(trap, geometry, elapsed, scale)
       const cap = Math.round(sprite.width * 0.25)
       const w = 30*scale, h = w * cap / sprite.height
+      const x = geometry.x+geometry.width/2
+      if (trap.obstacle) {
+        const {gapY,gapHeight} = trap.obstacle
+        // A slack lead joins a recessed electrode to its mount. The bright
+        // animated bolt still ends at the electrode, not at the stone.
+        const lead = (mount,tip,sign) => {
+          const slack = (tip-mount)*sign
+          if (slack <= 0) return
+          ctx.beginPath()
+          ctx.moveTo(x,mount-sign*3*scale)
+          ctx.quadraticCurveTo(x+Math.min(9*scale,slack*0.48),(mount+tip)/2,x,tip+sign*3*scale)
+          kit.fill(ctx,null,COLORS.ink,5*scale)
+          kit.fill(ctx,null,'#97b2c9',2*scale)
+        }
+        lead(gapY-gapHeight/2,geometry.y-h*0.6,1)
+        lead(gapY+gapHeight/2,geometry.y+geometry.height+h*0.6,-1)
+      }
       ctx.save()
-      ctx.translate(geometry.x + geometry.width / 2, geometry.y + geometry.height / 2)
+      ctx.translate(x, geometry.y + geometry.height / 2)
       ctx.rotate(Math.PI / 2)
       ctx.drawImage(sprite, 0, 0, cap, sprite.height, -geometry.height/2-h*0.6, -w/2, h, w)
       ctx.drawImage(sprite, sprite.width-cap, 0, cap, sprite.height, geometry.height/2-h*0.4, -w/2, h, w)
@@ -1403,229 +1428,7 @@ class Renderer {
   }
 
   drawObstacle(obstacle, layout, elapsedSeconds) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const capHeight = 21 * scale
-    const capOverhang = 4 * scale
-    const gapTop = obstacle.gapY - obstacle.gapHeight / 2
-    const gapBottom = obstacle.gapY + obstacle.gapHeight / 2
-    const solidRects = getObstacleSolidRects(obstacle, { top: layout.playTop, bottom: layout.playBottom })
-    const topRects = solidRects.filter((rect) => rect.section === 'top')
-    const bottomRects = solidRects.filter((rect) => rect.section === 'bottom')
-    const body=ctx.createLinearGradient && ctx.createLinearGradient(obstacle.x,0,obstacle.x+obstacle.width,0)
-    if (body && body.addColorStop) {
-      for (const [at,color] of [[0,'#35a99b'],[0.18,'#cffe97'],[0.4,'#83eb88'],[0.78,'#45c879'],[1,'#228591']]) {
-        body.addColorStop(at,color)
-      }
-    }
-    const rim=(y)=>{
-      const x=obstacle.x-capOverhang,w=obstacle.width+2*capOverhang
-      kit.box(ctx,x,y,w,capHeight,7*scale,kit.gradient(ctx,y,capHeight,'#ffb465','#ff6a47','#d94449'),COLORS.ink,2.6*scale)
-      ctx.shadowColor='transparent'
-      kit.box(ctx,x+5*scale,y+3*scale,w-10*scale,2.5*scale,1.25*scale,'#fff0a2')
-      for(const px of [x+7*scale,x+w-7*scale]) kit.oval(ctx,px,y+12*scale,2.5*scale,2.5*scale,'#ffdf77','#b93a31',scale)
-    }
-    const drawBody = (rect) => {
-      ctx.fillStyle = body && body.addColorStop ? body : COLORS.mint
-      ctx.fillRect(rect.x, rect.y, rect.width, rect.height)
-      ctx.shadowColor = 'transparent'
-      ctx.fillStyle = '#efffcd91'
-      ctx.fillRect(rect.x + 3, rect.y, 5, rect.height)
-      ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)'
-      ctx.lineWidth = 2 * scale
-      ctx.beginPath()
-      ctx.moveTo(rect.x + rect.width * 0.24, rect.y)
-      ctx.lineTo(rect.x + rect.width * 0.24, rect.y + rect.height)
-      ctx.stroke()
-      ctx.shadowColor = COLORS.shadow
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 2.8 * scale
-    }
-    ctx.save()
-    ctx.fillStyle = COLORS.mint
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2.8 * scale
-    ctx.shadowColor = COLORS.shadow
-    ctx.shadowOffsetX = 5 * scale
-    ctx.shadowOffsetY = 6 * scale
-    ctx.shadowBlur = 0
-    if (topRects.length) {
-      topRects.forEach(drawBody)
-      rim(gapTop - capHeight)
-      const closest = topRects.at(-1)
-      this.drawObstacleDecoration(obstacle, layout, 'top', closest.y, closest.y + closest.height - capHeight, elapsedSeconds)
-    }
-    if (bottomRects.length) {
-      bottomRects.forEach(drawBody)
-      rim(gapBottom)
-      const closest = bottomRects[0]
-      this.drawObstacleDecoration(obstacle, layout, 'bottom', closest.y + capHeight, closest.y + closest.height, elapsedSeconds)
-    }
-    if (obstacle.electricGateBypass) this.drawElectricGateBypass(obstacle, layout)
-    ctx.restore()
-  }
-
-  drawElectricGateBypass(obstacle, layout) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const bypass = obstacle.electricGateBypass
-    const capHeight = 14 * scale
-    const capOverhang = 5 * scale
-    ctx.save()
-    ctx.fillStyle = COLORS.coral
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 2.3 * scale
-    roundedRect(ctx, obstacle.x - capOverhang, bypass.y - capHeight, obstacle.width + capOverhang * 2, capHeight, 7 * scale)
-    ctx.fill()
-    ctx.stroke()
-    roundedRect(ctx, obstacle.x - capOverhang, bypass.y + bypass.height, obstacle.width + capOverhang * 2, capHeight, 7 * scale)
-    ctx.fill()
-    ctx.stroke()
-    ctx.strokeStyle = COLORS.cream
-    ctx.lineWidth = 1.5 * scale
-    ctx.globalAlpha = 0.72
-    ctx.setLineDash([4 * scale, 3 * scale])
-    ctx.beginPath()
-    ctx.moveTo(obstacle.x + obstacle.width * 0.2, bypass.y + bypass.height / 2)
-    ctx.lineTo(obstacle.x + obstacle.width * 0.8, bypass.y + bypass.height / 2)
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawObstacleDecoration(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds) {
-    const variant = obstacle.styleVariant || 'classic'
-    if (variant === 'classic') return
-    if (variant === 'flagged') {
-      if ((obstacle.flagSection || 'top') === section) this.drawObstacleFlag(obstacle, layout, elapsedSeconds)
-      return
-    }
-    if (bodyBottom - bodyTop < 28 * layout.scale) return
-    if (variant === 'patched') {
-      this.drawObstaclePatch(obstacle, layout, section, bodyTop, bodyBottom)
-      return
-    }
-    this.drawObstacleLeaves(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds)
-  }
-
-  drawObstaclePatch(obstacle, layout, section, bodyTop, bodyBottom) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const height = 10 * scale
-    const y = section === 'top' ? bodyBottom - height - 12 * scale : bodyTop + 12 * scale
-    const x = obstacle.x + 4 * scale
-    const width = obstacle.width - 8 * scale
-    ctx.save()
-    roundedRect(ctx, x, y, width, height, 2.5 * scale)
-    ctx.fillStyle = COLORS.cream
-    ctx.fill()
-    ctx.lineWidth = 1.8 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.fillStyle = COLORS.coral
-    ctx.beginPath()
-    ctx.arc(x + 6 * scale, y + height / 2, 1.8 * scale, 0, Math.PI * 2)
-    ctx.arc(x + width - 6 * scale, y + height / 2, 1.8 * scale, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-  }
-
-  drawObstacleLeaves(obstacle, layout, section, bodyTop, bodyBottom, elapsedSeconds) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const seed = obstacle.decorationSeed || 0
-    const side = seed < 0.5 ? -1 : 1
-    const phase = seed * Math.PI * 2
-    const sway = Math.sin((elapsedSeconds || 0) * 2.2 + phase) * 0.12
-    const y = section === 'top' ? bodyBottom - 18 * scale : bodyTop + 18 * scale
-    const anchorX = obstacle.x + (side < 0 ? obstacle.width * 0.58 : obstacle.width * 0.42)
-    const drawLeaf = (x, leafY, width, height, rotation, fillStyle) => {
-      ctx.save()
-      ctx.translate(x, leafY)
-      ctx.scale(side, 1)
-      ctx.rotate(rotation)
-      ctx.fillStyle = fillStyle
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 1.8 * scale
-      ctx.beginPath()
-      ctx.moveTo(0, 0)
-      ctx.bezierCurveTo(width * 0.34 * scale, -height * 0.92 * scale, width * 0.98 * scale, -height * 0.56 * scale, width * 0.9 * scale, height * 0.08 * scale)
-      ctx.bezierCurveTo(width * 0.7 * scale, height * 0.72 * scale, width * 0.2 * scale, height * 0.62 * scale, 0, 0)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      ctx.strokeStyle = COLORS.yellow
-      ctx.lineWidth = 1.3 * scale
-      ctx.beginPath()
-      ctx.moveTo(1 * scale, 0)
-      ctx.lineTo(width * 0.78 * scale, -height * 0.03 * scale)
-      ctx.stroke()
-      ctx.restore()
-    }
-
-    drawLeaf(anchorX, y, 26, 18, sway, COLORS.green)
-    if (bodyBottom - bodyTop >= 54 * scale) {
-      const secondaryY = section === 'top' ? y - 22 * scale : y + 22 * scale
-      drawLeaf(anchorX - side * 4 * scale, secondaryY, 15, 11, -sway * 1.15 + side * 0.08, COLORS.yellow)
-    }
-  }
-
-  drawObstacleFlag(obstacle, layout, elapsedSeconds) {
-    const ctx = this.ctx
-    const scale = layout.scale
-    const geometry = getFlagGeometry(obstacle)
-    if (!geometry) return
-    const [baseTop, tip, baseBottom] = geometry.points
-    const foldAlpha = 0.34 + Math.sin((elapsedSeconds || 0) * 2.6 + (obstacle.decorationSeed || 0) * Math.PI * 2) * 0.12
-    ctx.save()
-    ctx.lineJoin = 'round'
-    ctx.fillStyle = COLORS.shadow
-    ctx.beginPath()
-    ctx.moveTo(baseTop.x + 3 * scale, baseTop.y + 4 * scale)
-    ctx.lineTo(tip.x + 3 * scale, tip.y + 4 * scale)
-    ctx.lineTo(baseBottom.x + 3 * scale, baseBottom.y + 4 * scale)
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle = COLORS.cream
-    ctx.lineWidth = 4 * scale
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y)
-    ctx.lineTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y + geometry.pole.height)
-    ctx.stroke()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 1.8 * scale
-    ctx.beginPath()
-    ctx.moveTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y)
-    ctx.lineTo(geometry.pole.x + geometry.pole.width / 2, geometry.pole.y + geometry.pole.height)
-    ctx.stroke()
-    ctx.fillStyle = COLORS.coral
-    ctx.beginPath()
-    ctx.moveTo(baseTop.x, baseTop.y)
-    ctx.lineTo(tip.x, tip.y)
-    ctx.lineTo(baseBottom.x, baseBottom.y)
-    ctx.closePath()
-    ctx.fill()
-    ctx.lineWidth = 2.4 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.save()
-    ctx.globalAlpha = foldAlpha
-    ctx.strokeStyle = COLORS.cream
-    ctx.lineWidth = 2 * scale
-    ctx.beginPath()
-    ctx.moveTo(baseTop.x - 4 * scale, baseTop.y + 3 * scale)
-    ctx.lineTo(tip.x + 10 * scale, tip.y)
-    ctx.stroke()
-    ctx.restore()
-    ctx.fillStyle = COLORS.yellow
-    ctx.beginPath()
-    ctx.arc(baseTop.x, baseTop.y, 3 * scale, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.lineWidth = 1.6 * scale
-    ctx.strokeStyle = COLORS.ink
-    ctx.stroke()
-    ctx.restore()
+    drawPillar(this.ctx, obstacle, layout, elapsedSeconds)
   }
 
   drawBird(bird, elapsedSeconds, lastFlapElapsed, state, scale, skinId) {

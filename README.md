@@ -12,6 +12,12 @@
 
 ![云端、星环、深海、熔岩和冰原](output/review/gameplay.png)
 
+### 云端草原障碍柱
+
+[同一画面前后对比](output/review/pillars-compare.png) · [五种柱型图鉴](output/review/pillars.png)
+
+暖色砂岩柱用嫩绿草边标出开口，柱身有羽翼刻纹、摇摆藤蔓和铆钉木板。红黄彩旗伸入通道的部分仍会碰撞。遇到电门时，黄黑条纹标出电极，薄荷绿灯标出绕行口。
+
 ### 道具、陷阱与配乐
 
 [30 秒带声音的实跑预览](output/review/flight-mix.mp4) · [图标图鉴](output/review/icons.png) · [首页配乐](assets/audio/bgm-menu.mp3) · [飞行配乐](assets/audio/bgm-main.mp3)
@@ -157,6 +163,7 @@ npm test
 npm run balance
 npm run review
 npm run review:icons
+npm run review:pillars
 npm run music:check
 npm run review:mix
 npm run landscapes

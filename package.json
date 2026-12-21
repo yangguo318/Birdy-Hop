@@ -13,6 +13,7 @@
     "art:monsters": "node tools/pack-monsters.js",
     "review": "node tools/review.js",
     "review:icons": "node tools/review-icons.js",
+    "review:pillars": "node tools/review-pillars.js",
     "review:mix": "node tools/flight-mix.js",
     "landscapes": "node tools/landscapes.js",
     "encounters": "node tools/encounters.js --video",
