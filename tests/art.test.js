@@ -92,6 +92,39 @@ test('revive holds the world still and fades between fixed hit and hatch positio
   assert.ok(Math.abs(hatch.at(-1)-e.bird.rotation)<0.001)
 })
 
+test('lost heart stays visible at either edge, freezes on pause and clears before takeoff',async()=>{
+  for (const [w,h,top,inset] of [[320,568,20,103],[430,932,59,113]]) {
+    const {renderer:r}=await renderDevice(w,h,top,inset)
+    const labels=[]
+    const drawText=r.ctx.fillText.bind(r.ctx)
+    r.ctx.fillText=(text,x,y,width)=>{
+      if (text==='−1') labels.push(r.ctx.getTransform().f)
+      drawText(text,x,y,width)
+    }
+    for (const edge of [0,h]) {
+      const e=new GameEngine({random:()=>0.5})
+      e.setViewport(w,0,h)
+      e.start()
+      e.bird.y=edge
+      e.update(1/60)
+      for(let i=0;i<8;i++) e.update(1/60)
+      e.pause()
+      r.render(e,{})
+      const y=labels.pop()
+      const layout=r.getLayout(e.state)
+      assert.ok(y>layout.controlY+70*layout.scale && y<h-15*layout.scale)
+      e.update(1)
+      r.render(e,{})
+      assert.equal(labels.pop(),y)
+      e.resume()
+      for(let i=0;i<30;i++) e.update(1/60)
+      r.render(e,{})
+      assert.equal(labels.length,0)
+      assert.equal(e.state,GAME_STATE.REVIVING)
+    }
+  }
+})
+
 test('result backdrop dims once and the entire result stays still, including new records',async()=>{
   const {renderer:r}=await renderDevice(320,568,20,103)
   for (const bestScore of [0,50]) {
@@ -107,10 +140,17 @@ test('result backdrop dims once and the entire result stays still, including new
       r.render(e,{menuTime,selectedSkin:'sunset'})
       return Buffer.from(r.ctx.getImageData(0,0,320,568).data)
     }
-    const first=frame(0)
+    const impact=frame(0)
+    assert.deepEqual(r.targets,[])
+    for(let i=0;i<12;i++) e.update(1/60)
+    assert.ok(!impact.equals(frame(0.2)))
+    assert.deepEqual(r.targets,[])
+    for(let i=0;i<16;i++) e.update(1/60)
+    const first=frame(0.47)
+    assert.ok(r.getTarget('replay'))
     const buttons=r.targets
     for(let i=0;i<16;i++) e.update(1/60)
-    const settled=frame(0.27)
+    const settled=frame(0.74)
     assert.ok(!first.equals(settled))
     assert.deepEqual(r.targets,buttons)
     e.update(1/60)

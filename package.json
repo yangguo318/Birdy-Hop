@@ -16,6 +16,7 @@
     "review:pillars": "node tools/review-pillars.js",
     "review:hazards": "node tools/review-hazards.js",
     "review:mix": "node tools/flight-mix.js",
+    "review:recovery": "node tools/review-recovery.js",
     "landscapes": "node tools/landscapes.js",
     "encounters": "node tools/encounters.js --video",
     "balance": "node tools/balance.js",

@@ -1,6 +1,6 @@
 'use strict'
 
-const { CONFIG, GAME_STATE } = require('./config')
+const { CONFIG, GAME_STATE, HIT_DURATION } = require('./config')
 const { worlds, stages, unlockedMark, current, storm } = require('./worlds')
 const { resetMonsters, tryMonster, advanceMonsters, monsterCollision } = require('./monsters')
 const { SPACE, advanceGates, meteorCollision } = require('./space')
@@ -91,7 +91,7 @@ class GameEngine {
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
-    this.resultFade = 1
+    this.gameOverElapsed = Infinity
     this.reviveObstacle = null
     this.reviveTrap = null
     this.activeEffects = createActiveEffects()
@@ -355,10 +355,21 @@ class GameEngine {
     this.onStage(this.level)
   }
 
+  get hitElapsed() {
+    if (this.state === GAME_STATE.GAME_OVER) return this.gameOverElapsed
+    const state = this.state === GAME_STATE.PAUSED ? this.resumeState : this.state
+    return state === GAME_STATE.REVIVING ? this.reviveElapsed : Infinity
+  }
+
+  // Show the final hit before covering it. Settlement is still immediate.
+  get resultFade() {
+    return clamp((this.gameOverElapsed - HIT_DURATION) / 0.25, 0, 1)
+  }
+
   update(deltaSeconds) {
     const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
     if (this.state === GAME_STATE.GAME_OVER) {
-      this.resultFade = Math.min(1, this.resultFade + delta / 0.25)
+      if (this.resultFade < 1) this.gameOverElapsed += delta
       return
     }
     if (this.state === GAME_STATE.REVIVING) {
@@ -476,9 +487,9 @@ class GameEngine {
 
       const cause = collision.gate ? worlds[this.level].hazard : collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
+      this.lastHit = { ...this.bird }
       this.onDamage({ cause, lives: this.lives, score: this.runScore, level: this.level })
       if (this.lives > 0) {
-        this.lastHit = { ...this.bird }
         this.state = GAME_STATE.REVIVING
         this.reviveElapsed = 0
         this.reviveMeteorGate = collision.gate || null
@@ -499,7 +510,7 @@ class GameEngine {
         return
       }
       this.state = GAME_STATE.GAME_OVER
-      this.resultFade = 0
+      this.gameOverElapsed = 0
       this.newBest = this.runScore > this.bestScore
       this.bestScore = Math.max(this.bestScore, this.runScore)
       const coins = this.settleRunCoins()

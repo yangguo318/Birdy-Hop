@@ -11,7 +11,7 @@ const Lobby = require('./lobby')
 const Panels = require('./panels')
 const art = require('./flight-art')
 const { SPACE } = require('./space')
-const { GAME_STATE } = require('./config')
+const { GAME_STATE, HIT_DURATION } = require('./config')
 const { FLAP_ROTATION } = require('./physics')
 const { drawPillar } = require('./pillar-art')
 const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
@@ -320,7 +320,7 @@ class Renderer {
       this.drawPaused(layout,engine)
     } else if (engine.state === GAME_STATE.GAME_OVER) {
       this.targets = []
-      this.drawGameOver(engine, layout, ui)
+      if (engine.resultFade !== 0) this.drawGameOver(engine, layout, ui)
     }
   }
 
@@ -370,19 +370,6 @@ class Renderer {
     return Math.sin((timeSinceScore / 0.35) * Math.PI)
   }
 
-  drawSmallStar(x, y, radius, color) {
-    const ctx = this.ctx
-    ctx.save()
-    drawStarPath(ctx, x, y, radius, radius * 0.48)
-    ctx.fillStyle = color
-    ctx.fill()
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = Math.max(1.5, radius * 0.24)
-    ctx.lineJoin = 'round'
-    ctx.stroke()
-    ctx.restore()
-  }
-
   drawPlayField(engine, layout, settings) {
     const {ctx,width,height} = this
     const scale = layout.scale
@@ -429,9 +416,19 @@ class Renderer {
       biomes.scene(ctx, width, height, engine.destination || 'space', t, this, null, engine.flightDistance)
       ctx.restore()
     }
+    const impact = engine.lastHit && engine.hitElapsed < HIT_DURATION
+    if (impact) art.impactBurst(ctx, engine.lastHit, engine.hitElapsed, scale)
     if (engine.state === GAME_STATE.REVIVING ||
         (engine.state === GAME_STATE.PAUSED && engine.resumeState === GAME_STATE.REVIVING)) {
       this.drawReviveAnimation(engine, layout, settings.selectedSkin)
+    } else if (engine.state === GAME_STATE.GAME_OVER && engine.lastHit) {
+      if (impact) {
+        ctx.save()
+        ctx.globalAlpha = 1 - smoothStep(0.2, HIT_DURATION, engine.hitElapsed)
+        this.drawBird(engine.lastHit, t, engine.lastFlapElapsed, 'HURT',
+          getBirdRadiusMultiplier(engine.activeEffects, engine.config), settings.selectedSkin)
+        ctx.restore()
+      }
     } else {
       if (engine.activeEffects && engine.activeEffects.magnetRemaining > 0) this.drawMagnetAura(engine.bird, layout, t)
       this.drawActiveEffectAura(engine, layout, t)
@@ -440,6 +437,7 @@ class Renderer {
       this.drawBird(bird, t, engine.lastFlapElapsed, engine.state,
         getBirdRadiusMultiplier(engine.activeEffects, engine.config), settings.selectedSkin)
     }
+    if (impact) art.lostLife(ctx, engine, layout, this.height, settings.selectedSkin)
     ctx.restore()
   }
 
@@ -1612,7 +1610,7 @@ class Renderer {
     const { x, y } = engine.bird
     // Crossfade between two stationary positions. The recovery point may be
     // hundreds of pixels from the hit, especially after hitting a screen edge.
-    const crossfade = engine.lastHit ? smoothStep(0.05, 0.22, progress) : 1
+    const crossfade = engine.lastHit ? smoothStep(0.1, 0.26, progress) : 1
     if (crossfade < 1) {
       ctx.save()
       ctx.globalAlpha = 1 - crossfade
@@ -1620,6 +1618,7 @@ class Renderer {
       ctx.restore()
     }
     if (!crossfade) return
+    art.reviveRing(ctx, x, y, scale, progress, crossfade)
 
     const crack = smoothStep(0.25, 0.46, progress)
     const hatch = smoothStep(0.46, 0.81, progress)
@@ -1639,16 +1638,6 @@ class Renderer {
       ctx.scale(scale, scale)
       this.drawEggShell(crack, hatch, -1)
       this.drawEggShell(crack, hatch, 1)
-      ctx.restore()
-    }
-    const shine = smoothStep(0.42, 0.65, progress) * (1 - smoothStep(0.65, 0.91, progress))
-    if (shine > 0) {
-      ctx.save()
-      ctx.globalAlpha = shine
-      for (const side of [-1, 1]) {
-        this.drawSmallStar(x + side * 41 * scale, y - 21 * scale, 5 * scale, art.grade(skinId).color)
-        this.drawSmallStar(x + side * 36 * scale, y + 17 * scale, 3 * scale, COLORS.white)
-      }
       ctx.restore()
     }
   }

@@ -82,4 +82,5 @@ const CONFIG = Object.freeze({
   maxDeltaSeconds: 0.034
 })
 
-module.exports = { CONFIG, GAME_STATE }
+const HIT_DURATION = 0.45
+module.exports = { CONFIG, GAME_STATE, HIT_DURATION }

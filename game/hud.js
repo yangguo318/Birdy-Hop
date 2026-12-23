@@ -1,10 +1,11 @@
 'use strict'
 
-const { GAME_STATE } = require('./config')
+const { GAME_STATE, HIT_DURATION } = require('./config')
 const { worlds } = require('./worlds')
 const { ink, box, label, circle, symbol, oval } = require('./ui-kit')
 const { ACTIVE_EFFECT_PRIORITY } = require('./item-effects')
 const { getItemDefinition } = require('./items')
+const { breakHeart } = require('./flight-art')
 const shade = 'rgba(17,46,91,0.82)'
 const rim = 'rgba(223,252,255,0.73)'
 
@@ -106,8 +107,10 @@ function draw(r,e,ui,l) {
   for (let i=0;i<3;i++) {
     c.save()
     if (i>=e.lives) c.globalAlpha=0.33
-    symbol(c,'heart',r.width-(74-i*26)*s,rowY,14*s)
+    const x=r.width-(74-i*26)*s
+    symbol(c,'heart',x,rowY,14*s)
     c.restore()
+    if (i===e.lives && e.hitElapsed<HIT_DURATION) breakHeart(c,x,rowY,s,e.hitElapsed)
   }
   if (world.number>1) {
     const intro=e.elapsedSeconds-e.spaceStart<1.15 && e.state===GAME_STATE.PLAYING
