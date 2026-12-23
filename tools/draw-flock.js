@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const { createCanvas } = require('@napi-rs/canvas')
 const createFlock = require('../game/plumage')
 const { SKIN_DEFINITIONS } = require('../game/skins')
-const { SIZE:size, MIDDLE, FACE } = createFlock
+const size = 128
 
 function build() {
   fs.mkdirSync('assets/hazards', { recursive: true })
@@ -17,38 +17,40 @@ function build() {
     fs.writeFileSync('assets/hazards/meteor-' + i + '.png', canvas.toBuffer('image/png'))
   }
   for (const skin of SKIN_DEFINITIONS) {
-    const strip = createCanvas(size * (2 * MIDDLE + 1), size * Object.keys(FACE).length)
+    if (!skin.sprite) continue
+    const strip = createCanvas(size * 3, size)
     const ctx = strip.getContext('2d')
-    const { draw } = createFlock(ctx)
-    for (const face of Object.values(FACE)) {
-      for (let pose = 0; pose <= 2 * MIDDLE; pose++) {
-        ctx.save()
-        ctx.translate(pose * size, face * size)
-        draw(skin.id, pose / MIDDLE, face)
-        ctx.restore()
-      }
+    const {draw} = createFlock(ctx)
+    ctx.lineCap = ctx.lineJoin = 'round'
+    for (let pose = 0; pose < 3; pose++) {
+      ctx.save()
+      ctx.translate(pose * size, 0)
+      ctx.scale(size / 120, size / 120)
+      draw(skin.id,pose)
+      ctx.restore()
     }
-    fs.writeFileSync(skin.sprite || 'assets/bird-flap.png', strip.toBuffer('image/png'))
+    fs.writeFileSync(skin.sprite, strip.toBuffer('image/png'))
   }
 }
 function launcher() {
   const canvas = createCanvas(512,512)
   const ctx = canvas.getContext('2d')
-  const { oval, star, gradient } = require('../game/ui-kit')
-  ctx.fillStyle = gradient(ctx,0,512,'#53c6ef','#a8f0dc')
-  ctx.fillRect(0,0,512,512)
-  oval(ctx,256,248,194,194,'#ffec9c')
-  for (const [x,y,r] of [[10,483,112],[128,488,78],[275,526,107],[396,498,86],[524,475,111]]) {
-    oval(ctx,x,y,r,r,'#fff7dc')
-  }
+  const {draw,shade,oval,path,star} = createFlock(ctx)
+  ctx.scale(512/120,512/120)
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.fillStyle = shade('#53c6ef','#a8f0dc')
+  ctx.fillRect(0,0,120,120)
+  oval(60,57,45,45,'#ffec9c')
+  path('M-6 97 Q8 72 24 95 Q35 79 49 101 Q58 98 67 104 Q79 88 91 98 Q108 74 127 86 L126 131 L-6 128Z','#fff7dc',0)
   ctx.save()
-  ctx.translate(16,16)
-  ctx.scale(15,15)
-  createFlock(ctx).draw('sunset',1)
+  ctx.translate(3,10)
+  ctx.rotate(-0.08)
+  ctx.scale(0.91,0.97)
+  draw('sunset',1)
   ctx.restore()
-  for (const [x,y,r] of [[380,90,28],[65,207,17],[441,330,20]]) {
-    star(ctx,x,y,r,'#ffd336','#fff',6)
-  }
+  star(88,21,0.81)
+  star(15,54,0.60)
+  star(103,74,0.72)
   fs.mkdirSync('output/review',{recursive:true})
   fs.writeFileSync('output/review/icon-512.png',canvas.toBuffer('image/png'))
 }

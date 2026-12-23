@@ -204,7 +204,7 @@ test('only the skins in use are requested, with one load per ID while pending', 
   images[0].onload()
   const requested = () => images.map(i => i.src).filter(src => src.includes('/skins/'))
   assert.deepEqual(requested(),[])
-  r.birdSprite = createCanvas(544,96)
+  r.birdSprite = createCanvas(513,143)
   const e = new (require('../game/engine'))()
   r.render(e,{selectedSkin:'snow'})
   r.render(e,{selectedSkin:'snow'})
@@ -221,7 +221,7 @@ test('score card uses an offscreen canvas on explicit share and falls back when 
   const canvas = createCanvas(1,1)
   platform.createCanvas = () => canvas
   canvas.toTempFilePathSync = ()=>'mock-score.png'
-  r.renderer.birdSprite = createCanvas(544,96)
+  r.renderer.birdSprite = createCanvas(513,143)
   r.engine.score = 53
   assert.equal(sent.length,0)
   r.shareScore()

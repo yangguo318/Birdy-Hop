@@ -35,8 +35,17 @@ const COLORS = Object.freeze({
   shadow: 'rgba(23, 21, 18, 0.22)'
 })
 
-const BIRD_SPRITE = Object.freeze({ frameCount: 3, flapDuration: 0.24 })
-const { SIZE:SKIN_FRAME_SIZE, MIDDLE, FACE } = createFlock
+const BIRD_SPRITE = Object.freeze({
+  frameWidth: 171,
+  frameHeight: 143,
+  frameCount: 3,
+  flapDuration: 0.24,
+  drawX: -42.5,
+  drawY: -31,
+  drawWidth: 74,
+  drawHeight: 61
+})
+const SKIN_FRAME_SIZE = 128
 const LOADING = Object.freeze({ minimumDuration: 1.2, maximumDuration: 3 })
 const GAMEPLAY_SPRITES = Object.freeze({
   archipelago: 'assets/ui/archipelago.jpg',
@@ -1437,32 +1446,158 @@ class Renderer {
     const ctx = this.ctx
     const skin = getSkinDefinition(skinId)
     if (this.skinLoader && skin.sprite && !(skin.id in this.skinSprites)) this.loadSkinSprites(this.skinLoader, [skin])
-    const sprite = this.skinSprites[skin.id] || this.birdSprite
-    const ready = state === GAME_STATE.READY
-    const time = ready ? this.menuTime : elapsedSeconds
-    const hurt = state === GAME_STATE.GAME_OVER || state === 'HURT'
-    const face = hurt ? FACE.HURT : art.blinking(time) ? FACE.BLINK : FACE.OPEN
-    let pose
-    if (ready) {
-      const phase = time * Math.PI * 2 / 0.96
-      const lift = Math.sin(phase - 0.23 * Math.cos(phase))
-      pose = Math.round(MIDDLE * (1 - lift))
-    } else {
-      pose = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed) * MIDDLE
-    }
+    const skinSprite = this.skinSprites[skin.id]
     ctx.save()
     ctx.translate(bird.x, bird.y)
     ctx.scale(scale, scale)
-    ctx.rotate(bird.rotation)
-    if (sprite) {
-      ctx.imageSmoothingEnabled = false
-      ctx.drawImage(sprite, pose * SKIN_FRAME_SIZE, face * SKIN_FRAME_SIZE,
-        SKIN_FRAME_SIZE, SKIN_FRAME_SIZE, -38, -38, 76, 76)
-    } else {
-      ctx.translate(-38, -38)
-      ctx.scale(76 / SKIN_FRAME_SIZE, 76 / SKIN_FRAME_SIZE)
-      this.flock.draw(skin.id, pose / MIDDLE, face)
+    const wingFrame = this.getBirdFlapFrame(elapsedSeconds, lastFlapElapsed)
+    if (state === GAME_STATE.READY && (scale >= 1.3 || skin.id === 'classic')) {
+      ctx.rotate(bird.rotation)
+      ctx.save()
+      ctx.scale(76/120,76/120)
+      ctx.translate(-60,-60)
+      // Continuous wing sweep for portraits. Gameplay keeps its tap-driven frames.
+      const phase = this.menuTime * Math.PI * 2 / 0.96
+      const lift = Math.sin(phase - 0.23 * Math.cos(phase))
+      this.flock.draw(skin.id,1-lift,art.blinking(this.menuTime))
+      ctx.restore()
+      ctx.restore()
+      return
     }
+
+    if (state !== GAME_STATE.READY && !skinSprite) {
+      ctx.save()
+      ctx.strokeStyle = COLORS.ink
+      ctx.lineWidth = 2.5
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(-48, -7)
+      ctx.lineTo(-38, -7)
+      ctx.moveTo(-54, 2)
+      ctx.lineTo(-42, 2)
+      ctx.moveTo(-48, 11)
+      ctx.lineTo(-38, 11)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    if (!this.birdSprite) {
+      ctx.save()
+      ctx.fillStyle = 'rgba(23, 21, 18, 0.16)'
+      ctx.beginPath()
+      ctx.ellipse(3, 16, 29, 9, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    ctx.rotate(bird.rotation)
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 3
+    ctx.lineJoin = 'round'
+
+    if (skinSprite) {
+      ctx.drawImage(skinSprite, wingFrame * SKIN_FRAME_SIZE, 0, SKIN_FRAME_SIZE, SKIN_FRAME_SIZE, -38, -38, 76, 76)
+      art.expression(ctx, skin.id, state === GAME_STATE.READY ? this.menuTime : elapsedSeconds, state)
+      ctx.restore()
+      return
+    }
+
+    if (this.birdSprite) {
+      ctx.drawImage(
+        this.birdSprite,
+        wingFrame * BIRD_SPRITE.frameWidth,
+        0,
+        BIRD_SPRITE.frameWidth,
+        BIRD_SPRITE.frameHeight,
+        BIRD_SPRITE.drawX,
+        BIRD_SPRITE.drawY,
+        BIRD_SPRITE.drawWidth,
+        BIRD_SPRITE.drawHeight
+      )
+      art.expression(ctx, 'classic', state === GAME_STATE.READY ? this.menuTime : elapsedSeconds, state)
+      this.drawBirdAlert(state, bird.rotation)
+      ctx.restore()
+      return
+    }
+
+    ctx.fillStyle = COLORS.yellow
+    ctx.beginPath()
+    ctx.moveTo(-10, -16)
+    ctx.quadraticCurveTo(-15, -27, -7, -24)
+    ctx.quadraticCurveTo(1, -28, -2, -17)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+
+    ctx.fillStyle = COLORS.yellow
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 28, 24, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.ellipse(-14, 9, 14, 9, -0.25, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.blue
+    ctx.beginPath()
+    ctx.moveTo(-25, 1)
+    ctx.quadraticCurveTo(-3, 7, 20, 2)
+    ctx.lineTo(19, 8)
+    ctx.quadraticCurveTo(-3, 13, -24, 7)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.white
+    ctx.beginPath()
+    ctx.arc(12, -8, 8, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = COLORS.ink
+    ctx.beginPath()
+    ctx.arc(15, -8, 3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = COLORS.white
+    ctx.beginPath()
+    ctx.arc(16, -9, 1, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = COLORS.coral
+    ctx.beginPath()
+    ctx.moveTo(25, -2)
+    ctx.lineTo(35, 2)
+    ctx.lineTo(25, 6)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+
+    // Keep the original vector bird as a loading and unsupported-canvas fallback.
+    ctx.fillStyle = COLORS.blue
+    ctx.beginPath()
+    ctx.moveTo(-25, 3)
+    if (wingFrame === 0) {
+      // Wing up
+      ctx.lineTo(-37, -12)
+      ctx.lineTo(-31, -1)
+      ctx.lineTo(-40, 3)
+      ctx.lineTo(-23, 9)
+    } else if (wingFrame === 1) {
+      // Wing middle
+      ctx.lineTo(-39, -4)
+      ctx.lineTo(-34, 6)
+      ctx.lineTo(-42, 12)
+      ctx.lineTo(-23, 11)
+    } else {
+      // Wing down
+      ctx.lineTo(-36, 10)
+      ctx.lineTo(-32, 15)
+      ctx.lineTo(-40, 21)
+      ctx.lineTo(-23, 13)
+    }
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+
+    this.drawBirdAlert(state, bird.rotation)
     ctx.restore()
   }
 
@@ -1543,6 +1678,25 @@ class Renderer {
     const elapsed = elapsedSeconds - lastFlapElapsed
     if (elapsed < 0 || elapsed >= BIRD_SPRITE.flapDuration) return 1
     return Math.min(BIRD_SPRITE.frameCount - 1, Math.floor(elapsed / (BIRD_SPRITE.flapDuration / BIRD_SPRITE.frameCount)))
+  }
+
+  drawBirdAlert(state, rotation) {
+    if (state !== GAME_STATE.GAME_OVER) return
+    const ctx = this.ctx
+    ctx.save()
+    ctx.rotate(-rotation)
+    ctx.strokeStyle = COLORS.ink
+    ctx.lineWidth = 2.5
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(18, -31)
+    ctx.lineTo(20, -39)
+    ctx.moveTo(28, -27)
+    ctx.lineTo(34, -34)
+    ctx.moveTo(33, -18)
+    ctx.lineTo(41, -19)
+    ctx.stroke()
+    ctx.restore()
   }
 
   drawReady(layout, settings = {}) {

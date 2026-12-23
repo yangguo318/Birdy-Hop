@@ -86,13 +86,13 @@
 
 ![18 款角色拍翅预览](output/review/flock.gif)
 
-18 款小鸟采用 32 × 32 像素画，靠头冠、鸟喙、尾羽和配饰区分品种。每张图集有 17 列拍翅姿态和睁眼、眨眼、受伤三行表情。首页和商店每 0.96 秒完成一次拍翅，结算页保持静止。局内飞行和破壳复活沿用抬翅、平飞、落翅三帧节奏。皮肤 ID、价格和解锁记录不变。
+18 款角色在首页、商店大图和结算页使用矢量轮廓，眼神、喙部和羽毛纹理随鸟种变化。首页和商店大图每 0.96 秒完成一次拍翅，结算页保持静止。局内飞行和破壳复活共用精灵图，经典黄保留原来的飞行图。皮肤 ID、价格和解锁记录不变。
 
 从首页底部的商店或左上角金币入口进入，点击头像即可放大预览，开启随机装备后，每次开局从已拥有的皮肤中抽取一个。复活时保留同一款，所有皮肤共用相同的碰撞半径。
 
 ### 角色设计来源
 
-小鸟角色的原始设计参考保存在 [`output/ui-concepts/bird-character-reference.jpg`](output/ui-concepts/bird-character-reference.jpg)。经典黄与其他小鸟共用[像素画源文件](game/plumage.js)。执行 `node tools/draw-flock.js` 可重新生成[经典黄图集](assets/bird-flap.png)、另外 17 款小鸟、红雀图标和陨石图。
+小鸟角色的原始设计参考保存在 [`output/ui-concepts/bird-character-reference.jpg`](output/ui-concepts/bird-character-reference.jpg)。经典黄在游戏中使用由原稿整理的[三帧精灵图](assets/bird-flap.png)。
 
 新版画面由游戏运行时的 Canvas 2D 绘制。旧版[界面概念图](output/ui-concepts/)和[图标原稿](assets/birdy-hop-icon.png)保留作参考。
 
@@ -198,7 +198,7 @@ npm run promo
 - `npm run landscapes` 根据五关的实际飞行距离录制 9 秒同屏动画，输出视频、动图和截图，包含完整的冰原风暴周期，需安装 FFmpeg。
 - `npm run art:icons` 从[道具和陷阱原画](output/icon-art/)裁出 21 个透明图标。原画由内置 imagegen 生成，已保存[绘图提示词](output/icon-art/prompts.md)。`npm run review:icons` 输出图鉴和四档屏幕下的 36 个布景样例。
 - `npm run music` 根据 [32 小节曲谱和音色](tools/music.js) 离线合成两条立体声 MP3。`npm run audio:pickups` 重建金币和道具音效。`npm run music:check` 解码检查时长、接缝、响度与峰值。`npm run review:mix` 录制首页和固定种子实跑，模拟游戏音量变化。上述音频命令需安装带 libmp3lame 的 FFmpeg。
-- `npm run art` 重新生成 18 套像素小鸟图集、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集、五关背景和道具陷阱图标。此命令会写入 `assets/bird-flap.png`、`assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes`、`assets/items`、`assets/traps` 和 `output/review`。
+- `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集、五关背景和道具陷阱图标。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes`、`assets/items`、`assets/traps` 和 `output/review`，不会覆盖经典黄的原始三帧图。
 - 详见[本机验收与平衡报告](LOCAL_REVIEW.md)。
 
 ## 目录结构

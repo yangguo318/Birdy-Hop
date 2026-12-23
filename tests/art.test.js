@@ -9,54 +9,27 @@ const GameEngine = require('../game/engine')
 const Renderer = require('../game/renderer')
 const {renderDevice} = require('../tools/review')
 
-test('all skins have distinct silhouettes, crisp edges and complete pixel animations', async () => {
+test('each alternate bird has three complete poses and a distinct silhouette', async () => {
   const silhouettes = new Set()
-  for (const skin of SKIN_DEFINITIONS) {
-    const image = await loadImage(skin.sprite || 'assets/bird-flap.png')
-    assert.equal(image.width, 17*32)
-    assert.equal(image.height, 3*32)
-    const ctx = createCanvas(image.width,image.height).getContext('2d')
+  for (const skin of SKIN_DEFINITIONS.slice(1)) {
+    const image = await loadImage(skin.sprite)
+    assert.equal(image.width, 384)
+    assert.equal(image.height, 128)
+    const ctx = createCanvas(384,128).getContext('2d')
     ctx.drawImage(image,0,0)
     const frames = new Set()
-    for (let pose=0;pose<17;pose++) {
-      const expressions = new Set()
-      for (let face=0;face<3;face++) {
-        const pixels = ctx.getImageData(pose*32,face*32,32,32).data
-        expressions.add(Buffer.from(pixels).toString('base64'))
-        const alpha = pixels.filter((_,j) => j%4===3)
-        assert.ok(alpha.every(v => v===0 || v===255),skin.id)
-        assert.ok(alpha.some(v => v===255),skin.id)
-        assert.ok(!alpha.some((v,j) => v && (j<32 || j>=31*32 || j%32===0 || j%32===31)),skin.id+' '+pose)
-        if (face===0 && pose%8===0) {
-          const shape = Buffer.from(alpha).toString('base64')
-          frames.add(shape)
-          if (pose===8) silhouettes.add(shape)
-        }
-      }
-      assert.equal(expressions.size,3,skin.id+' '+pose)
+    for (let i = 0; i < 3; i++) {
+      const pixels = ctx.getImageData(i*128,0,128,128).data
+      const alpha = pixels.filter((_,j) => j % 4 === 3)
+      assert.ok(alpha.some(v => v > 250))
+      assert.ok(!alpha.some((v,j) => v > 1 && (j < 128 || j >= 127 * 128 || j%128 === 0 || j%128 === 127)), skin.id)
+      const shape = Buffer.from(alpha.map(v => v > 120 ? 1 : 0)).toString('base64')
+      frames.add(shape)
+      if (i === 1) silhouettes.add(shape)
     }
-    assert.equal(frames.size,3,skin.id)
+    assert.equal(frames.size, 3, skin.name)
   }
-  assert.equal(silhouettes.size,18)
-})
-
-test('pixel atlas switches expressions without smoothing the rest of the scene', async () => {
-  const ctx = createCanvas(96,96).getContext('2d')
-  const renderer = new Renderer(ctx,96,96)
-  renderer.birdSprite = await loadImage('assets/bird-flap.png')
-  const draw = ctx.drawImage.bind(ctx)
-  const rows = []
-  ctx.drawImage = (image,x,y,...rect) => {
-    assert.equal(ctx.imageSmoothingEnabled,false)
-    rows.push(y)
-    draw(image,x,y,...rect)
-  }
-  ctx.imageSmoothingEnabled = true
-  for (const [state,t] of [['PLAYING',0],['PLAYING',3.27],['HURT',3.27],['GAME_OVER',0]]) {
-    renderer.drawBird({x:48,y:48,rotation:0},t,0,state,1,'classic')
-    assert.equal(ctx.imageSmoothingEnabled,true)
-  }
-  assert.deepEqual(rows,[0,32,64,64])
+  assert.equal(silhouettes.size, 17)
 })
 
 test('shop, tap and hatch use the same skin strip and a missing texture keeps classic', () => {
@@ -71,7 +44,7 @@ test('shop, tap and hatch use the same skin strip and a missing texture keeps cl
     for (const n of [0,1,2]) {
       renderer.drawBird(e.bird,n*0.08,0,GAME_STATE.PLAYING,1,skin.id)
       assert.equal(calls.at(-1)[0], strip)
-      assert.equal(calls.at(-1)[1], 32*8*n)
+      assert.equal(calls.at(-1)[1], 128*n)
     }
     renderer.drawSkinPreview(32,32,20,skin)
     assert.equal(calls.at(-1)[0], strip)
