@@ -1618,7 +1618,6 @@ class Renderer {
       ctx.restore()
     }
     if (!crossfade) return
-    art.reviveRing(ctx, x, y, scale, progress, crossfade)
 
     const crack = smoothStep(0.25, 0.46, progress)
     const hatch = smoothStep(0.46, 0.81, progress)

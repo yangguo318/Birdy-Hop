@@ -210,23 +210,5 @@ function breakHeart(c,x,y,s,age) {
   c.restore()
 }
 
-function reviveRing(c,x,y,s,progress,opacity) {
-  const start=-Math.PI/2
-  const end=start+Math.PI*2*Math.max(0,(progress-0.2)/0.8)
-  c.save()
-  c.translate(x,y)
-  c.scale(s,s)
-  c.globalAlpha=opacity*Math.min(1,(1-progress)*14)
-  c.lineCap='round'
-  c.beginPath()
-  c.arc(0,0,48,0,2*Math.PI)
-  fill(c,null,'#17345fb3',5)
-  c.beginPath()
-  c.arc(0,0,48,start,end)
-  fill(c,null,'#76ffe4',3)
-  star(c,48*Math.cos(end),48*Math.sin(end),7,'#ffdf42',ink,1.5)
-  c.restore()
-}
-
 module.exports = { grade, trail, blinking, expression, notice,
-  impactBurst, lostLife, breakHeart, reviveRing }
+  impactBurst, lostLife, breakHeart }
