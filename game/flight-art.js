@@ -6,14 +6,14 @@ const { sparkle } = require('./scenery')
 const { SKIN_DEFINITIONS } = require('./skins')
 const { HIT_DURATION } = require('./config')
 
-// Eye coordinates are in the same 120-unit design space as tools/draw-flock.js.
+// Trail phase, size and color are independent of the pixel sprite grid.
 const markings = {
-  classic:[80,49,10,'#ffe474'], sunset:[78,51,11,'#ff8364'], sky:[81,50,8,'#a8eeff'],
-  mint:[71,41,8.6,'#6dffc8'], strawberry:[75,32,8,'#ff93c7'], sailor:[72,48,9,'#6aecff'],
-  starlight:[84,39,8,'#d1a4ff'], pumpkin:[74,44,10,'#ffac42'], snow:[69,43,9,'#dcfeff'],
-  royal:[77,45,10,'#ffda67'], pirate:[79,34,7,'#ff8268'], bolt:[68,46,9,'#61f7ef'],
-  bubble:[62,40,10,'#d3caff'], cloud:[81,33,6.6,'#faffff'], night:[48,52,12,'#d692ff'],
-  watermelon:[55,42,8.7,'#99f180'], bee:[64,46,9,'#ffcd60'], acorn:[71,39,9,'#ffa572']
+  classic:[49,10,'#ffe474'], sunset:[51,11,'#ff8364'], sky:[50,8,'#a8eeff'],
+  mint:[41,8.6,'#6dffc8'], strawberry:[32,8,'#ff93c7'], sailor:[48,9,'#6aecff'],
+  starlight:[39,8,'#d1a4ff'], pumpkin:[44,10,'#ffac42'], snow:[43,9,'#dcfeff'],
+  royal:[45,10,'#ffda67'], pirate:[34,7,'#ff8268'], bolt:[46,9,'#61f7ef'],
+  bubble:[40,10,'#d3caff'], cloud:[33,6.6,'#faffff'], night:[52,12,'#d692ff'],
+  watermelon:[42,8.7,'#99f180'], bee:[46,9,'#ffcd60'], acorn:[39,9,'#ffa572']
 }
 const itemNames = {
   goldenEgg:'补充一条生命', magnet:'磁铁吸附', 'shield-bubble':'护盾就绪', 'shield-bubble-block':'护盾抵挡',
@@ -37,46 +37,15 @@ function blinking(t) {
   return t >= 0.3 && t % 3.24 <= 0.115
 }
 
-function expression(ctx, id, t, state) {
-  const hurt = state === 'GAME_OVER' || state === 'HURT'
-  if (!hurt && !blinking(t)) return
-  const [x,y,r] = markings[id] || markings.classic
-  ctx.save()
-  ctx.scale(76/120, 76/120)
-  ctx.translate(x-60, y-60)
-  for (let i = 0; i < (id === 'night' ? 2 : 1); i++) {
-    ctx.fillStyle = '#fff4d5'
-    ctx.beginPath()
-    ctx.ellipse(0,0,r-0.6,r*1.08-0.5,0,0,Math.PI*2)
-    ctx.fill()
-    ctx.lineWidth = 2.7
-    ctx.strokeStyle = '#211c34'
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    if (hurt) {
-      for (const sign of [-1,1]) {
-        ctx.moveTo(-r*0.45,sign*r*0.45)
-        ctx.quadraticCurveTo(0,0,r*0.45,-sign*r*0.45)
-      }
-    } else {
-      ctx.moveTo(-r*0.7,0)
-      ctx.quadraticCurveTo(0,r*0.65,r*0.7,0)
-    }
-    ctx.stroke()
-    ctx.translate(28,0)
-  }
-  ctx.restore()
-}
-
 function trail(ctx, bird, t, id, scale = 1) {
-  const [,y,r,color] = markings[id] || markings.classic
+  const [phase,r,color] = markings[id] || markings.classic
   ctx.save()
   ctx.translate(bird.x, bird.y)
   ctx.scale(scale,scale)
   for (let i = 0; i < 5; i++) {
     const u = (i / 5 + t * 1.65) % 1
     const dx = -27 - u*52
-    const dy = 6*Math.sin(i*y + t*4) - (bird.velocityY || 0)*u*0.065
+    const dy = 6*Math.sin(i*phase + t*4) - (bird.velocityY || 0)*u*0.065
     ctx.globalAlpha = (1-u)*0.94
     ctx.fillStyle = i%2 ? color : '#fff9de'
     ctx.strokeStyle = color
@@ -163,7 +132,7 @@ function lostLife(c,e,layout,height,skinId) {
   const t=e.hitElapsed/HIT_DURATION
   const out=1-(1-t)**2
   const fade=Math.min(1,(1-t)*3)
-  const color=(markings[skinId] || markings.classic)[3]
+  const color=(markings[skinId] || markings.classic)[2]
   c.save()
   c.translate(x,y)
   c.scale(s,s)
@@ -210,5 +179,5 @@ function breakHeart(c,x,y,s,age) {
   c.restore()
 }
 
-module.exports = { grade, trail, blinking, expression, notice,
+module.exports = { grade, trail, blinking, notice,
   impactBurst, lostLife, breakHeart }

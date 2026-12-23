@@ -80,7 +80,7 @@ test('renderer reports sprite readiness and keeps a fallback when loading fails'
   assert.equal(canvasRenderer.birdSprite, canvasImage)
 })
 
-test('renderer keeps the original animated sprite as classic and uses equipped skin sprites', () => {
+test('renderer uses the default pixel atlas for classic and switches to equipped skins', () => {
   const calls = []
   const context = new Proxy({}, {
     get(target, property) {

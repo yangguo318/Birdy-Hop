@@ -61,11 +61,11 @@ test('shop preview taps cannot purchase and route buttons stay independent on ev
 test('all 54 enlarged poses draw nonempty artwork inside the preview bounds',()=>{
   const c=createCanvas(360,360).getContext('2d')
   const flock=createFlock(c)
-  c.scale(3,3)
+  c.scale(360/createFlock.SIZE,360/createFlock.SIZE)
   for (const skin of SKIN_DEFINITIONS) {
     const frames=new Set()
     for (let i=0;i<3;i++) {
-      c.clearRect(0,0,120,120)
+      c.clearRect(0,0,createFlock.SIZE,createFlock.SIZE)
       flock.draw(skin.id,i)
       const data=c.getImageData(0,0,360,360).data
       let covered=0,hash=0
