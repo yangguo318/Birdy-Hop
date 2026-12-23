@@ -61,7 +61,7 @@ async function promo() {
       if (!f) {
         engine.random = seeded(72+index)
         engine.setViewport(w,0,h)
-        engine.startPractice(stage.id)
+        engine.startRoute(stage.id)
       }
       for (let step=0;step<2;step++) {
         const target = engine.obstacles.find(o=>o.x+o.width>engine.bird.x-12) ||

@@ -109,7 +109,7 @@ async function scenes(width,height,top,inset) {
   for (const [i,level] of ['space','ocean','lava'].entries()) {
     const e = new Game({random:()=>0.42,bestScore:688})
     e.setViewport(width,0,height)
-    e.startPractice(level)
+    e.startRoute(level)
     e.elapsedSeconds=5
     e.meteorGates=[]
     e.pickups=['goldenEgg','shield-bubble','light-feather','hourglass','magnet'].map((type,j)=>{

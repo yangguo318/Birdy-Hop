@@ -53,7 +53,8 @@ test('total score drives speed through all four transitions, storm and speed cap
   assert.equal(e.getSpeed(),260*1.07*0.6)
   assert.equal(getDifficulty(800,{maximumObstacleSpeed:199}).speed,199)
   e.reset()
-  e.startPractice('lava')
+  e.routeMark=450
+  assert.ok(e.startRoute('lava'))
   assert.equal(e.getSpeed(),getDifficulty(450).speed)
 })
 
@@ -81,9 +82,9 @@ test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldow
 test('four screen sizes keep monsters on one side, clear of the HUD, route and gate edges',()=>{
   for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
     for(const {id,mark} of stages) {
-      const e=new Game({random:seeded(w+mark)})
+      const e=new Game({routeMark:mark,random:seeded(w+mark)})
       e.setViewport(w,0,h)
-      e.startPractice(id)
+      assert.ok(e.startRoute(id))
       e.score=mark+(id==='ice'?330:110)
       const seen=new WeakSet()
       let count=0
@@ -185,27 +186,24 @@ test('pausing freezes a dive, a hit clears one enemy and revives in the open lan
   assert.equal(e.monsterWait,0)
 })
 
-test('a lethal monster settles the run once, without giving practice rewards',()=>{
-  for(const practice of [true,false]) {
-    const e=flying()
-    onContact(e)
-    e.lives=1
-    e.runCoins=31
-    e.practice=practice
-    e.update(tick)
-    e.update(tick)
-    assert.equal(e.state,GAME_STATE.GAME_OVER)
-    assert.equal(e.totalCoins,practice?0:31)
-    assert.equal(e.bestScore,practice?0:30)
-    assert.equal(e.settleRunCoins().addedCoins,0)
-  }
+test('a lethal monster settles the run once',()=>{
+  const e=flying()
+  onContact(e)
+  e.lives=1
+  e.runCoins=31
+  e.update(tick)
+  e.update(tick)
+  assert.equal(e.state,GAME_STATE.GAME_OVER)
+  assert.equal(e.totalCoins,31)
+  assert.equal(e.bestScore,30)
+  assert.equal(e.settleRunCoins().addedCoins,0)
 })
 
 test('all five first encounters can be dodged using taps alone with a visible warning',()=>{
   for(const [i,{id}] of stages.entries()) {
-    const e=new Game({random:seeded([3,2,0,4,7][i])})
+    const e=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
     e.setViewport(320,0,568)
-    e.startPractice(id)
+    assert.ok(e.startRoute(id))
     let warning=0, first
     for(let frame=0;frame<5400;frame++) {
       if(frame%4===0) pilot(e,0)

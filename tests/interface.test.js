@@ -5,6 +5,7 @@ const assert = require('node:assert/strict')
 const {createCanvas}=require('@napi-rs/canvas')
 const {renderDevice}=require('../tools/review')
 const Game=require('../game/engine')
+const Progress=require('../game/progress')
 const {GAME_STATE}=require('../game/config')
 const {SKIN_DEFINITIONS}=require('../game/skins')
 const createFlock=require('../game/plumage')
@@ -45,10 +46,12 @@ test('shop preview taps cannot purchase and route buttons stay independent on ev
       assert.equal(list.length,16)
       list.forEach(t=>center(r,t))
     }
-    r.render(e,{clubTab:'routes'})
-    const routes=r.targets.filter(t=>t.action.startsWith('practice:'))
-    assert.equal(routes.length,5)
-    routes.forEach(t=>center(r,t))
+    for (let i=0;i<5;i++) {
+      r.render(e,{clubTab:'routes',progress:Progress.load({routeMark:150*i})})
+      const routes=r.targets.filter(t=>t.action.startsWith('route:'))
+      assert.deepEqual(routes.map(t=>t.action),['route:cloud','route:space','route:ocean','route:lava','route:ice'].slice(0,i+1))
+      routes.forEach(t=>center(r,t))
+    }
     e.state=GAME_STATE.GAME_OVER
     r.render(e,{})
     assert.deepEqual(r.targets.map(t=>t.action),['home','replay','share'])

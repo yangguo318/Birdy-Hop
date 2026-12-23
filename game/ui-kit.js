@@ -264,6 +264,11 @@ function symbol(c,name,x,y,r) {
   } else if (name==='close') {
     line([-10,-10,10,10],'#fff',6)
     line([10,-10,-10,10],'#fff',6)
+  } else if (name==='lock') {
+    box(c,-11,-20,22,27,11,null,ink,5)
+    box(c,-17,-5,34,25,6,gold,ink,3)
+    dot(0,5,4,ink)
+    line([0,6,0,12],ink,4)
   } else if (name==='check') line([-15,-1,-5,10,16,-11],'white',6)
   else if (name==='next' || name==='prev') {
     const d=name==='prev' ? -1 : 1

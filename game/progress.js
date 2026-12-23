@@ -1,5 +1,6 @@
 'use strict'
 
+const { unlockedMark } = require('./worlds')
 const count = n => Number.isSafeInteger(n) && n > 0 ? n : 0
 const strings = a => Array.isArray(a) ? a.filter(id => typeof id === 'string') : []
 const dayKey = date => Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)
@@ -11,6 +12,7 @@ function load(raw, date = new Date()) {
   const day = Math.max(dayKey(date), count(data.day))
   const today = data.day === day ? data : {}
   return {
+    routeMark:unlockedMark(0,data.routeMark),
     day, flights:count(data.flights), achievements:strings(data.achievements),
     streak:data.day === day || data.day === day-1 && strings(data.claimed).includes('check')
       ? count(data.streak) : 0,
@@ -20,15 +22,14 @@ function load(raw, date = new Date()) {
 }
 function record(data,result,date) {
   const next = load(data,date)
-  if (!result.practice) {
-    next.runs++
-    next.flights++
-    next.coins += count(result.runCoins)
-    next.score = Math.max(next.score,count(result.score))
-  }
+  next.runs++
+  next.flights++
+  next.coins += count(result.runCoins)
+  next.score = Math.max(next.score,count(result.score))
   return next
 }
 function rows(p,best,owned,badges) {
+  const reached = Math.max(best,p.routeMark || 0)
   const checked = p.claimed.includes('check')
   const streak = (p.streak+(checked ? 6 : 0))%7+1
   const challenge = [
@@ -38,8 +39,8 @@ function rows(p,best,owned,badges) {
   ][p.day%3]
   const items = badges ? [
     ['first','第一次飞行',p.flights,1,10], ['collector','收藏 6 款小鸟',owned,6,40],
-    ['orbit','进入太空 · 150 分',best,150,60], ['ocean','潜入深海 · 300 分',best,300,90],
-    ['lava','穿越熔岩 · 450 分',best,450,120], ['ice','抵达冰原 · 600 分',best,600,180],
+    ['orbit','解锁星环轨道',reached,150,60], ['ocean','解锁珊瑚深海',reached,300,90],
+    ['lava','解锁熔岩峡谷',reached,450,120], ['ice','解锁极光冰原',reached,600,180],
     ['all','收集全部 18 款',owned,18,200]
   ] : [
     ['check','连续签到 · 第 '+streak+' 天',1,1,streak === 7 ? 40 : 8+streak*2],

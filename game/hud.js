@@ -89,7 +89,7 @@ function draw(r,e,ui,l) {
     if (id!=='pause'||canPause) r.addTarget(id,{x:x-22*s,y:y-22*s,width:44*s,height:44*s})
   }
   const world=worlds[e.level] || worlds.cloud
-  const score=e.practice ? e.score-world.mark : e.score
+  const score=e.runScore == null ? e.score : e.runScore
   const size=(score>999?29:35)*(1+0.11*r.getScorePop(e))*s
   const width=Math.min(soundX-30*s,182*s)
   const cut=width*0.49
@@ -109,11 +109,12 @@ function draw(r,e,ui,l) {
     symbol(c,'heart',r.width-(74-i*26)*s,rowY,14*s)
     c.restore()
   }
-  if (e.practice || world.number>1) {
+  if (world.number>1) {
     const intro=e.elapsedSeconds-e.spaceStart<1.15 && e.state===GAME_STATE.PLAYING
-    const name=e.practice?'练习':'S'+world.number
+    const name='S'+world.number
     if (intro) {
-      label(c,name+'  ·  '+world.title,88*s,rowY+38*s,17*s,'#ffeb88','center',155*s,ink,4*s)
+      const title=e.unlockedLevel===e.level?'已解锁 · '+world.title:name+'  ·  '+world.title
+      label(c,title,88*s,rowY+38*s,17*s,'#ffeb88','center',155*s,ink,4*s)
     } else {
       label(c,name,r.width-114*s,rowY,14*s,'#fff','center',40*s,ink,3*s)
     }

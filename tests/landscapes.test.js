@@ -23,9 +23,9 @@ test('painted stages cover every screen, animate at fixed camera position, and f
         assert.ok(c.getImageData(x,y,1,1).data[3]>=250,id+' uncovered corner')
       }
     }
-    const game = new Game()
+    const game = new Game({routeMark:600})
     game.setViewport(360,0,640)
-    game.startPractice(id)
+    assert.ok(game.startRoute(id))
     const c = renderer.ctx
     function picture() {
       scene(c,360,640,id,game.elapsedSeconds,renderer,null,game.flightDistance)
@@ -141,7 +141,7 @@ test('the animated home background moves independently of its menu controls', as
   assert.deepEqual(a.start,b.start)
 })
 
-test('runtime only loads the current and upcoming paintings and ignores late practice callbacks', () => {
+test('runtime only loads the current and upcoming paintings and ignores late route callbacks', () => {
   const requests = []
   const c = createCanvas(320,568).getContext('2d')
   const renderer = new Renderer(c,320,568,{imageFactory() {

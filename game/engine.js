@@ -1,7 +1,7 @@
 'use strict'
 
 const { CONFIG, GAME_STATE } = require('./config')
-const { worlds, current, storm } = require('./worlds')
+const { worlds, stages, unlockedMark, current, storm } = require('./worlds')
 const { resetMonsters, tryMonster, advanceMonsters, monsterCollision } = require('./monsters')
 const { SPACE, advanceGates, meteorCollision } = require('./space')
 const { getDifficulty } = require('./difficulty')
@@ -40,6 +40,8 @@ class GameEngine {
     this.config = settings.config || CONFIG
     this.random = settings.random || Math.random
     this.bestScore = settings.bestScore || 0
+    this.routeMark = unlockedMark(this.bestScore, settings.routeMark)
+    this.onUnlock = settings.onUnlock || function () {}
     this.totalCoins = Math.max(0, Math.floor(Number(settings.totalCoins) || 0))
     this.onDamage = settings.onDamage || function () {}
     this.onStage = settings.onStage || function () {}
@@ -68,7 +70,8 @@ class GameEngine {
     this.state = GAME_STATE.READY
     this.level = 'cloud'
     this.destination = null
-    this.practice = false
+    this.startLevel = 'cloud'
+    this.unlockedLevel = null
     this.lastHit = null
     this.lastPickup = null
     this.pendingLevel = null
@@ -142,14 +145,26 @@ class GameEngine {
     tryMonster(this, previousObstacle, obstacle, rewards)
   }
 
-  startPractice(level) {
-    if (this.state !== GAME_STATE.READY || !worlds[level]) return
-    this.practice = true
+  // Difficulty uses the route's absolute position. Only points earned
+  // since takeoff count for records, daily challenges and sharing.
+  get runScore() {
+    return this.score - worlds[this.startLevel].mark
+  }
+
+  canStartRoute(level) {
+    return stages.some(stage => stage.id === level && stage.mark <= this.routeMark)
+  }
+
+  startRoute(level) {
+    if (this.state !== GAME_STATE.READY || !this.canStartRoute(level)) return false
+    this.startLevel = level
     this.start()
-    if (level === 'cloud') return
-    this.score = worlds[level].mark
-    this.pendingLevel = level
-    this.updateTransition(SPACE.transition)
+    if (level !== 'cloud') {
+      this.score = worlds[level].mark
+      this.pendingLevel = level
+      this.updateTransition(SPACE.transition)
+    }
+    return true
   }
 
   start() {
@@ -231,7 +246,16 @@ class GameEngine {
     if (!scoreBonus) return 0
     this.score += scoreBonus
     this.lastScoreElapsed = this.elapsedSeconds
-    this.onScore(this.score)
+    this.onScore(this.runScore)
+    const next = worlds[this.level].next
+    if (next && this.score >= next.mark) {
+      this.pendingLevel = next.id
+      if (next.mark > this.routeMark) {
+        this.routeMark = next.mark
+        this.unlockedLevel = next.id
+        this.onUnlock(next.mark)
+      }
+    }
     return scoreBonus
   }
 
@@ -275,7 +299,6 @@ class GameEngine {
   }
 
   settleRunCoins() {
-    if (this.practice) return { addedCoins: 0, runCoins: this.runCoins, totalCoins: this.totalCoins }
     const addedCoins = Math.max(0, this.runCoins - this.committedRunCoins)
     if (addedCoins > 0) this.totalCoins += addedCoins
     this.committedRunCoins = this.runCoins
@@ -429,8 +452,6 @@ class GameEngine {
       if (space && collision && (collision.type === 'bounds' || !this.activeEffects.ghostMaskRemaining)) continue
       this.addScoreBonus(1)
       if (this.activeEffects.rainbowRingRemaining > 0) this.addRunCoins(this.config.rainbowRingCoinBonus || 1)
-      const next = worlds[this.level].next
-      if (next && this.score >= next.mark && !this.practice) this.pendingLevel = next.id
     }
 
     if (collision && !(this.activeEffects.ghostMaskRemaining > 0 && collision.type !== 'bounds')) {
@@ -450,7 +471,7 @@ class GameEngine {
 
       const cause = collision.gate ? worlds[this.level].hazard : collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
-      this.onDamage({ cause, lives: this.lives, score: this.score, level: this.level })
+      this.onDamage({ cause, lives: this.lives, score: this.runScore, level: this.level })
       if (this.lives > 0) {
         this.lastHit = { ...this.bird }
         this.state = GAME_STATE.REVIVING
@@ -469,19 +490,15 @@ class GameEngine {
         else this.bird.y = this.bounds.top + (this.bounds.bottom - this.bounds.top) * 0.45
         this.bird.velocityY = 0
         this.bird.rotation = 0
-        this.onLifeLost({ lives: this.lives, score: this.score })
+        this.onLifeLost({ lives: this.lives, score: this.runScore })
         return
       }
       this.state = GAME_STATE.GAME_OVER
-      if (this.practice) {
-        this.onGameOver({ practice: true, score: this.score })
-        return
-      }
-      this.newBest = this.score > this.bestScore
-      this.bestScore = Math.max(this.bestScore, this.score)
+      this.newBest = this.runScore > this.bestScore
+      this.bestScore = Math.max(this.bestScore, this.runScore)
       const coins = this.settleRunCoins()
       this.onGameOver({
-        score: this.score,
+        score: this.runScore,
         bestScore: this.bestScore,
         runCoins: coins.runCoins,
         totalCoins: coins.totalCoins

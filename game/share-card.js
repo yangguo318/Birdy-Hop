@@ -6,7 +6,7 @@ const { sparkle, skyport } = require('./scenery')
 
 function makeCard(runtime) {
   const {engine,platform,renderer} = runtime
-  if (!engine || engine.practice || !renderer.birdSprite) return null
+  if (!engine || !renderer.birdSprite) return null
   try {
     const card = runtime.shareCanvas || platform.createCanvas()
     if (card === runtime.canvas || !card.toTempFilePathSync) return null
@@ -29,7 +29,7 @@ function makeCard(runtime) {
     box(c,358,239,296,171,36,'#183766df','#fff',5)
     symbol(c,'trophy',429,282,31)
     label(c,worlds[engine.level].title,538,283,33,'white','center',174)
-    label(c,engine.score,508,358,83,'#ffe460','center',250,ink,8)
+    label(c,engine.runScore,508,358,83,'#ffe460','center',250,ink,8)
     const artist = Object.create(renderer)
     artist.ctx = c
     artist.flock = require('./plumage')(c)

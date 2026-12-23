@@ -45,9 +45,9 @@ async function capture() {
   const {renderer,canvas}=await renderDevice(w,h,20,103)
   const strip=createCanvas(w*4,h)
   const games=stages.slice(1).map(({id,mark})=>{
-    const game=new Game({random:seeded(0)})
+    const game=new Game({routeMark:mark,random:seeded(0)})
     game.setViewport(w,0,h)
-    game.startPractice(id)
+    assert.ok(game.startRoute(id))
     let tick=0
     function step() {
       if (tick++%4===0) pilot(game,0)

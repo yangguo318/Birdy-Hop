@@ -103,7 +103,7 @@ function notice(ctx, engine, layout, width, sprites) {
   if (!hint && (!item || !itemNames[item.type])) return
   const age = hint ? 0 : engine.elapsedSeconds - item.time
   const message = hint ? names[first.level] + (first.side < 0 ? ' · 从下方绕过' : ' · 从上方绕过') : itemNames[item.type]
-  if (age >= 1.15 || engine.transitionRemaining || ((engine.level !== 'cloud' || engine.practice) && engine.elapsedSeconds-engine.spaceStart<1.15)) return
+  if (age >= 1.15 || engine.transitionRemaining || (engine.level !== 'cloud' && engine.elapsedSeconds-engine.spaceStart<1.15)) return
   const s = layout.scale
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)

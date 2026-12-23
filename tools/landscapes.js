@@ -16,9 +16,9 @@ async function capture() {
   const w=360,h=640,fps=30
   const {renderer}=await renderDevice(w,h,0,0)
   const runs=stages.map(({id},i)=>{
-    const game=new Game({random:seeded([3,2,0,4,7][i])})
+    const game=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
     game.setViewport(w,0,h)
-    game.startPractice(id)
+    game.startRoute(id)
     return game
   })
   const film=createCanvas(w*stages.length,h)

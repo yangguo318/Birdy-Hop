@@ -2,7 +2,7 @@
 
 const { SKIN_DEFINITIONS, getSkinDefinition } = require('./skins')
 const { grade, trail } = require('./flight-art')
-const { stages,worlds } = require('./worlds')
+const { stages,worlds,unlockedMark } = require('./worlds')
 const { sparkle } = require('./scenery')
 const progress = require('./progress')
 const {
@@ -238,18 +238,35 @@ function vista(c,atlas,i,x,y,wide) {
   c.restore()
   box(c,x,y,w,h,14,null,stages[i].accent+'8f',1.6)
 }
-function routes(c,hit,atlas) {
-  label(c,'自由练习不累计金币、任务和纪录',175,139,14,muted)
+function routes(c,hit,atlas,mark) {
+  const count=stages.filter(s=>s.mark<=mark).length
+  const complete=count===stages.length
+  label(c,'已解锁 '+count+'/'+stages.length,23,135,14,ink,'left')
+  for (let i=0;i<stages.length;i++) {
+    box(c,99+i*15,130,12,10,4,i<count?'#5bcc4b':'#c7d5e0',i<count?'#19804b':'#94abc1',1)
+  }
+  label(c,complete?'冰原开启无尽挑战':'每关拿到 150 分通关',325,135,14,muted,'right',146)
   stages.forEach((stage,i)=>{
     const y=161+i*84
+    const locked=stage.mark>mark, cleared=stage.mark<mark
     box(c,11,y+3,328,75,15,'#9e6a393d')
     vista(c,atlas,i,11,y,true)
-    label(c,stage.title,97,y+24,16,ink,'left',83)
-    box(c,180,y+12,62,23,11,stage.accent+'19',stage.accent+'61',1)
-    label(c,stage.mark+' 分',211,y+24,13,stage.accent,'center',54)
-    label(c,stage.hint,97,y+50,11.5,muted,'left',149)
-    action(c,'练习',254,y+18,74,35,['mint','lilac','blue','coral','blue'][i])
-    hit('practice:'+stage.id,246,y+6,90,63)
+    if (locked) box(c,12,y+1,326,73,14,'#e1e8f299')
+    else if (!cleared) box(c,11,y,328,75,14,null,stage.accent,2.5)
+    label(c,stage.title,95,y+24,16,locked?muted:ink,'left',83)
+    const accent=locked?muted:cleared?'#167951':stage.accent
+    box(c,179,y+12,63,23,11,accent+'19',accent+'61',1)
+    label(c,cleared?'已通关':'第 '+(i+1)+' 关',210,y+24,13,accent,'center',55)
+    const hint=locked?'通关「'+stages[i-1].title+'」后解锁':stage.hint
+    label(c,hint,95,y+50,12,muted,'left',150)
+    if (locked) {
+      box(c,252,y+19,78,37,16,'#d5e0ed','#94aac2',1.5)
+      symbol(c,'lock',268,y+37,11)
+      label(c,'未解锁',302,y+38,13,muted)
+    } else {
+      action(c,cleared?'重玩':complete?'无尽':'闯关',254,y+18,74,35,cleared?'blue':'mint')
+      hit('route:'+stage.id,246,y+6,90,63)
+    }
   })
 }
 function rank(c,hit,ui,best) {
@@ -325,7 +342,7 @@ function club(r,ui) {
       action(c,text,x,72,77,35,tab===id?'blue':'white')
       hit('club:'+id,x-2,66,81,49)
     })
-    if (tab==='routes') routes(c,hit,r.sprites.vistas)
+    if (tab==='routes') routes(c,hit,r.sprites.vistas,unlockedMark(best,ui.progress && ui.progress.routeMark))
     else if (tab==='rank') rank(c,hit,ui,best)
     else rewards(c,hit,ui,best,tab==='badges',r.sprites.vistas)
   },{coins:ui.totalCoins || 0})
@@ -334,7 +351,7 @@ function club(r,ui) {
 function paused(r,engine) {
   modal(r,null,'飞行暂停',365,(c,hit)=>{
     vista(c,r.sprites.vistas,worlds[engine.level || 'cloud'].number-1,46,80,false)
-    label(c,worlds[engine.level || 'cloud'].title+(engine.practice?' · 练习':''),130,97,19,ink,'left',185)
+    label(c,worlds[engine.level || 'cloud'].title,130,97,19,ink,'left',185)
     label(c,'飞行时间  '+r.formatTime(engine.elapsedSeconds || 0),130,125,15,muted,'left')
     action(c,'继续飞行',33,165,284,62,'mint',23,'play')
     hit('resume',22,155,306,88)
@@ -359,8 +376,8 @@ function confetti(c,t) {
   }
 }
 function result(r,e,ui) {
-  const best=!e.practice && e.newBest === true
-  const title=e.practice?'练习结束':best?'刷新纪录！':'飞行结算'
+  const best=e.newBest === true
+  const title=best?'刷新纪录！':'飞行结算'
   const stage=worlds[e.level || 'cloud']
   modal(r,null,title,437,(c,hit)=>{
     c.save()
@@ -378,32 +395,24 @@ function result(r,e,ui) {
     c.restore()
     box(c,190,84,102,26,13,stage.accent,'#fff',1.6)
     label(c,stage.title,241,97,14,'white')
-    const score=e.practice ? e.score-stage.mark : e.score
+    const score=e.runScore == null ? e.score : e.runScore
     label(c,score,241,150,51,'#b76032','center',151,ink,6)
     label(c,score,241,146,51,gradient(c,126,40,'#fff7a2','#ffcd2f','#ff921f'),'center',151,ink,5)
     symbol(c,'trophy',190,192,13)
     label(c,'最佳  '+(e.bestScore || 0),209,192,14,ink,'left',111)
-    if (e.practice) {
-      label(c,'自由练习',175,253,18)
-      label(c,'本局不计入金币和纪录',175,284,14,muted)
-    } else {
-      for(const [x,caption,value] of [[14,'本局金币',e.runCoins || 0],[181,'累计金币',e.totalCoins || 0]]) {
-        box(c,x,234,155,72,15,'#ba784560')
-        box(c,x,231,155,72,15,gradient(c,231,72,'#ffffff','#fff7e6'),'#db9a52',1.5)
-        label(c,caption,x+77,249,13,muted)
-        symbol(c,'coin',x+32,278,17)
-        label(c,value,x+97,278,22,ink,'center',97)
-      }
+    for(const [x,caption,value] of [[14,'本局金币',e.runCoins || 0],[181,'累计金币',e.totalCoins || 0]]) {
+      box(c,x,234,155,72,15,'#ba784560')
+      box(c,x,231,155,72,15,gradient(c,231,72,'#ffffff','#fff7e6'),'#db9a52',1.5)
+      label(c,caption,x+77,249,13,muted)
+      symbol(c,'coin',x+32,278,17)
+      label(c,value,x+97,278,22,ink,'center',97)
     }
     circle(c,'home',46,365,26,'white')
     hit('home',14,330,64,75)
-    const wide=e.practice
-    action(c,'再飞一次',87,336,wide?230:176,57,'mint',20,'replay')
-    hit('replay',81,327,wide?249:188,80)
-    if (!wide) {
-      circle(c,'share',304,365,26,'blue')
-      hit('share',272,330,65,75)
-    }
+    action(c,'再飞一次',87,336,176,57,'mint',20,'replay')
+    hit('replay',81,327,188,80)
+    circle(c,'share',304,365,26,'blue')
+    hit('share',272,330,65,75)
   },{warm:best})
 }
 module.exports = { box, label, shop, settings, club, paused, result }

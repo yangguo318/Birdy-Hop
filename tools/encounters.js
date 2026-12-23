@@ -1,6 +1,6 @@
 'use strict'
 
-// Capture unmodified first encounters in five practice runs. The pilot uses
+// Capture unmodified first encounters in five unlocked routes. The pilot uses
 // the same tap-only controller as the balance report, with zero aiming jitter.
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
@@ -60,9 +60,9 @@ async function capture() {
   const done=movie && once(movie,'close')
   try {
     for (const [i,{id}] of stages.entries()) {
-      const engine=new Game({random:seeded([3,2,0,4,7][i])})
+      const engine=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
       engine.setViewport(width,0,height)
-      engine.startPractice(id)
+      assert.ok(engine.startRoute(id))
       const selectedSkin=['classic','sunset','sailor','bolt','snow'][i]
       let shot, monster
       for(let frame=0;frame<5400;frame++) {

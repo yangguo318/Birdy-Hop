@@ -125,6 +125,15 @@ async function renderScenes(width,height,safeTop,rightInset) {
       film.drawImage(sheet,i%4*width,Math.floor(i/4)*height,width,height,col*width,0,width,height)
     }
     fs.writeFileSync('output/review/interface.png',menu.toBuffer('image/png'))
+    const routes = createCanvas(3*width,height)
+    engine.setViewport(width,ready.playTop,ready.playBottom)
+    for (const [i,routeMark] of [0,150,600].entries()) {
+      engine.bestScore=routeMark ? 150 : 0
+      engine.routeMark=routeMark
+      renderer.render(engine,{...ui,clubTab:'routes',bestScore:engine.bestScore,progress:{...demo,routeMark}})
+      routes.getContext('2d').drawImage(canvas,i*width,0)
+    }
+    fs.writeFileSync('output/review/routes.png',routes.toBuffer('image/png'))
   }
   if (width === 320 || width === 390) {
     for (let k=0;k<5;k++) {

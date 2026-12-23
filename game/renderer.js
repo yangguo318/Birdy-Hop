@@ -218,7 +218,7 @@ class Renderer {
       if (!image) continue
       this.backgrounds[key] = null
       image.onload = () => {
-        // An old practice request may finish after the player has left.
+        // A previous route request may finish after the player has left.
         if (key in this.backgrounds) this.backgrounds[key] = image
       }
       image.onerror = () => {}
@@ -382,7 +382,7 @@ class Renderer {
     const t = engine.elapsedSeconds
     const level = engine.level || 'cloud'
     const next = worlds[level].next
-    const upcoming = !engine.practice && next && engine.score >= next.mark-12
+    const upcoming = next && engine.score >= next.mark-12
     this.prepareBackgrounds(level, engine.destination || engine.pendingLevel || (upcoming ? next.id : undefined))
     const blend = engine.transitionRemaining ? 1 - engine.transitionRemaining / SPACE.transition : 0
     const ease = blend * blend * (3 - 2 * blend)

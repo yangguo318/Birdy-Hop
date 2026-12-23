@@ -25,18 +25,18 @@ test('seven-day streak wraps, a missed day resets, duplicate or backdated claims
 
 test('daily progress resets but collected achievements survive across restarts', () => {
   let p = Progress.record(null,{score:100,runCoins:56},date(1))
-  p = Progress.record(p,{practice:true,score:500,runCoins:50},date(1))
+  p.routeMark=150
   assert.deepEqual([p.runs,p.score,p.coins],[1,100,56])
   p = Progress.claim(p,100,1,'first',true,date(1)).data
   assert.equal(Progress.claim(p,100,1,'first',true,date(2)),null)
   p = Progress.load(JSON.stringify(p),date(2))
   assert.deepEqual([p.runs,p.score,p.coins,p.flights],[0,0,0,1])
   assert.ok(Progress.claim(p,150,1,'orbit',true,date(2)))
-  assert.equal(Progress.claim(p,149,1,'orbit',true,date(2)),null)
+  assert.ok(Progress.claim(p,0,1,'orbit',true,date(2)))
+  assert.equal(Progress.claim({...p,routeMark:0},149,1,'orbit',true,date(2)),null)
 })
 
-function game() {
-  const storage = new Map()
+function game(storage = new Map()) {
   const touch = {}
   const platform = {
     getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:1}),
@@ -90,11 +90,40 @@ test('real coordinate taps claim once, preview without buying and keep random sk
   assert.equal(r.selectedSkin,'sky')
 })
 
-test('practice survives pause, background, game over and replay without settling', () => {
+test('only meadow starts fresh and clearing it persists before the transition or settlement', () => {
   const {runtime:r,tap,tick,storage} = game()
   tap('club:routes')
-  tap('practice:ice')
-  assert.equal(r.engine.level,'ice')
+  assert.equal(r.renderer.getTarget('route:space'),null)
+  for (const action of ['practice:ice','route:space','route:ice','route:bad']) {
+    r.handleClubAction(action)
+    assert.equal(r.clubTab,'routes')
+    assert.equal(r.engine.state,GAME_STATE.READY)
+  }
+  tap('route:cloud')
+  r.engine.score=149
+  const first=r.engine.obstacles[0]
+  first.gapY=r.engine.bird.y
+  first.x=r.engine.bird.x-first.width
+  tick()
+  assert.equal(r.engine.pendingLevel,'space')
+  assert.equal(storage.get(Runtime.STORAGE_KEYS.progress).routeMark,150)
+  assert.equal(storage.get(Runtime.STORAGE_KEYS.bestScore),undefined)
+  const restored=game(storage)
+  restored.tap('club:routes')
+  assert.equal(restored.runtime.renderer.getTarget('route:ocean'),null)
+  restored.tap('route:space')
+  assert.equal(restored.runtime.engine.level,'space')
+  assert.equal(restored.runtime.engine.runScore,0)
+})
+
+test('legacy records unlock routes, earned scores and coins settle once across pause and replay', () => {
+  const {runtime:r,tap,tick,storage} = game(new Map([[Runtime.STORAGE_KEYS.bestScore,186]]))
+  tap('club:routes')
+  assert.equal(r.renderer.getTarget('route:ocean'),null)
+  tap('route:space')
+  assert.equal(r.engine.level,'space')
+  r.engine.addScoreBonus(17)
+  assert.equal(r.getSharePayload().title,'I scored 17 in Birdy Hop!')
   r.engine.runCoins = 25
   r.onHide()
   tick()
@@ -106,16 +135,18 @@ test('practice survives pause, background, game over and replay without settling
   r.engine.bird.y = -10
   tick()
   assert.equal(r.engine.state,GAME_STATE.GAME_OVER)
-  assert.equal(r.renderer.getTarget('share'),null)
-  assert.equal(r.engine.totalCoins,0)
+  assert.ok(r.renderer.getTarget('share'))
+  assert.equal(r.engine.totalCoins,25)
+  assert.equal(r.engine.bestScore,186)
+  assert.equal(storage.get(Runtime.STORAGE_KEYS.progress).score,17)
+  assert.equal(storage.get(Runtime.STORAGE_KEYS.progress).runs,1)
   tap('replay')
-  assert.equal(r.engine.level,'ice')
-  assert.equal(r.engine.practice,true)
-  assert.equal(storage.get(Runtime.STORAGE_KEYS.progress),undefined)
+  assert.equal(r.engine.level,'space')
+  assert.equal(r.engine.runScore,0)
+  assert.equal(r.engine.totalCoins,25)
   tap('pause')
   tap('home')
   tap('start')
-  assert.equal(r.engine.practice,false)
   assert.equal(r.engine.level,'cloud')
 })
 
@@ -197,7 +228,4 @@ test('score card uses an offscreen canvas on explicit share and falls back when 
   canvas.toTempFilePathSync = () => {throw Error('no export')}
   r.shareScore()
   assert.deepEqual(sent[1],{title:'I scored 53 in Birdy Hop!'})
-  r.engine.practice = true
-  r.shareScore()
-  assert.equal(sent.length,2)
 })

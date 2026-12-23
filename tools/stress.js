@@ -11,7 +11,7 @@ const {GAME_STATE} = require('../game/config')
 async function stress() {
   if (!global.gc) throw new Error('Run with node --expose-gc')
   const {renderer,canvas} = await renderDevice(390,844,47,113)
-  const e = new Game({random:seeded(331)})
+  const e = new Game({routeMark:600,random:seeded(331)})
   const heap = () => {
     global.gc()
     return +(process.memoryUsage().heapUsed/1048576).toFixed(2)
@@ -22,7 +22,7 @@ async function stress() {
   for (let i=-5;i<50;i++) {
     if (!i) before = heap()
     e.setViewport(390,0,844)
-    e.startPractice(stages[(i+5)%5].id)
+    e.startRoute(stages[(i+5)%5].id)
     for (let frame=0;frame<72;frame++) {
       if (frame === 30) {
         e.pause()

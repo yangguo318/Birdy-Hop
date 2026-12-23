@@ -80,7 +80,7 @@
 | 750 | 极光冰原 | 246 | 冰角兽 | 2 |
 | 900 及以上 | 极光冰原 | 260 | 冰角兽 | 2 |
 
-50 分后按总分在相邻档位间逐分提速。转场延续基础速度，保留新关开头的宽通道。冰原风暴额外加速最多 7%，沙漏期间速度降至 60%。实际遇敌间隔还会受转弯、道具和休息通道影响。练习从所选关卡的起始难度开始，只显示本关得分。
+50 分后按总分在相邻档位间逐分提速。转场延续基础速度，保留新关开头的宽通道。冰原风暴额外加速最多 7%，沙漏期间速度降至 60%。实际遇敌间隔还会受转弯、道具和休息通道影响。从已解锁的航线起飞时，难度按该关起点计算，单局得分从 0 开始。
 
 ### 鸟类图鉴
 
@@ -105,7 +105,8 @@
 - 支持 15 种道具与金币连击：包括生命恢复、吸币、护盾、减重、减速、穿透、缩小、上升气流、陷阱停用、强化拍翅、双倍金币、传送与奖励道具。
 - 每局有三条生命，碰撞后可以原地破壳复活。机械陷阱共六种，另有彩旗。
 - 在 150、300、450、600 分过关时分别进入星环轨道、珊瑚深海、熔岩峡谷、极光冰原。每次转场约 0.8 秒。
-- 首页「航线」可以直接练习任一关。练习局不入账、不上传成绩，重玩时留在同一关。
+- 首页「航线」按顺序解锁。新玩家从云端草原开始，前四关各拿到 150 分即可解锁下一关并自动转场。极光冰原是无尽关。观看[新玩家、首关通关和全解锁三种界面](output/review/routes.png)。
+- 通关后立即在本机保存解锁进度，旧版按历史最高分恢复。选关所得金币、任务、成绩正常结算，分享和好友榜只计本局实得分。「再飞一次」回到本局的起始关。
 - 「每日」包含签到、飞行任务、金币任务和轮换挑战。「成就」可领取七项一次性奖励。
 - 从首页打开金币商店即可购买或装备皮肤，设置面板可以独立控制音乐、音效和震动。
 - 本地保存历史最高分、累计金币和反馈开关。
@@ -187,13 +188,13 @@ npm run promo
 
 - `npm run balance` 固定种子，分别输出[普通组前 50 局](output/review/balance-50.json)及[三组共 500 局](output/review/balance-500.json)。脚本只通过点击控制小鸟。
 - `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 80 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
-- `npm run encounters` 使用固定种子录制五关练习中的首次遇敌，输出新旧造型对比图、实跑图集和 12.5 秒无声视频，需安装 FFmpeg。
+- `npm run encounters` 使用固定种子录制五条已解锁航线的首次遇敌，输出新旧造型对比图、实跑图集和 12.5 秒无声视频，需安装 FFmpeg。
 - `npm run stress` 在桌面软件画布上反复运行五关，记录重开后的堆内存和耗时。
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。
 - `npm run art:monsters` 用开发依赖 sharp 从[透明原画](output/monster-art/monsters-source.png)裁出十个动作，按身体中心对齐，输出[怪物图集](assets/hazards/monsters.png)。更换原画时同步检查 `tools/pack-monsters.js` 的裁切框和中心坐标。原画和[绘图提示词](output/monster-art/prompts.md)不随游戏打包。
 - `npm run art:landscapes` 从[卡通原画](output/landscape-art/cartoon/)的日景、夜景和滚动景物图集中裁出五张 JPEG 与一张透明图集，首页另用[原有云层](output/landscape-art/clouds.png)。更换原画时需在 `game/landscapes.js` 检查风车轴心、火山口等位置，设计坐标为 360 × 640。
-- `npm run landscapes` 根据五关练习中的实际飞行距离录制 9 秒同屏动画，输出视频、动图和截图，包含完整的冰原风暴周期，需安装 FFmpeg。
+- `npm run landscapes` 根据五关的实际飞行距离录制 9 秒同屏动画，输出视频、动图和截图，包含完整的冰原风暴周期，需安装 FFmpeg。
 - `npm run art:icons` 从[道具和陷阱原画](output/icon-art/)裁出 21 个透明图标。原画由内置 imagegen 生成，已保存[绘图提示词](output/icon-art/prompts.md)。`npm run review:icons` 输出图鉴和四档屏幕下的 36 个布景样例。
 - `npm run music` 根据 [32 小节曲谱和音色](tools/music.js) 离线合成两条立体声 MP3。`npm run audio:pickups` 重建金币和道具音效。`npm run music:check` 解码检查时长、接缝、响度与峰值。`npm run review:mix` 录制首页和固定种子实跑，模拟游戏音量变化。上述音频命令需安装带 libmp3lame 的 FFmpeg。
 - `npm run art` 重新生成 17 套三帧精灵、3 张陨石图、红雀图标、首页插画、标题、航线小图、怪物图集、五关背景和道具陷阱图标。此命令会写入 `assets/skins`、`assets/hazards`、`assets/ui`、`assets/landscapes`、`assets/items`、`assets/traps` 和 `output/review`，不会覆盖经典黄的原始三帧图。

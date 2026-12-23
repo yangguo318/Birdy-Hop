@@ -2,7 +2,6 @@
 
 const Progress = require('./progress')
 const makeCard = require('./share-card')
-const { stages } = require('./worlds')
 const GameEngine = require('./engine')
 const Renderer = require('./renderer')
 const AudioManager = require('./audio-manager')
@@ -102,6 +101,11 @@ class WechatGameRuntime {
     const layout = this.renderer.getLayout(GAME_STATE.READY)
     this.engine = new this.GameEngineClass({
       bestScore: Number(wx.getStorageSync(STORAGE_KEYS.bestScore)) || 0,
+      routeMark: this.progress.routeMark,
+      onUnlock: mark => {
+        this.progress.routeMark = mark
+        wx.setStorageSync(STORAGE_KEYS.progress, this.progress)
+      },
       totalCoins: Number(wx.getStorageSync(STORAGE_KEYS.totalCoins)) || 0,
       onStage: (stage) => {
         if (!this.audioManager) return
@@ -420,36 +424,36 @@ class WechatGameRuntime {
         this.rankError = '暂时无法连接微信好友榜'
       }
     }
-    if (action.startsWith('practice:') && this.clubTab === 'routes') {
-      const stage = stages.find(item => item.id === action.slice(9))
-      if (stage) {
+    if (action.startsWith('route:') && this.clubTab === 'routes') {
+      const level = action.slice(6)
+      if (this.engine.canStartRoute(level)) {
         this.clubTab = null
         this.setGameViewport(GAME_STATE.PLAYING)
         if (this.audioManager) this.audioManager.stopMenuMusic()
-        this.startFlight(stage.id)
-        if (this.audioManager && stage.id === 'cloud') this.audioManager.startMusic(true)
+        this.startFlight(level)
+        if (this.audioManager && level === 'cloud') this.audioManager.startMusic(true)
       }
     }
     return true
   }
 
-  startFlight(practice) {
+  startFlight(level) {
     this.runSkin = this.randomSkin
       ? this.ownedSkins[Math.floor(Math.random() * this.ownedSkins.length)] : this.selectedSkin
-    if (practice) this.engine.startPractice(practice)
+    if (level) this.engine.startRoute(level)
     else this.engine.start()
   }
 
   restartGame(startImmediately) {
-    const practice = this.engine.practice && this.engine.level
+    const level = this.engine.startLevel
     this.persistCoinProgress()
     this.settingsOpen = false
     this.shopOpen = false
     this.shopPage = 0
     this.setGameViewport(startImmediately ? GAME_STATE.PLAYING : GAME_STATE.READY)
     if (startImmediately) {
-      this.startFlight(practice)
-      if (this.audioManager && (!practice || practice === 'cloud')) {
+      this.startFlight(level)
+      if (this.audioManager && (!level || level === 'cloud')) {
         this.audioManager.startMusic(true)
       }
     } else if (this.audioManager) {
@@ -464,12 +468,10 @@ class WechatGameRuntime {
   }
 
   handleGameOver(result) {
-    if (!result.practice) {
-      this.progress = Progress.record(this.progress,result)
-      this.platform.setStorageSync(STORAGE_KEYS.progress,this.progress)
-      this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
-      this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
-    }
+    this.progress = Progress.record(this.progress,result)
+    this.platform.setStorageSync(STORAGE_KEYS.progress,this.progress)
+    this.platform.setStorageSync(STORAGE_KEYS.bestScore, result.bestScore)
+    this.platform.setStorageSync(STORAGE_KEYS.totalCoins, result.totalCoins)
     if (this.audioManager) {
       this.audioManager.stopMusic()
       this.audioManager.stopMenuMusic()
@@ -570,14 +572,14 @@ class WechatGameRuntime {
   }
 
   getSharePayload() {
-    const score = this.engine && !this.engine.practice ? this.engine.score : 0
+    const score = this.engine && (this.engine.runScore == null ? this.engine.score : this.engine.runScore)
     return {
       title: score > 0 ? `I scored ${score} in Birdy Hop!` : 'Birdy Hop'
     }
   }
 
   shareScore() {
-    if (!this.platform.shareAppMessage || this.engine.practice) return
+    if (!this.platform.shareAppMessage) return
     const payload = this.getSharePayload()
     const imageUrl = makeCard(this)
     if (imageUrl) payload.imageUrl = imageUrl

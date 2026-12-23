@@ -12,6 +12,16 @@ stages.forEach((stage,index) => {
   worlds[stage.id] = { ...stage, number:index+1, next:stages[index+1] }
 })
 
+// A legacy best came from a continuous run starting in the meadow.
+function unlockedMark(best, saved) {
+  const record = Number.isSafeInteger(best) ? best : 0
+  let mark = 0
+  for (const stage of stages) {
+    if (stage.mark <= record || stage.mark === saved) mark = stage.mark
+  }
+  return mark
+}
+
 function storm(t) {
   const phase = t % 9
   return Math.min(1, Math.max(0, Math.min(phase - 4, 9 - phase)))
@@ -39,4 +49,4 @@ function moveHazards(gate,level,t) {
   }
 }
 
-module.exports = { stages, worlds, storm, current, moveHazards }
+module.exports = { stages, worlds, unlockedMark, storm, current, moveHazards }
