@@ -91,6 +91,7 @@ class GameEngine {
     this.lastScoreElapsed = -1
     this.lastFlapElapsed = -1
     this.reviveElapsed = 0
+    this.resultFade = 1
     this.reviveObstacle = null
     this.reviveTrap = null
     this.activeEffects = createActiveEffects()
@@ -356,6 +357,10 @@ class GameEngine {
 
   update(deltaSeconds) {
     const delta = Math.min(this.config.maxDeltaSeconds, Math.max(0, deltaSeconds))
+    if (this.state === GAME_STATE.GAME_OVER) {
+      this.resultFade = Math.min(1, this.resultFade + delta / 0.25)
+      return
+    }
     if (this.state === GAME_STATE.REVIVING) {
       this.reviveElapsed += delta
       if (this.reviveElapsed >= (this.config.reviveDuration || 1.55)) {
@@ -494,6 +499,7 @@ class GameEngine {
         return
       }
       this.state = GAME_STATE.GAME_OVER
+      this.resultFade = 0
       this.newBest = this.runScore > this.bestScore
       this.bestScore = Math.max(this.bestScore, this.runScore)
       const coins = this.settleRunCoins()

@@ -58,7 +58,8 @@ function modal(r,kind,title,height,body,options={}) {
   const x=(r.width-width*k)/2, y=top+(bottom-top-height*k)/2-3
   const hit=(name,left,up,w,h)=>r.addTarget(name,{x:x+left*k,y:y+up*k,width:w*k,height:h*k})
   c.save()
-  c.fillStyle='rgba(15,30,70,0.58)'
+  const fade=options.fade == null ? 1 : options.fade
+  c.fillStyle='rgba(15,30,70,'+0.58*fade+')'
   c.fillRect(0,0,r.width,r.height)
   if (kind) {
     r.addTarget(kind+'-dismiss',{x:0,y:0,width:r.width,height:r.height})
@@ -413,6 +414,6 @@ function result(r,e,ui) {
     hit('replay',81,327,188,80)
     circle(c,'share',304,365,26,'blue')
     hit('share',272,330,65,75)
-  },{warm:best})
+  },{warm:best,fade:e.resultFade})
 }
 module.exports = { box, label, shop, settings, club, paused, result }

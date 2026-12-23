@@ -259,12 +259,12 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   assert.equal(handlers.offShareMessage, handlers.shareMessage)
 })
 
-test('pickups play sound without vibration while impacts still respect the vibration setting', () => {
+test('pickups play sound without vibration while shield blocks respect the vibration setting', () => {
   const {runtime,handlers} = createHarness()
   runtime.start()
   const sounds = []
   runtime.audioManager.play = name => sounds.push(name)
-  const {onPowerUp,onCoinCollect,onLifeLost} = runtime.engine.options
+  const {onPowerUp,onCoinCollect} = runtime.engine.options
   for (const type of Object.keys(require('../game/items').ITEM_DEFINITIONS)) {
     onPowerUp({type})
     assert.equal(sounds.pop(),'powerup')
@@ -277,13 +277,26 @@ test('pickups play sound without vibration while impacts still respect the vibra
   assert.equal(handlers.vibrations || 0,0)
   runtime.soundEnabled = true
   onPowerUp({type:'shield-bubble-block'})
-  onLifeLost()
-  assert.deepEqual(sounds,['shield','collision'])
-  assert.equal(handlers.vibrations,2)
+  assert.deepEqual(sounds,['shield'])
+  assert.equal(handlers.vibrations,1)
   runtime.vibrationEnabled = false
   onPowerUp({type:'shield-bubble-block'})
+  assert.equal(handlers.vibrations,1)
+  runtime.destroy()
+})
+
+test('losing a life, hatching and game over play their sounds without vibrating', () => {
+  const {runtime,handlers} = createHarness()
+  runtime.start()
+  assert.equal(runtime.vibrationEnabled,true)
+  const sounds=[]
+  runtime.audioManager.play=name=>sounds.push(name)
+  const {onLifeLost,onRevive,onGameOver}=runtime.engine.options
   onLifeLost()
-  assert.equal(handlers.vibrations,2)
+  onRevive()
+  onGameOver({score:5,bestScore:7,runCoins:0,totalCoins:25})
+  assert.deepEqual(sounds,['collision','revive','gameOver'])
+  assert.equal(handlers.vibrations || 0,0)
   runtime.destroy()
 })
 

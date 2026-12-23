@@ -64,7 +64,7 @@ Page({
         onScore: () => {},
         onCoinCollect: () => this.giveCoinFeedback(),
         onPowerUp: (result) => this.givePowerUpFeedback(result),
-        onLifeLost: () => this.giveFeedback('medium'),
+        onLifeLost: () => this.audioManager && this.audioManager.play('collision'),
         onRevive: () => this.audioManager && this.audioManager.play('revive'),
         onTrapState: (event) => this.handleTrapAudio(event),
         onGameOver: (resultData) => this.handleGameOver(resultData)
@@ -179,7 +179,6 @@ Page({
     wx.setStorageSync(STORAGE_KEYS.bestScore, resultData.bestScore)
     wx.setStorageSync(STORAGE_KEYS.totalCoins, resultData.totalCoins)
     if (this.audioManager) this.audioManager.play('gameOver')
-    if (wx.vibrateShort) wx.vibrateShort({ type: 'medium' })
   },
 
   persistCoinProgress() {
@@ -191,7 +190,7 @@ Page({
 
   giveFeedback(type) {
     if (!this.soundEnabled) return
-    this.playTone(type === 'medium' ? 180 : 620, type === 'medium' ? 0.16 : 0.045)
+    this.playTone(620, 0.045)
     if (wx.vibrateShort) wx.vibrateShort({ type: type || 'light' })
   },
 

@@ -12,6 +12,7 @@ const Panels = require('./panels')
 const art = require('./flight-art')
 const { SPACE } = require('./space')
 const { GAME_STATE } = require('./config')
+const { FLAP_ROTATION } = require('./physics')
 const { drawPillar } = require('./pillar-art')
 const { getBirdRadiusMultiplier, getPrimaryActiveEffect } = require('./item-effects')
 const { getItemDefinition } = require('./items')
@@ -128,6 +129,11 @@ function drawStarPath(ctx, x, y, outerRadius, innerRadius) {
     else ctx.lineTo(px, py)
   }
   ctx.closePath()
+}
+
+function smoothStep(start, end, value) {
+  const u = Math.max(0, Math.min(1, (value - start) / (end - start)))
+  return u * u * (3 - 2 * u)
 }
 
 class Renderer {
@@ -294,7 +300,8 @@ class Renderer {
     const ctx = this.ctx
     const ui = settings || {}
     const layout = this.getLayout(engine.state)
-    this.menuTime = ui.menuTime || 0
+    // Keep the result portrait, stars and record decorations still.
+    this.menuTime = engine.state === GAME_STATE.GAME_OVER ? 0 : ui.menuTime || 0
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     if (engine.state === GAME_STATE.READY) {
@@ -306,13 +313,15 @@ class Renderer {
       this.drawGameplayHud(engine, ui, layout)
       if (engine.state === GAME_STATE.PLAYING) art.notice(ctx, engine, layout, this.width, this.sprites)
     }
-    if (engine.state === GAME_STATE.PAUSED || engine.state === GAME_STATE.GAME_OVER) {
+    if (engine.state === GAME_STATE.PAUSED) {
       ctx.fillStyle = 'rgba(25, 49, 89, 0.12)'
       ctx.fillRect(0, 0, this.width, this.height)
       this.targets = []
+      this.drawPaused(layout,engine)
+    } else if (engine.state === GAME_STATE.GAME_OVER) {
+      this.targets = []
+      this.drawGameOver(engine, layout, ui)
     }
-    if (engine.state === GAME_STATE.PAUSED) this.drawPaused(layout,engine)
-    if (engine.state === GAME_STATE.GAME_OVER) this.drawGameOver(engine, layout, ui)
   }
 
   renderLoading(elapsedSeconds, assetsReady) {
@@ -1599,130 +1608,81 @@ class Renderer {
     const scale = layout.scale
     const duration = (engine.config && engine.config.reviveDuration) || 1.55
     const progress = Math.min(1, engine.reviveElapsed / duration)
-    if (progress < 0.11 && engine.lastHit) {
-      this.drawBird(engine.lastHit, engine.elapsedSeconds, engine.lastFlapElapsed, 'HURT', 1-progress*2, skinId)
-      return
-    }
-    const crack = Math.max(0, Math.min(1, (progress - 0.12) / 0.28))
-    const hatch = Math.max(0, Math.min(1, (progress - 0.4) / 0.34))
-    const x = engine.bird.x
-    const y = engine.bird.y
-    const wobble = Math.sin(progress * Math.PI * 15) * (1 - hatch) * 0.12
-
-    ctx.save()
-    ctx.fillStyle = 'rgba(23, 21, 18, 0.18)'
-    ctx.beginPath()
-    ctx.ellipse(x + 3 * scale, y + 39 * scale, 31 * scale, 9 * scale, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-
-    if (progress < 0.4) {
-      this.drawWholeReviveEgg(x, y, scale, wobble, crack)
-      return
-    }
-
-    const settle = Math.min(1, Math.max(0, (progress - 0.7) / 0.3))
-    const birdY = y + (1 - settle) * (10 - hatch * 28) * scale
-    const birdScale = getBirdRadiusMultiplier(engine.activeEffects, engine.config) * (0.7 + 0.3 * hatch + Math.sin(hatch * Math.PI) * 0.17)
-    const flapElapsed = engine.reviveElapsed % BIRD_SPRITE.flapDuration
-    this.drawBird({ x, y: birdY, rotation: -0.06 * hatch }, flapElapsed, 0, GAME_STATE.PLAYING, birdScale, skinId)
-    ctx.save()
-    ctx.globalAlpha = Math.min(1, (1 - hatch) * 2)
-    this.drawEggShell(x, y, scale, hatch, true)
-    this.drawEggShell(x, y, scale, hatch, false)
-    ctx.restore()
-    if (hatch > 0 && settle < 1) {
+    const size = getBirdRadiusMultiplier(engine.activeEffects, engine.config)
+    const { x, y } = engine.bird
+    // Crossfade between two stationary positions. The recovery point may be
+    // hundreds of pixels from the hit, especially after hitting a screen edge.
+    const crossfade = engine.lastHit ? smoothStep(0.05, 0.22, progress) : 1
+    if (crossfade < 1) {
       ctx.save()
-      ctx.globalAlpha = 1 - settle
-      for (let i = 0; i < 8; i++) {
-        const angle = i * Math.PI / 4 + hatch * 0.36
-        const distance = (28 + hatch * 31) * scale
-        this.drawSmallStar(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance,
-          (i % 2 ? 4 : 6) * scale, i % 2 ? COLORS.white : art.grade(skinId).color)
+      ctx.globalAlpha = 1 - crossfade
+      this.drawBird(engine.lastHit, engine.elapsedSeconds, engine.lastFlapElapsed, 'HURT', size, skinId)
+      ctx.restore()
+    }
+    if (!crossfade) return
+
+    const crack = smoothStep(0.25, 0.46, progress)
+    const hatch = smoothStep(0.46, 0.81, progress)
+    if (hatch > 0) {
+      // Ease into the automatic flap without a bounce or a looping wing cycle.
+      const lift = smoothStep(0.74, 1, progress)
+      ctx.save()
+      ctx.globalAlpha = smoothStep(0.46, 0.61, progress)
+      this.drawBird({ x, y, rotation: FLAP_ROTATION * lift }, engine.elapsedSeconds,
+        engine.elapsedSeconds, GAME_STATE.PLAYING, size, skinId)
+      ctx.restore()
+    }
+    if (hatch < 1) {
+      ctx.save()
+      ctx.globalAlpha = crossfade * (1 - hatch)
+      ctx.translate(x, y)
+      ctx.scale(scale, scale)
+      this.drawEggShell(crack, hatch, -1)
+      this.drawEggShell(crack, hatch, 1)
+      ctx.restore()
+    }
+    const shine = smoothStep(0.42, 0.65, progress) * (1 - smoothStep(0.65, 0.91, progress))
+    if (shine > 0) {
+      ctx.save()
+      ctx.globalAlpha = shine
+      for (const side of [-1, 1]) {
+        this.drawSmallStar(x + side * 41 * scale, y - 21 * scale, 5 * scale, art.grade(skinId).color)
+        this.drawSmallStar(x + side * 36 * scale, y + 17 * scale, 3 * scale, COLORS.white)
       }
       ctx.restore()
     }
-
-    if (hatch > 0.5) {
-      ctx.save()
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 2.2 * scale
-      ctx.lineCap = 'round'
-      const accent = (hatch - 0.5) * 2
-      ctx.globalAlpha = 1 - Math.max(0, (hatch - 0.82) / 0.18)
-      ctx.beginPath()
-      ctx.moveTo(x - 43 * scale, y - 9 * scale)
-      ctx.lineTo(x - (48 + 7 * accent) * scale, y - 14 * scale)
-      ctx.moveTo(x + 43 * scale, y - 9 * scale)
-      ctx.lineTo(x + (48 + 7 * accent) * scale, y - 14 * scale)
-      ctx.stroke()
-      ctx.restore()
-    }
   }
 
-  drawWholeReviveEgg(x, y, scale, rotation, crack) {
-    const ctx = this.ctx
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(rotation)
-    ctx.fillStyle = COLORS.cream
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 3 * scale
-    ctx.beginPath()
-    ctx.ellipse(0, 0, 29 * scale, 39 * scale, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = COLORS.yellow
-    ctx.beginPath()
-    ctx.arc(-10 * scale, 13 * scale, 4 * scale, 0, Math.PI * 2)
-    ctx.fill()
-    if (crack > 0) {
-      ctx.strokeStyle = COLORS.ink
-      ctx.lineWidth = 2.5 * scale
-      ctx.beginPath()
-      ctx.moveTo(-24 * crack * scale, -2 * scale)
-      ctx.lineTo(-12 * crack * scale, 4 * scale)
-      ctx.lineTo(-3 * crack * scale, -4 * scale)
-      ctx.lineTo(7 * crack * scale, 5 * scale)
-      ctx.lineTo(22 * crack * scale, -2 * scale)
-      ctx.stroke()
-    }
-    ctx.restore()
-  }
-
-  drawEggShell(x, y, scale, hatch, top) {
-    const ctx = this.ctx
-    const direction = top ? -1 : 1
-    ctx.save()
-    ctx.translate(x + direction * hatch * 35 * scale, y + direction * hatch * 38 * scale)
-    ctx.rotate(direction * hatch * 0.38)
-    ctx.fillStyle = COLORS.cream
-    ctx.strokeStyle = COLORS.ink
-    ctx.lineWidth = 3 * scale
-    ctx.beginPath()
-    if (top) {
-      ctx.moveTo(-28 * scale, 0)
-      ctx.lineTo(-16 * scale, 6 * scale)
-      ctx.lineTo(-7 * scale, -2 * scale)
-      ctx.lineTo(3 * scale, 7 * scale)
-      ctx.lineTo(14 * scale, -1 * scale)
-      ctx.lineTo(28 * scale, 4 * scale)
-      ctx.bezierCurveTo(26 * scale, -21 * scale, 13 * scale, -38 * scale, 0, -39 * scale)
-      ctx.bezierCurveTo(-15 * scale, -38 * scale, -27 * scale, -21 * scale, -28 * scale, 0)
+  drawEggShell(crack, hatch, side) {
+    const c = this.ctx
+    c.save()
+    c.translate(side * hatch * 12, side * hatch * 26)
+    c.lineJoin = 'round'
+    // Both halves share the same seam. Reveal it gradually before opening.
+    c.beginPath()
+    c.moveTo(-28, 0)
+    c.bezierCurveTo(-28, side*21, -16, side*38, 0, side*38)
+    c.bezierCurveTo(16, side*38, 28, side*21, 28, 0)
+    // The fill covers the inner half of the outline.
+    kit.fill(c, null, COLORS.ink, 5)
+    c.lineTo(16, -3)
+    c.lineTo(6, 4)
+    c.lineTo(-4, -4)
+    c.lineTo(-15, 4)
+    c.closePath()
+    kit.fill(c, COLORS.cream)
+    if (side < 0) {
+      kit.oval(c,-10,-23,8,4,'white',null,0,-0.55)
+      kit.oval(c,12,-12,4,4,'#ffcb58')
     } else {
-      ctx.moveTo(-28 * scale, 0)
-      ctx.lineTo(-16 * scale, -6 * scale)
-      ctx.lineTo(-7 * scale, 2 * scale)
-      ctx.lineTo(3 * scale, -7 * scale)
-      ctx.lineTo(14 * scale, 1 * scale)
-      ctx.lineTo(28 * scale, -4 * scale)
-      ctx.bezierCurveTo(27 * scale, 20 * scale, 15 * scale, 37 * scale, 0, 39 * scale)
-      ctx.bezierCurveTo(-15 * scale, 37 * scale, -27 * scale, 20 * scale, -28 * scale, 0)
+      kit.oval(c,-11,15,5,5,'#ffcb58')
+      kit.oval(c,-2,24,3,3,'#ffcb58')
     }
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.restore()
+    if (crack) {
+      c.globalAlpha *= crack
+      kit.path(c,[-28,0,-15,4,-4,-4,6,4,16,-3,28,0],null,COLORS.ink,2.5)
+    }
+    c.restore()
   }
 
   getBirdFlapFrame(elapsedSeconds, lastFlapElapsed) {

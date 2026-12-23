@@ -118,7 +118,7 @@ class WechatGameRuntime {
       },
       onCoinCollect: () => this.giveCoinFeedback(),
       onPowerUp: (result) => this.givePowerUpFeedback(result),
-      onLifeLost: () => this.giveFeedback('medium'),
+      onLifeLost: () => this.audioManager && this.audioManager.play('collision'),
       onRevive: () => this.audioManager && this.audioManager.play('revive'),
       onTrapState: (event) => this.handleTrapAudio(event),
       onGameOver: (result) => this.handleGameOver(result)
@@ -477,7 +477,6 @@ class WechatGameRuntime {
       this.audioManager.stopMenuMusic()
       this.audioManager.play('gameOver')
     }
-    if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: 'medium' })
   }
 
   persistCoinProgress() {
@@ -532,7 +531,7 @@ class WechatGameRuntime {
   }
 
   giveFeedback(type) {
-    if (this.soundEnabled && this.audioManager) this.audioManager.play(type === 'medium' ? 'collision' : 'ui')
+    if (this.soundEnabled && this.audioManager) this.audioManager.play('ui')
     if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: type || 'light' })
   }
 

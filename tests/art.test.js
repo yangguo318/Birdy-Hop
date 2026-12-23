@@ -7,6 +7,7 @@ const { SKIN_DEFINITIONS } = require('../game/skins')
 const { GAME_STATE } = require('../game/config')
 const GameEngine = require('../game/engine')
 const Renderer = require('../game/renderer')
+const {renderDevice} = require('../tools/review')
 
 test('each alternate bird has three complete poses and a distinct silhouette', async () => {
   const silhouettes = new Set()
@@ -53,6 +54,67 @@ test('shop, tap and hatch use the same skin strip and a missing texture keeps cl
     delete renderer.skinSprites[skin.id]
     renderer.drawBird(e.bird,0,0,GAME_STATE.PLAYING,1,skin.id)
     assert.equal(calls.at(-1)[0], classic)
+  }
+})
+
+test('revive holds the world still and fades between fixed hit and hatch positions', async () => {
+  const {renderer:r}=await renderDevice(390,844,47,113)
+  const e=new GameEngine({random:()=>0.5})
+  e.setViewport(390,0,844)
+  e.start()
+  e.bird.y=200
+  e.obstacles[0].x=e.bird.x
+  e.obstacles[0].gapY=450
+  e.update(1/60)
+  assert.equal(e.state,GAME_STATE.REVIVING)
+  const draw=r.drawBird.bind(r)
+  const hits=[], hatch=[]
+  r.drawBird=(bird,time,flap,state,size,skin)=>{
+    const hurt=state==='HURT'
+    assert.equal(bird.x,e.bird.x)
+    assert.equal(bird.y,hurt ? e.lastHit.y : e.bird.y)
+    assert.equal(size,1)
+    if (hurt) hits.push(r.ctx.globalAlpha)
+    else hatch.push(bird.rotation)
+    draw(bird,time,flap,state,size,skin)
+  }
+  let background
+  while (e.state===GAME_STATE.REVIVING) {
+    r.render(e,{selectedSkin:'sky',menuTime:e.reviveElapsed})
+    const right=Buffer.from(r.ctx.getImageData(180,150,210,680).data)
+    if (!background) background=right
+    else assert.ok(background.equals(right))
+    e.update(1/60)
+  }
+  assert.ok(hits.length>5 && hits[0]===1 && hits.at(-1)<0.1)
+  assert.ok(hits.every((a,i)=>!i || a<=hits[i-1]))
+  assert.ok(hatch.length>10 && hatch.every((a,i)=>!i || a<=hatch[i-1]))
+  assert.ok(Math.abs(hatch.at(-1)-e.bird.rotation)<0.001)
+})
+
+test('result backdrop dims once and the entire result stays still, including new records',async()=>{
+  const {renderer:r}=await renderDevice(320,568,20,103)
+  for (const bestScore of [0,50]) {
+    const e=new GameEngine({bestScore,random:()=>0.5})
+    e.setViewport(320,0,568)
+    e.start()
+    e.score=10
+    e.lives=1
+    e.bird.y=-10
+    e.update(1/60)
+    assert.equal(e.state,GAME_STATE.GAME_OVER)
+    const frame=menuTime=>{
+      r.render(e,{menuTime,selectedSkin:'sunset'})
+      return Buffer.from(r.ctx.getImageData(0,0,320,568).data)
+    }
+    const first=frame(0)
+    const buttons=r.targets
+    for(let i=0;i<16;i++) e.update(1/60)
+    const settled=frame(0.27)
+    assert.ok(!first.equals(settled))
+    assert.deepEqual(r.targets,buttons)
+    e.update(1/60)
+    assert.ok(settled.equals(frame(6.75)))
   }
 })
 
