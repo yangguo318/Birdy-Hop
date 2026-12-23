@@ -18,7 +18,9 @@ const {
   updateActiveEffects
 } = require('../game/item-effects')
 const { ITEM_DEFINITIONS } = require('../game/items')
-const { PICKUP_TYPE, createChannelPickups, createItemPickup, getItemUnlockScore } = require('../game/pickups')
+const { PICKUP_TYPE, createChannelPickups, createItemPickup, getItemUnlockScore, collectPickups, advancePickups } = require('../game/pickups')
+const { createCanvas } = require('@napi-rs/canvas')
+const { notice } = require('../game/flight-art')
 const { createTrapForChannel, getTrapChannelChance, getTrapType, isSafeTrapChannel } = require('../game/trap-spawner')
 const { advanceTraps, getHeadwindGravityMultiplier, getTrapGeometry } = require('../game/trap-motion')
 const { getTrapCollision } = require('../game/trap-collision')
@@ -419,6 +421,48 @@ test('shield prevents the first trap collision from consuming a life', () => {
   assert.equal(engine.lives, 2)
   assert.equal(engine.activeEffects.shieldHits, 0)
   assert.equal(engine.state, GAME_STATE.PLAYING)
+})
+
+test('all power-ups fade at the contact pose with no jump, rotation or zoom', () => {
+  const ctx=createCanvas(390,844).getContext('2d')
+  const r=new Renderer(ctx,390,844)
+  const layout=r.getLayout(GAME_STATE.PLAYING)
+  const poses=[]
+  ctx.drawImage=()=>{
+    const {a,b,c,d,e,f}=ctx.getTransform()
+    poses.push({matrix:[a,b,c,d,e,f],alpha:ctx.globalAlpha})
+  }
+  for (const type of Object.keys(ITEM_DEFINITIONS)) {
+    r.sprites[type]={}
+    const item={type,x:150,y:300,radius:16,phase:0.5}
+    const items=[item]
+    r.drawPickup(item,layout,0.25,CONFIG)
+    const before=poses.pop()
+    collectPickups(items,{x:150,y:300,radius:16})
+    for (const age of [0,0.125,0.25,0.375]) {
+      if (age) advancePickups(items,25,0.125,CONFIG)
+      r.drawPickup(item,layout,0.25+age,CONFIG)
+      const after=poses.pop()
+      assert.deepEqual(after.matrix,before.matrix,type)
+      assert.ok(Math.abs(after.alpha-(1-age/CONFIG.itemCollectDuration))<0.005)
+    }
+    advancePickups(items,25,0.125,CONFIG)
+    assert.equal(items.length,0)
+  }
+})
+
+test('pickup notices stay in place before fading', () => {
+  const ctx=createCanvas(390,240).getContext('2d')
+  const layout=new Renderer(ctx,390,844).getLayout(GAME_STATE.PLAYING)
+  function frame(elapsedSeconds) {
+    ctx.clearRect(0,0,390,240)
+    notice(ctx,{level:'cloud',lastPickup:{type:'magnet',time:1},elapsedSeconds},layout,390)
+    return Buffer.from(ctx.getImageData(0,0,390,240).data)
+  }
+  const start=frame(1)
+  assert.ok(start.some(value=>value>0))
+  assert.ok(start.equals(frame(1.6)))
+  assert.ok(!frame(2.2).some(value=>value>0))
 })
 
 test('renderer draws new pickups, traps and effect aura with fallback canvas glyphs', () => {

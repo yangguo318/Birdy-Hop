@@ -259,6 +259,34 @@ test('mini game touch, lifecycle, storage and share actions preserve game behavi
   assert.equal(handlers.offShareMessage, handlers.shareMessage)
 })
 
+test('pickups play sound without vibration while impacts still respect the vibration setting', () => {
+  const {runtime,handlers} = createHarness()
+  runtime.start()
+  const sounds = []
+  runtime.audioManager.play = name => sounds.push(name)
+  const {onPowerUp,onCoinCollect,onLifeLost} = runtime.engine.options
+  for (const type of Object.keys(require('../game/items').ITEM_DEFINITIONS)) {
+    onPowerUp({type})
+    assert.equal(sounds.pop(),'powerup')
+  }
+  onCoinCollect()
+  assert.equal(sounds.pop(),'coin')
+  runtime.soundEnabled = false
+  onPowerUp({type:'magnet'})
+  assert.equal(sounds.length,0)
+  assert.equal(handlers.vibrations || 0,0)
+  runtime.soundEnabled = true
+  onPowerUp({type:'shield-bubble-block'})
+  onLifeLost()
+  assert.deepEqual(sounds,['shield','collision'])
+  assert.equal(handlers.vibrations,2)
+  runtime.vibrationEnabled = false
+  onPowerUp({type:'shield-bubble-block'})
+  onLifeLost()
+  assert.equal(handlers.vibrations,2)
+  runtime.destroy()
+})
+
 test('menu sound and music controls persist independently, space stays quiet on tap', () => {
   const { handlers, runtime, storage } = createHarness()
   runtime.start()

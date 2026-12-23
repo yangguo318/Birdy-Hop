@@ -225,7 +225,8 @@ function advancePickups(pickups, distance, deltaSeconds, config) {
     const collectDuration = pickup.type === PICKUP_TYPE.COIN
       ? config.coinCollectDuration || 0.32
       : config.itemCollectDuration || 0.42
-    pickup.x -= distance
+    // Collected power-ups fade at the point of contact. Coins still drift away.
+    if (!pickup.collected || pickup.type === PICKUP_TYPE.COIN) pickup.x -= distance
     if (pickup.collected) pickup.collectElapsed += deltaSeconds
     if (pickup.x + pickup.radius < -24 || (pickup.collected && pickup.collectElapsed >= collectDuration)) {
       pickups.splice(index, 1)

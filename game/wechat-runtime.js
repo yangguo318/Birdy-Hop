@@ -542,8 +542,9 @@ class WechatGameRuntime {
   }
 
   givePowerUpFeedback(result) {
-    if (this.soundEnabled && this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
-    if (this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
+    const blocked = result && result.type === 'shield-bubble-block'
+    if (this.soundEnabled && this.audioManager) this.audioManager.play(blocked ? 'shield' : 'powerup')
+    if (blocked && this.vibrationEnabled && this.platform.vibrateShort) this.platform.vibrateShort({ type: 'light' })
   }
 
   initAudio() {

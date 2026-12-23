@@ -202,8 +202,9 @@ Page({
 
   givePowerUpFeedback(result) {
     if (!this.soundEnabled) return
-    if (this.audioManager) this.audioManager.play(result && result.type === 'shield-bubble-block' ? 'shield' : 'powerup')
-    if (wx.vibrateShort) wx.vibrateShort({ type: 'light' })
+    const blocked = result && result.type === 'shield-bubble-block'
+    if (this.audioManager) this.audioManager.play(blocked ? 'shield' : 'powerup')
+    if (blocked && wx.vibrateShort) wx.vibrateShort({ type: 'light' })
   },
 
   initAudio() {

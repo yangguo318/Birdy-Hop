@@ -107,7 +107,7 @@ function notice(ctx, engine, layout, width, sprites) {
   const s = layout.scale
   ctx.save()
   ctx.globalAlpha = Math.min(1,(1.15-age)*3)
-  const y = hint ? layout.controlY+77*s : layout.statsY + (116-age*13)*s
+  const y = hint ? layout.controlY+77*s : layout.statsY+110*s
   const icon = !hint && sprites && sprites[item.type === 'shield-bubble-block' ? 'shield-bubble' : item.type]
   const textWidth = Math.min(width-62*s, (hint ? 166 : message.length*15)*s)
   const w = textWidth + (icon ? 44 : 18)*s

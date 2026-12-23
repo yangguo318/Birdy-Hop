@@ -505,7 +505,8 @@ class Renderer {
     if (!pickup || !PICKUP_SPRITE_TYPES.includes(pickup.type)) return
     const ctx = this.ctx
     const scale = layout.scale
-    const duration = pickup.type === 'coin'
+    const coin = pickup.type === 'coin'
+    const duration = coin
       ? (config && config.coinCollectDuration) || 0.32
       : (config && config.itemCollectDuration) || 0.42
     const progress = pickup.collected ? Math.min(1, pickup.collectElapsed / duration) : 0
@@ -516,13 +517,16 @@ class Renderer {
     const bobAmplitude = isShield ? 4.2 : isFeather ? 4.8 : isHourglass ? 3.6 : 2.8
     const pulseAmplitude = isShield ? 0.085 : isFeather ? 0.065 : isHourglass ? 0.055 : 0.04
     const rotationAmplitude = isFeather ? 0.16 : isHourglass ? 0.1 : isShield ? 0.045 : 0.08
-    const bob = pickup.collected ? -progress * 18 * scale : Math.sin(elapsedSeconds * 5 + phase) * bobAmplitude * scale
-    const pulse = pickup.collected ? 1 + progress * 0.45 : 1 + Math.sin(elapsedSeconds * 4 + phase) * pulseAmplitude
+    // Hold the exact pickup pose through the fade, including its floating offset.
+    const burst = coin && pickup.collected
+    const poseTime = pickup.collected && !coin ? elapsedSeconds - pickup.collectElapsed : elapsedSeconds
+    const bob = burst ? -progress * 18 * scale : Math.sin(poseTime * 5 + phase) * bobAmplitude * scale
+    const pulse = burst ? 1 + progress * 0.45 : 1 + Math.sin(poseTime * 4 + phase) * pulseAmplitude
     const radius = pickup.radius * scale
 
     ctx.save()
     ctx.translate(pickup.x, pickup.y + bob)
-    ctx.rotate(Math.sin(elapsedSeconds * 3.2 + phase) * rotationAmplitude)
+    ctx.rotate(Math.sin(poseTime * 3.2 + phase) * rotationAmplitude)
     ctx.scale(pulse, pulse)
     ctx.globalAlpha = pickup.collected ? 1 - progress : 1
 
@@ -551,8 +555,8 @@ class Renderer {
     else if (pickup.type === 'hourglass') this.drawHourglassPickupGlyph(radius, scale)
     else this.drawSpecialPickupFallback(pickup.type, radius, scale)
 
-    if (pickup.collected) this.drawPickupBurst(radius, progress, scale)
-    else if (item) {
+    if (burst) this.drawPickupBurst(radius, progress, scale)
+    else if (item && !pickup.collected) {
       const shine = (3.6 + 1.4*Math.sin(elapsedSeconds*5 + phase))*scale
       scenery.sparkle(ctx, radius*0.81, -radius*0.81, shine+1.7*scale, rare ? '#ffad17' : '#06bfbd')
       scenery.sparkle(ctx, radius*0.81, -radius*0.81, shine, '#fff')
