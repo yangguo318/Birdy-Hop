@@ -37,7 +37,7 @@ function tryMonster(engine,previous,next,pickups=[]) {
         pickups.some(p=>p.type!=='coin')) return
   } else {
     // Two entry gates and periodic level recovery gates stay quiet.
-    if (next.index<=2 || next.index%(engine.level==='space'?4:6)===0) return
+    if (next.rest || next.index<=2 || next.index%(engine.level==='space'?4:6)===0) return
   }
   const from=cloud?previous.gapY:previous.corridor.centerY
   const to=cloud?next.gapY:next.corridor.centerY

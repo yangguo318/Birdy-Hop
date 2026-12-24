@@ -65,7 +65,7 @@ async function capture() {
       assert.ok(engine.startRoute(id))
       const selectedSkin=['classic','sunset','sailor','bolt','snow'][i]
       let shot, monster
-      for(let frame=0;frame<5400;frame++) {
+      for(let frame=0;frame<10800;frame++) {
         if (frame%4===0) pilot(engine,0)
         engine.update(1/60)
         if (!monster && engine.monsters.length) {

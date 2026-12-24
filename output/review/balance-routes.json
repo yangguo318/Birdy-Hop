@@ -1,0 +1,116 @@
+[
+  {
+    "seed": 20261219,
+    "count": 200,
+    "profile": "regular",
+    "results": [
+      {
+        "id": "cloud",
+        "passed": 159,
+        "percentage": 79.5,
+        "deaths": {
+          "obstacle": 25,
+          "pendulum-ball": 5,
+          "flag": 2,
+          "monster": 5,
+          "windmill": 1,
+          "falling-boulder": 2,
+          "electric-gate": 1
+        }
+      },
+      {
+        "id": "space",
+        "passed": 123,
+        "percentage": 61.5,
+        "deaths": {
+          "monster": 20,
+          "meteor": 57
+        }
+      },
+      {
+        "id": "ocean",
+        "passed": 86,
+        "percentage": 43,
+        "deaths": {
+          "jellyfish": 63,
+          "monster": 51
+        }
+      },
+      {
+        "id": "lava",
+        "passed": 70,
+        "percentage": 35,
+        "deaths": {
+          "monster": 68,
+          "fireball": 62
+        }
+      },
+      {
+        "id": "ice",
+        "passed": 37,
+        "percentage": 18.5,
+        "deaths": {
+          "monster": 80,
+          "icicle": 82,
+          "bounds": 1
+        }
+      }
+    ]
+  },
+  {
+    "seed": 20271219,
+    "count": 200,
+    "profile": "regular",
+    "results": [
+      {
+        "id": "cloud",
+        "passed": 158,
+        "percentage": 79,
+        "deaths": {
+          "obstacle": 26,
+          "flag": 2,
+          "monster": 5,
+          "falling-boulder": 1,
+          "pendulum-ball": 7,
+          "windmill": 1
+        }
+      },
+      {
+        "id": "space",
+        "passed": 111,
+        "percentage": 55.5,
+        "deaths": {
+          "meteor": 70,
+          "monster": 19
+        }
+      },
+      {
+        "id": "ocean",
+        "passed": 80,
+        "percentage": 40,
+        "deaths": {
+          "monster": 55,
+          "jellyfish": 65
+        }
+      },
+      {
+        "id": "lava",
+        "passed": 67,
+        "percentage": 33.5,
+        "deaths": {
+          "fireball": 61,
+          "monster": 72
+        }
+      },
+      {
+        "id": "ice",
+        "passed": 36,
+        "percentage": 18,
+        "deaths": {
+          "monster": 90,
+          "icicle": 74
+        }
+      }
+    ]
+  }
+]

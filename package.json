@@ -20,6 +20,7 @@
     "landscapes": "node tools/landscapes.js",
     "encounters": "node tools/encounters.js --video",
     "balance": "node tools/balance.js",
+    "balance:routes": "node tools/balance.js --routes",
     "stress": "node --expose-gc tools/stress.js",
     "promo": "node tools/promo.js",
     "size": "node tools/size.js"

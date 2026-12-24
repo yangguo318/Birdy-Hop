@@ -66,7 +66,7 @@ test('1500 gates keep a continuous clear band, shift limits and regular rests', 
     let last
     for (let i = 0; i < 500; i++) {
       const gate = createGate(last, i * SPACE.spacing, 150 + i, bounds, 16, random)
-      assert.equal(gate.meteors.length, i < 25 ? 2 : i < 70 ? 3 : 4)
+      assert.equal(gate.meteors.length, i < 30 ? 2 : i < 60 ? 3 : 4)
       assert.ok(safeCorridor(gate, bounds, 16))
       assert.ok(gate.streak <= 2)
       if (last) {
@@ -81,7 +81,7 @@ test('1500 gates keep a continuous clear band, shift limits and regular rests', 
     }
   }
   const e=enterSpace()
-  assert.equal(e.getSpeed(),212)
+  assert.equal(e.getSpeed(),185)
   e.score=500
   assert.ok(e.getSpeed()>228 && e.getSpeed()<235)
 })

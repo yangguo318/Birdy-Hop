@@ -79,9 +79,7 @@ function getNextGap(previousObstacle, minimum, maximum, difficulty, random, plan
 function createObstacle(x, bounds, config, random, previousObstacle, score, channelPlan) {
   const difficulty = getDifficulty(score, config)
   const plan = channelPlan || null
-  // Ease the first twenty points, then converge to normal stage geometry.
-  const learningRoom = Math.max(0, 20 - (score || 0))
-  const baseGapHeight = difficulty.gapHeight + learningRoom + (plan && plan.gapHeightBonus ? plan.gapHeightBonus : 0)
+  const baseGapHeight = difficulty.gapHeight + (plan && plan.gapHeightBonus ? plan.gapHeightBonus : 0)
   const halfGap = baseGapHeight / 2
   const minimum = bounds.top + config.verticalMargin + halfGap
   const maximum = bounds.bottom - config.verticalMargin - halfGap
@@ -137,7 +135,7 @@ function seedObstacles(viewportWidth, bounds, config, random, score) {
   return [first, second]
 }
 
-function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, random, score) {
+function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, random, score, recovery = false, extraRoom = 0) {
   const difficulty = getDifficulty(score, config)
   const spawned = []
   obstacles.forEach((obstacle) => {
@@ -152,7 +150,9 @@ function advanceObstacles(obstacles, distance, viewportWidth, bounds, config, ra
   // Keep one full channel beyond the right edge so pickups and traps are
   // decided off-screen and never pop into view beside the bird.
   if (!last || last.x < viewportWidth + difficulty.obstacleSpacing) {
-    const plan = createChannelPlan(last, difficulty, config, random, score)
+    const plan = createChannelPlan(last, difficulty, config, random, score, recovery)
+    // Give a struggling player more room without changing existing gaps.
+    if (extraRoom) plan.gapHeightBonus = (plan.gapHeightBonus || 0) + extraRoom
     const x = last ? last.x + plan.spacing : viewportWidth + 40
     const obstacle = createObstacle(x, bounds, config, random, last, score, plan)
     obstacles.push(obstacle)

@@ -3,6 +3,7 @@
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const GameEngine = require('../game/engine')
+const { stages } = require('../game/worlds')
 const { GAME_STATE } = require('../game/config')
 const { ITEM_DEFINITIONS } = require('../game/items')
 const { TRAP_DEFINITIONS } = require('../game/trap-config')
@@ -118,6 +119,37 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
   }
 }
 
+// Compare each checkpoint with the same lives, no inherited power-ups and
+// identical control errors. Ice has no exit, so use 150 earned points there too.
+function benchmarkRoutes(seed = 20261219, count = 200, profile = 'regular') {
+  const { interval, miss, jitter } = PROFILES[profile]
+  const results = stages.map(({ id, mark }) => {
+    let passed = 0
+    const deaths = {}
+    const engine = new GameEngine({
+      routeMark: mark,
+      random: seeded(seed),
+      onDamage: ({ lives, cause }) => { if (!lives) increment(deaths, cause) }
+    })
+    for (let round = 0; round < count; round++) {
+      const controls = seeded((seed + round) ^ 0xb1d57)
+      engine.random = seeded(seed + round)
+      engine.setViewport(390, 0, 844)
+      assert.ok(engine.startRoute(id))
+      for (let tick = 0; engine.state !== GAME_STATE.GAME_OVER && engine.runScore < 150; tick++) {
+        assert.ok(tick < 60 * 600, id + ' benchmark timeout')
+        if (engine.state === GAME_STATE.PLAYING && tick % interval === 0 && controls() > miss) {
+          pilot(engine, (controls() - 0.5) * jitter)
+        }
+        engine.update(1 / 60)
+      }
+      if (engine.runScore >= 150) passed++
+    }
+    return { id, passed, percentage: +(100 * passed / count).toFixed(1), deaths }
+  })
+  return { seed, count, profile, results }
+}
+
 function simulate() {
   const groups = [runSeries(20261219, 150, 'novice'), runSeries(20261219, 200), runSeries(20261219, 150, 'expert')]
   const summary = groups.map(g => ({
@@ -129,10 +161,18 @@ function simulate() {
   return { profiles: PROFILES, summary, groups }
 }
 
-if (require.main === module) {
+if (require.main === module && process.argv.includes('--routes')) {
+  const reports = [benchmarkRoutes(), benchmarkRoutes(20271219)]
+  for (const report of reports) {
+    console.log(report.seed, report.profile, report.count)
+    console.table(report.results.map(({ id, passed, percentage }) => ({ id, passed, percentage })))
+  }
+  fs.mkdirSync('output/review', { recursive: true })
+  fs.writeFileSync('output/review/balance-routes.json', JSON.stringify(reports, null, 2) + '\n')
+} else if (require.main === module) {
   const report = simulate()
   fs.mkdirSync('output/review', { recursive: true })
   fs.writeFileSync('output/review/balance-50.json', JSON.stringify(runSeries(), null, 2) + '\n')
   fs.writeFileSync('output/review/balance-500.json', JSON.stringify(report, null, 2) + '\n')
 }
-module.exports = { runSeries, seeded, simulate, pilot }
+module.exports = { runSeries, seeded, simulate, pilot, benchmarkRoutes }

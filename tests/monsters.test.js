@@ -12,7 +12,7 @@ const { tryMonster, advanceMonsters, monsterCollision } = require('../game/monst
 const { seeded, pilot } = require('../tools/balance')
 const tick=1/60
 
-function flying(score=30) {
+function flying(score=60) {
   const e=new Game({random:seeded(73)})
   e.setViewport(390,0,844)
   e.start()
@@ -43,7 +43,7 @@ test('total score drives speed through all four transitions, storm and speed cap
     if (level) e.level=level.id
     const speed=e.getSpeed()
     assert.ok(speed>=prior && speed<=CONFIG.maximumObstacleSpeed)
-    if (score>50 && score<=900) assert.ok(speed>prior && speed-prior<1)
+    if (score>0 && score<=900) assert.ok(speed>prior && speed-prior<1)
     prior=speed
   }
   assert.equal(prior,260)
@@ -59,9 +59,9 @@ test('total score drives speed through all four transitions, storm and speed cap
 })
 
 test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldown',()=>{
-  const e=flying(29)
+  const e=flying(59)
   assert.equal(channel(e),undefined)
-  e.score=30
+  e.score=60
   for(const p of [{styleVariant:'flagged'},{trapId:'a'},{channelPressure:'vertical'}]) {
     assert.equal(channel(e,p),undefined)
     assert.equal(channel(e,{},p),undefined)
@@ -128,7 +128,7 @@ test('shield breaks the attacking monster and protects through a slowed overlap'
   e.activeEffects.shieldHits=1
   e.activeEffects.hourglassRemaining=2
   e.update(tick)
-  assert.ok(Math.abs(x-m.x-185*tick*0.6)<1e-6)
+  assert.ok(Math.abs(x-m.x-getDifficulty(60).speed*tick*0.6)<1e-6)
   assert.ok(m.spent && !e.activeEffects.shieldHits)
   for(let i=0;i<17;i++) {
     e.bird.y=m.y
@@ -195,7 +195,7 @@ test('a lethal monster settles the run once',()=>{
   e.update(tick)
   assert.equal(e.state,GAME_STATE.GAME_OVER)
   assert.equal(e.totalCoins,31)
-  assert.equal(e.bestScore,30)
+  assert.equal(e.bestScore,60)
   assert.equal(e.settleRunCoins().addedCoins,0)
 })
 
@@ -205,7 +205,7 @@ test('all five first encounters can be dodged using taps alone with a visible wa
     e.setViewport(320,0,568)
     assert.ok(e.startRoute(id))
     let warning=0, first
-    for(let frame=0;frame<5400;frame++) {
+    for(let frame=0;frame<10800;frame++) {
       if(frame%4===0) pilot(e,0)
       e.update(tick)
       if (!first) first=e.monsters[0]

@@ -61,7 +61,7 @@ test('hourglass changes obstacle speed multiplier without mutating config', () =
   const effects = createActiveEffects()
   applyItemEffect(effects, 'hourglass', CONFIG)
   assert.equal(getObstacleSpeedMultiplier(effects), 0.6)
-  assert.equal(CONFIG.obstacleSpeed, 150)
+  assert.equal(CONFIG.obstacleSpeed, 140)
   updateActiveEffects(effects, CONFIG.hourglassDuration)
   assert.equal(getObstacleSpeedMultiplier(effects), 1)
 })
@@ -116,9 +116,9 @@ test('second-wave item definitions unlock in score order and refresh their effec
 })
 
 test('trap channel chance and safe-route constraints are deterministic', () => {
-  assert.equal(getTrapChannelChance(7), 0)
-  assert.equal(getTrapChannelChance(8), 0.08)
-  assert.equal(getTrapChannelChance(30), 0.2)
+  for (const [score,chance] of [[19,0],[20,0.04],[30,0.07],[60,0.1],[90,0.12],[120,0.14],[149,0.14]]) {
+    assert.equal(getTrapChannelChance(score),chance)
+  }
   const [previous, next] = createChannel()
   assert.equal(isSafeTrapChannel(previous, next, { safeGap: 96 }), true)
   assert.equal(isSafeTrapChannel(previous, { ...next, gapY: 550 }, { safeGap: 96 }), false)
@@ -128,10 +128,12 @@ test('trap channel chance and safe-route constraints are deterministic', () => {
 })
 
 test('extended traps unlock in a readable progression and keep their unique geometry', () => {
-  assert.equal(getTrapType(23, () => 0.99), 'windmill')
-  assert.equal(getTrapType(24, () => 0.99), 'headwind-cloud')
-  assert.equal(getTrapType(30, () => 0.99), 'falling-boulder')
-  assert.equal(getTrapType(36, () => 0.99), 'pendulum-ball')
+  assert.equal(getTrapType(19, () => 0.99),null)
+  for (const [score,type] of [[20,'spike-piston'],[30,'electric-gate'],[45,'windmill'],
+    [60,'headwind-cloud'],[75,'falling-boulder'],[90,'pendulum-ball']]) {
+    assert.equal(getTrapType(score, () => 0.99),type)
+    assert.notEqual(getTrapType(score-1, () => 0.99),type)
+  }
 
   const bounds = { top: 0, bottom: 820 }
   const channel = createChannel()

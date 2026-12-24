@@ -11,12 +11,12 @@ const GAME_STATE = Object.freeze({
 const CONFIG = Object.freeze({
   gravity: 1450,
   flapVelocity: -430,
-  obstacleSpeed: 150,
+  obstacleSpeed: 140,
   maximumObstacleSpeed: 260,
   obstacleSpacing: 250,
   obstacleWidth: 48,
-  gapHeight: 180,
-  minimumGapHeight: 160,
+  gapHeight: 218,
+  minimumGapHeight: 180,
   verticalMargin: 72,
   channelTightSpacingDelta: 18,
   channelRecoverySpacingBonus: 30,
@@ -78,7 +78,7 @@ const CONFIG = Object.freeze({
   reviveDuration: 1.55,
   leafObstacleScore: 5,
   patchObstacleScore: 10,
-  flagObstacleScore: 20,
+  flagObstacleScore: 30,
   maxDeltaSeconds: 0.034
 })
 

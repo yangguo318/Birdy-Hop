@@ -183,6 +183,7 @@ function createChannelPickups(previousObstacle, nextObstacle, bounds, config, ra
       if (type === PICKUP_TYPE.GOLDEN_EGG && lives >= (config.initialLives || 3)) return false
       return currentScore >= getItemUnlockScore(type, config)
     })
+    if (lives === 1) eligibleTypes.push(PICKUP_TYPE.GOLDEN_EGG)
     if (eligibleTypes.length) {
       const typeIndex = eligibleTypes.length === 1 ? 0 : Math.floor(roll() * eligibleTypes.length)
       const pickup = createItemPickup(eligibleTypes[typeIndex], previousObstacle, nextObstacle, bounds, config)

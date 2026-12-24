@@ -287,8 +287,8 @@ test('obstacle decoration variants unlock without changing geometry', () => {
   assert.equal(selectObstacleStyle(5, 0.1, config), 'leafy')
   assert.equal(selectObstacleStyle(5, 0.9, config), 'classic')
   assert.equal(selectObstacleStyle(10, 0.3, config), 'patched')
-  assert.equal(selectObstacleStyle(20, 0.44, config), 'flagged')
-  assert.equal(selectObstacleStyle(19, 0.44, config), 'classic')
+  assert.equal(selectObstacleStyle(30, 0.44, config), 'flagged')
+  assert.equal(selectObstacleStyle(29, 0.44, config), 'classic')
 
   const first = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
   const second = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
@@ -299,25 +299,18 @@ test('obstacle decoration variants unlock without changing geometry', () => {
 })
 
 test('difficulty increases through score stages and stays inside hard caps', () => {
-  const expectedStages = [
-    { score: 0, speed: 150, gapHeight: 180, obstacleSpacing: 250, maxGapShift: 70, largeShiftChance: 0, flagChance: 0 },
-    { score: 5, speed: 155, gapHeight: 178, obstacleSpacing: 250, maxGapShift: 85, largeShiftChance: 0.05, flagChance: 0 },
-    { score: 10, speed: 165, gapHeight: 174, obstacleSpacing: 250, maxGapShift: 100, largeShiftChance: 0.12, flagChance: 0 },
-    { score: 20, speed: 175, gapHeight: 170, obstacleSpacing: 250, maxGapShift: 115, largeShiftChance: 0.2, flagChance: 0.05 },
-    { score: 30, speed: 185, gapHeight: 166, obstacleSpacing: 250, maxGapShift: 130, largeShiftChance: 0.28, flagChance: 0.08 },
-    { score: 40, speed: 195, gapHeight: 162, obstacleSpacing: 250, maxGapShift: 145, largeShiftChance: 0.36, flagChance: 0.12 },
-    { score: 50, speed: 200, gapHeight: 160, obstacleSpacing: 250, maxGapShift: 155, largeShiftChance: 0.42, flagChance: 0.15 }
+  const checkpoints = [
+    // Score, speed, opening, largest shift, monster interval.
+    [0,140,218,50,0], [30,149,210,65,0], [60,158,202,80,9],
+    [90,167,192,95,8], [120,176,180,110,6], [150,185,180,110,5]
   ]
-
-  expectedStages.forEach((expected) => {
-    const difficulty = getDifficulty(expected.score, CONFIG)
-    Object.entries(expected).forEach(([key, value]) => {
-      if (key !== 'score') assert.equal(difficulty[key], value)
-    })
-  })
+  for (const [score,speed,height,shift,interval] of checkpoints) {
+    const d=getDifficulty(score,CONFIG)
+    assert.deepEqual([d.speed,d.gapHeight,d.maxGapShift,d.monsterInterval],[speed,height,shift,interval])
+  }
 
   let previous = getDifficulty(0, CONFIG)
-  for (let score = 1; score <= 100; score += 1) {
+  for (let score = 1; score <= 149; score += 1) {
     const current = getDifficulty(score, CONFIG)
     assert.ok(current.speed >= previous.speed)
     assert.ok(current.gapHeight <= previous.gapHeight)
@@ -327,8 +320,8 @@ test('difficulty increases through score stages and stays inside hard caps', () 
     assert.ok(current.flagChance >= previous.flagChance)
     previous = current
   }
-  assert.ok(previous.speed > 205 && previous.speed < 212)
-  assert.equal(previous.gapHeight, 160)
+  assert.ok(previous.speed > 184 && previous.speed < 185)
+  assert.equal(previous.gapHeight, 180)
   assert.equal(previous.obstacleSpacing, 250)
 })
 
@@ -373,7 +366,7 @@ test('vertical challenge gaps grow with score, reverse at bounds and never repea
   const challengeValues = [0, 1, 0]
   const challenge = createObstacle(500, bounds, CONFIG, () => challengeValues.shift(), previous, 50)
   assert.equal(challenge.verticalChallenge, true)
-  assert.equal(challenge.gapShift, 155)
+  assert.equal(challenge.gapShift, 65)
   assert.equal(challenge.gapDirection, -1)
   assert.notEqual(selectObstacleStyle(50, 0.45, CONFIG, { allowFlag: false }), 'flagged')
 
@@ -406,7 +399,11 @@ test('channel patterns add readable routes and reserve a recovery channel after 
   assert.equal(recovery.forbidFlag, true)
   assert.equal(recovery.forbidTrap, true)
 
-  const start = createChannelPlan({ gapY: 410, channelPlan: null }, difficulty, CONFIG, () => 0, 40)
+  const pattern = score => createChannelPlan({gapY:410},getDifficulty(score,CONFIG),CONFIG,()=>0,score)
+  assert.equal(pattern(44).kind, CHANNEL_PATTERN.RAMP_START)
+  assert.equal(pattern(45).kind, CHANNEL_PATTERN.S_START)
+  assert.equal(pattern(59).kind, CHANNEL_PATTERN.S_START)
+  const start = pattern(60)
   assert.equal(start.kind, CHANNEL_PATTERN.CADENCE)
   assert.equal(start.spacing, 232)
   assert.equal(start.gapHeightBonus, 10)

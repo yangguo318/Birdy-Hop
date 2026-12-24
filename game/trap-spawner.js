@@ -4,11 +4,12 @@ const { TRAP_DEFINITIONS } = require('./trap-config')
 const { getElectricGateBypass } = require('./obstacle-geometry')
 
 function getTrapChannelChance(score) {
-  if (score < 8) return 0
-  if (score < 12) return 0.08
-  if (score < 18) return 0.12
-  if (score < 30) return 0.16
-  return 0.2
+  if (score < TRAP_DEFINITIONS['spike-piston'].minimumScore) return 0
+  if (score < 30) return 0.04
+  if (score < 60) return 0.07
+  if (score < 90) return 0.1
+  if (score < 120) return 0.12
+  return 0.14
 }
 
 function getTrapType(score, random) {

@@ -79,6 +79,7 @@ class GameEngine {
     this.resumeState = null
     this.transitionRemaining = 0
     this.spaceStart = 0
+    this.resetRelief()
     resetMonsters(this)
     this.meteorGates = []
     this.reviveMeteorGate = null
@@ -101,6 +102,12 @@ class GameEngine {
     this.lives = this.config.initialLives || 3
     this.traps = []
     this.resetRound()
+  }
+
+  resetRelief() {
+    this.lastDamageTime = -Infinity
+    this.reliefUntil = 0
+    this.earlyStruggle = false
   }
 
   resetRound() {
@@ -315,7 +322,9 @@ class GameEngine {
       this.bounds,
       this.config,
       this.random,
-      this.score
+      this.score,
+      this.elapsedSeconds < this.reliefUntil,
+      this.lives === 1 ? (this.earlyStruggle ? 54 : 20) : 0
     )
     advanceTraps(this.traps, distance, delta)
     spawnedObstacles.forEach((obstacle) => {
@@ -343,6 +352,7 @@ class GameEngine {
     this.shieldedRock = null
     this.lastPickup = null
     this.spaceStart = this.elapsedSeconds
+    this.resetRelief()
     this.obstacles = []
     this.pickups = []
     this.traps = []
@@ -487,6 +497,10 @@ class GameEngine {
 
       const cause = collision.gate ? worlds[this.level].hazard : collision.trapType || collision.type
       this.lives = Math.max(0, this.lives - 1)
+      // Use active flight time so pausing and hatching do not consume relief.
+      if (this.elapsedSeconds - this.lastDamageTime <= 10) this.reliefUntil = this.elapsedSeconds + 3
+      if (this.level === 'cloud' && this.score < 60 && this.lives === 1) this.earlyStruggle = true
+      this.lastDamageTime = this.elapsedSeconds
       this.lastHit = { ...this.bird }
       this.onDamage({ cause, lives: this.lives, score: this.runScore, level: this.level })
       if (this.lives > 0) {

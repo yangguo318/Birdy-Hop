@@ -17,20 +17,26 @@ function safeCorridor(gate, bounds, radius) {
   return gate.meteors.every(rock => Math.abs(rock.y - centerY) - rock.radius >= height / 2 - 0.001)
 }
 
-function createGate(previous, x, score, bounds, birdRadius, random, level = 'space') {
+function createGate(previous, x, score, bounds, birdRadius, random, level = 'space', relief = false) {
   const index = previous ? previous.index + 1 : 1
-  const tier = score < 175 || index <= 2 ? 0 : score < 220 ? 1 : 2
+  const progress = score - SPACE.threshold
   const advanced = level !== 'space'
-  const height = Math.max((advanced ? [190, 172, SPACE.minHeight] : [204, 180, SPACE.minHeight])[tier], 2 * birdRadius + 132)
+  const finish = level !== 'ice' && progress >= 145
+  const tier = progress < 30 || index <= 2 ? 0 : progress < 60 ? 1 : 2
+  const rest = finish || relief
+  const heights = advanced ? [190, 172, SPACE.minHeight] : [204, 180, SPACE.minHeight]
+  const height = Math.max(heights[tier], rest ? 188 : 0, 2 * birdRadius + 132)
   const middle = (bounds.top + bounds.bottom) / 2
   const last = previous ? previous.corridor.centerY : middle
   const margin = Math.min((bounds.bottom - bounds.top) / 2, height / 2 + 110)
-  const recovery = index % (advanced ? 6 : 4) === 0 || index === 1
-  let shift = recovery ? 0 : Math.round((2 * random() - 1) * [40, 62, SPACE.maxShift][tier])
-  if (advanced && !recovery && tier > 0) {
+  const recovery = rest || index % (advanced ? 6 : 4) === 0 || index === 1
+  const lateLimit = progress < 90 ? 72 : progress < 120 ? 78 : SPACE.maxShift
+  const shiftLimit = [40, 62, lateLimit][tier]
+  let shift = recovery ? 0 : Math.round((2 * random() - 1) * shiftLimit)
+  if (!recovery && tier > 0) {
     // Avoid a flat late game, but respect the same maximum vertical step.
-    const minShift = level === 'ice' ? 48 : level === 'lava' ? 38 : 24
-    shift = (shift < 0 ? -1 : 1) * Math.min(SPACE.maxShift, minShift + Math.floor(Math.abs(shift)*0.72))
+    const minShift = {space:16, ocean:30, lava:46, ice:56}[level]
+    shift = (shift < 0 ? -1 : 1) * Math.min(shiftLimit, minShift + Math.floor(Math.abs(shift)*0.72))
   }
   if (previous && previous.streak >= 2 && Math.sign(shift) === previous.direction) shift *= -1
   const centerY = Math.max(bounds.top + margin, Math.min(bounds.bottom - margin, last + shift))
@@ -47,7 +53,7 @@ function createGate(previous, x, score, bounds, birdRadius, random, level = 'spa
     }
   }
   const gate = {
-    index, scoreX: x, scored: false, corridor: { centerY, height }, meteors, direction,
+    index, rest, scoreX: x, scored: false, corridor: { centerY, height }, meteors, direction,
     streak: direction && previous && previous.direction === direction ? previous.streak + 1 : 1
   }
   if (!safeCorridor(gate, bounds, birdRadius)) throw new Error('Invalid meteor corridor')
@@ -94,10 +100,10 @@ function advanceGates(engine, distance) {
   while (gates.length && clearedGate(gates[0], -12)) gates.shift()
   let previous = gates[gates.length - 1]
   while (!previous || previous.scoreX < engine.width + SPACE.spacing) {
-    const spacing = { ocean:258, lava:248, ice:242 }[engine.level] || SPACE.spacing
+    const spacing = { ocean:258, lava:244, ice:242 }[engine.level] || SPACE.spacing
     const x = previous ? previous.scoreX + spacing : Math.max(325, engine.width * 0.93)
     const localScore = engine.score - (worlds[engine.level] || worlds.space).mark + SPACE.threshold
-    const gate = createGate(previous, x, localScore, engine.bounds, engine.config.birdRadius, engine.random, engine.level)
+    const gate = createGate(previous, x, localScore, engine.bounds, engine.config.birdRadius, engine.random, engine.level, engine.elapsedSeconds < engine.reliefUntil)
     moveHazards(gate, engine.level || 'space', engine.elapsedSeconds)
     gates.push(gate)
     engine.pickups.push(...gateRewards(gate, engine.lives, engine.bounds, engine.config, engine.random))
