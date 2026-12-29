@@ -32,8 +32,8 @@ function approachHeight(path,t) {
   return a+(b-a)*smooth((t-start)/(end-start))
 }
 
-// Anchor the flight to the scrolling gap. Stay exactly on the original
-// attack line while contact is possible, even if the bird has shrunk.
+// The attack line is fixed at spawn. Do not chase a late dodge, or change
+// the dive when a shrink pickup changes the bird's hitbox.
 function position(m,engine,distance) {
   const anchor=m.x-m.drift-distance
   const dx=anchor-engine.bird.x
@@ -57,12 +57,12 @@ function position(m,engine,distance) {
   }
   const x=anchor+drift
   const bob=4*(1+Math.sin(engine.elapsedSeconds*4+m.phase))
-  const y=m.laneY+m.side*(m.offset+m.travel*height+bob)
+  const y=m.laneY+m.side*(m.offset+(m.travel+bob)*height)
   m.bank=distance>0 ? 0.18*Math.atan2(m.y-y,m.x-x) : 0
   m.drift=drift
   m.x=x
   m.y=y
-  m.warning=x-engine.bird.x>105
+  m.warning=x-engine.bird.x>60
 }
 
 function tryMonster(engine,previous,next,pickups=[]) {
@@ -71,7 +71,7 @@ function tryMonster(engine,previous,next,pickups=[]) {
     engine.monsterWait--
     return
   }
-  const {monsterInterval,monsterClearance}=getDifficulty(engine.score,engine.config)
+  const {monsterInterval,monsterOffset:offset}=getDifficulty(engine.score,engine.config)
   if (!monsterInterval) return
   const cloud=engine.level==='cloud'
   if (cloud) {
@@ -90,22 +90,29 @@ function tryMonster(engine,previous,next,pickups=[]) {
   if (Math.abs(from-to)>82 || right-left<180) return
   const x=(left+right)/2, laneY=(from+to)/2, radius=17
   if (x<engine.width+32) return
-  // A player who has already lined up with either opening still has room
-  // to correct. Steep bends must not turn into blind hits at the midpoint.
-  const clearance=Math.max(monsterClearance,Math.abs(to-from)/2+28)
-  const offset=clearance+engine.config.birdRadius+radius
-  // Derive the attack side from the generated route. No extra random draws:
-  // a seed keeps its pickups and obstacles when encounters are tuned.
+  // On bends, leave the side of the next opening free. On level sections
+  // vary the side without drawing from the obstacle/pickup RNG.
   const pattern=Math.round(from*13+to*19)+(next.index || 0)
-  let side=pattern%2===0?-1:1
+  let side=Math.abs(to-from)>24 ? Math.sign(from-to) : (pattern%2===0?-1:1)
   const top=Math.max(152,engine.bounds.top+radius+14)
   const bottom=engine.bounds.bottom-radius-14
   const room=d=>(d<0 ? laneY-top : bottom-laneY)-offset
-  if (room(side)<44) side=-side
+  if (room(side)<44 && Math.abs(to-from)<=24) side=-side
   if (room(side)<44) return
   // Reserve eight pixels for the independent wing beat at every height.
-  const travel=Math.min(96,room(side)-8)
-  const monster={level:engine.level,x,laneY,side,radius,offset,travel,drift:0,phase:pattern%31/5,spent:false}
+  const travel=Math.min(110,room(side)-8)
+  const dodgeY=laneY-side*44
+  if (dodgeY<top || dodgeY>bottom) return
+  const monster={level:engine.level,x,laneY,dodgeY,exitY:to,side,radius,offset,travel,drift:0,phase:pattern%31/5,spent:false}
+  // Route coins around the intercept, never through the enemy.
+  if (cloud && pickups.length) {
+    monster.coinRoute=true
+    for (const coin of pickups) {
+      const t=(coin.x-left)/(right-left)
+      const center=from+(to-from)*t
+      coin.y=center+(dodgeY-laneY)*Math.sin(Math.PI*t)
+    }
+  }
   monster.intro=!engine.introducedMonster
   engine.introducedMonster=true
   position(monster,engine,0)

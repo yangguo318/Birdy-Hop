@@ -19,12 +19,19 @@ function seeded(seed) {
 
 // Only control input is tap(). Track the next opening, with a reaction delay
 // and a small, reproducible aiming error independent of the world RNG.
-function pilot(engine, error) {
+function pilot(engine, error, dodge = true) {
   const { bird, obstacles, meteorGates, activeEffects, config } = engine
   const target = obstacles.find(p => p.x + p.width > bird.x - bird.radius) ||
     meteorGates.find(g => g.scoreX > bird.x - 44)
   if (!target) return
-  const center = target.corridor ? target.corridor.centerY : target.gapY
+  let center = target.corridor ? target.corridor.centerY : target.gapY
+  // React to the visible arrow from half a gate away. Leave a little more
+  // space when descending, since a tap can only correct in one direction.
+  if (dodge) {
+    const enemy = engine.monsters.find(m => !m.spent && m.x <= engine.width &&
+      m.x - bird.x <= 135 && m.x - bird.x >= -18)
+    if (enemy) center = enemy.dodgeY + (enemy.side < 0 ? 23 : -13)
+  }
   const gravity = config.gravity * getGravityMultiplier(activeEffects, config)
   const rise = engine.getFlapVelocity() ** 2 / (2 * gravity)
   if (bird.velocityY >= 0 && bird.y + bird.velocityY * 0.04 > center + rise * 0.48 + error) engine.tap()
@@ -121,15 +128,19 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
 
 // Compare each checkpoint with the same lives, no inherited power-ups and
 // identical control errors. Ice has no exit, so use 150 earned points there too.
-function benchmarkRoutes(seed = 20261219, count = 200, profile = 'regular') {
+function benchmarkRoutes(seed = 20261219, count = 200, profile = 'regular', dodge = true) {
   const { interval, miss, jitter } = PROFILES[profile]
   const results = stages.map(({ id, mark }) => {
-    let passed = 0
+    let passed = 0, seen = 0, hits = 0, score = 0
+    const visible = new WeakSet()
     const deaths = {}
     const engine = new GameEngine({
       routeMark: mark,
       random: seeded(seed),
-      onDamage: ({ lives, cause }) => { if (!lives) increment(deaths, cause) }
+      onDamage: ({ lives, cause }) => {
+        if (cause === 'monster') hits++
+        if (!lives) increment(deaths, cause)
+      }
     })
     for (let round = 0; round < count; round++) {
       const controls = seeded((seed + round) ^ 0xb1d57)
@@ -139,15 +150,23 @@ function benchmarkRoutes(seed = 20261219, count = 200, profile = 'regular') {
       for (let tick = 0; engine.state !== GAME_STATE.GAME_OVER && engine.runScore < 150; tick++) {
         assert.ok(tick < 60 * 600, id + ' benchmark timeout')
         if (engine.state === GAME_STATE.PLAYING && tick % interval === 0 && controls() > miss) {
-          pilot(engine, (controls() - 0.5) * jitter)
+          pilot(engine, (controls() - 0.5) * jitter, dodge)
         }
         engine.update(1 / 60)
+        for (const m of engine.monsters) {
+          if (m.x <= engine.width && !visible.has(m)) {
+            visible.add(m)
+            seen++
+          }
+        }
       }
+      score += engine.runScore
       if (engine.runScore >= 150) passed++
     }
-    return { id, passed, percentage: +(100 * passed / count).toFixed(1), deaths }
+    return { id, passed, percentage: +(100 * passed / count).toFixed(1),
+      meanScore: +(score / count).toFixed(2), seen, hits, deaths }
   })
-  return { seed, count, profile, results }
+  return { seed, count, profile, dodge, results }
 }
 
 function simulate() {
@@ -162,10 +181,10 @@ function simulate() {
 }
 
 if (require.main === module && process.argv.includes('--routes')) {
-  const reports = [benchmarkRoutes(), benchmarkRoutes(20271219)]
+  const reports = [benchmarkRoutes(), benchmarkRoutes(20271219), benchmarkRoutes(20261219, 200, 'regular', false)]
   for (const report of reports) {
-    console.log(report.seed, report.profile, report.count)
-    console.table(report.results.map(({ id, passed, percentage }) => ({ id, passed, percentage })))
+    console.log(report.seed, report.profile, report.count, report.dodge ? 'dodge' : 'follow openings only')
+    console.table(report.results.map(({ deaths, ...stats }) => stats))
   }
   fs.mkdirSync('output/review', { recursive: true })
   fs.writeFileSync('output/review/balance-routes.json', JSON.stringify(reports, null, 2) + '\n')

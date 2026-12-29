@@ -301,8 +301,8 @@ test('obstacle decoration variants unlock without changing geometry', () => {
 test('difficulty increases through score stages and stays inside hard caps', () => {
   const checkpoints = [
     // Score, speed, opening, largest shift, monster interval.
-    [0,140,218,50,0], [30,149,210,65,0], [60,158,202,80,9],
-    [90,167,192,95,8], [120,176,180,110,6], [150,185,180,110,5]
+    [0,140,218,50,0], [30,149,210,65,0], [60,158,202,80,16],
+    [90,167,192,95,15], [120,176,180,110,14], [150,185,180,110,12]
   ]
   for (const [score,speed,height,shift,interval] of checkpoints) {
     const d=getDifficulty(score,CONFIG)

@@ -6,16 +6,17 @@ const lateGeometry = { gapHeight: 180, maxGapShift: 110, largeShiftChance: 0.28,
 const DIFFICULTY_STAGES = Object.freeze([
   { score: 0, speed: 140, gapHeight: 218, maxGapShift: 50, largeShiftChance: 0, flagChance: 0 },
   { score: 30, speed: 149, gapHeight: 210, maxGapShift: 65, largeShiftChance: 0.06, flagChance: 0.03 },
-  { score: 60, speed: 158, gapHeight: 202, maxGapShift: 80, largeShiftChance: 0.12, flagChance: 0.04, interval: 9, clearance: 66 },
-  { score: 90, speed: 167, gapHeight: 192, maxGapShift: 95, largeShiftChance: 0.2, flagChance: 0.06, interval: 8, clearance: 63 },
-  { score: 120, speed: 176, interval: 6, clearance: 60 },
-  { score: 150, speed: 185, interval: 5, clearance: 55 },
-  { score: 300, speed: 220, interval: 4, clearance: 51 },
-  { score: 450, speed: 228, interval: 3, clearance: 48 },
-  { score: 600, speed: 235, interval: 3, clearance: 44 },
-  { score: 690, speed: 242, interval: 2, clearance: 43 },
-  { score: 750, speed: 246, interval: 2, clearance: 42 },
-  { score: 900, speed: 260, interval: 2, clearance: 38 }
+  // Attack offset measures the two centres, not the space between hitboxes.
+  { score: 60, speed: 158, gapHeight: 202, maxGapShift: 80, largeShiftChance: 0.12, flagChance: 0.04, interval: 16, offset: 28 },
+  { score: 90, speed: 167, gapHeight: 192, maxGapShift: 95, largeShiftChance: 0.2, flagChance: 0.06, interval: 15, offset: 27 },
+  { score: 120, speed: 176, interval: 14, offset: 26 },
+  { score: 150, speed: 185, interval: 12, offset: 25 },
+  { score: 300, speed: 220, interval: 10, offset: 24 },
+  { score: 450, speed: 228, interval: 9, offset: 23 },
+  { score: 600, speed: 235, interval: 8, offset: 21 },
+  { score: 690, speed: 242, interval: 7, offset: 19 },
+  { score: 750, speed: 246, interval: 6, offset: 17 },
+  { score: 900, speed: 260, interval: 5, offset: 14 }
 ].map(stage => Object.freeze({ ...lateGeometry, ...stage })))
 const lastStage = DIFFICULTY_STAGES[DIFFICULTY_STAGES.length - 1]
 
@@ -39,7 +40,7 @@ function getDifficulty(score, config) {
   return {
     stageScore: stage.score,
     monsterInterval: stage.interval || 0,
-    monsterClearance: stage.clearance || 0,
+    monsterOffset: stage.offset || 0,
     speed: Math.min(maximumSpeed, baseSpeed + speed - DIFFICULTY_STAGES[0].speed),
     gapHeight: Math.max(minimumGapHeight, baseGapHeight - (DIFFICULTY_STAGES[0].gapHeight - stage.gapHeight)),
     obstacleSpacing: baseSpacing,

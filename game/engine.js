@@ -513,7 +513,7 @@ class GameEngine {
           : null)
         const bypass = collision.obstacle && collision.obstacle.electricGateBypass
         // Offset the automatic upward flap that follows the hatch.
-        if (collision.monster) this.bird.y = collision.monster.laneY + 24
+        if (collision.monster) this.bird.y = collision.monster.exitY + 24
         else if (collision.gate) this.bird.y = collision.gate.corridor.centerY
         else if (bypass) this.bird.y = bypass.y + bypass.height / 2
         else if (collision.obstacle) this.bird.y = collision.obstacle.gapY

@@ -16,6 +16,7 @@ const { sky } = require('../game/scenery')
 const { ink, label, box } = require('../game/ui-kit')
 const Game = require('../game/engine')
 const clipSeconds=3
+const seeds=[2,11,14,4,1]
 
 // Replay the same uncut takes side by side at their original speed.
 function preview() {
@@ -27,6 +28,42 @@ function preview() {
     '[a]palettegen[p]','[b][p]paletteuse=dither=bayer:bayer_scale=4'].join(';')
   execFileSync('ffmpeg',['-v','error','-y','-i','output/review/monsters.mp4',
     '-filter_complex',filter,'-loop','0','output/review/monster-flight.gif'])
+}
+
+// Same opening, same cadence, different tap decisions at the first warning.
+function compareDodge(renderer,canvas,width,height) {
+  const pair=createCanvas(width*2,height+36)
+  const c=pair.getContext('2d')
+  const games=[false,true].map(dodge=>{
+    const game=new Game({random:seeded(seeds[0])})
+    game.setViewport(width,0,height)
+    game.start()
+    c.fillStyle=dodge?'#147269':'#9f3841'
+    c.fillRect(dodge?width:0,0,width,36)
+    label(c,dodge?'按箭头绕行':'只瞄准下一个洞口',width*(dodge?1.5:0.5),18,16,'white')
+    return game
+  })
+  const frames=[]
+  let start
+  for (let frame=0;frame<10800;frame++) {
+    for (const [i,game] of games.entries()) {
+      if (frame%4===0) pilot(game,0,i===1)
+      game.update(1/60)
+    }
+    const first=games[1].monsters[0]
+    if (start===undefined && first && first.x<=width+40) start=frame
+    if (start===undefined || (frame-start)%4) continue
+    if (frame-start>=clipSeconds*60) break
+    for (const [i,game] of games.entries()) {
+      renderer.render(game,{selectedSkin:'classic',soundEnabled:false})
+      c.drawImage(canvas,i*width,36,width,height)
+    }
+    frames.push(Buffer.from(pair.data()))
+  }
+  assert.deepEqual(games.map(g=>g.lives),[2,3])
+  execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',pair.width+'x'+pair.height,
+    '-r','15','-i','pipe:0','-filter_complex','split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
+    '-loop','0','output/review/monster-dodge.gif'],{input:Buffer.concat(frames)})
 }
 
 // Compare the original vector fallback and the shipped sprites at the
@@ -58,6 +95,7 @@ async function capture() {
   const width=320, height=568
   const {renderer}=await renderDevice(width,height,20,103)
   const sheet=createCanvas(5*width,height)
+  const intercept=createCanvas(5*width,height)
   const canvas=createCanvas(width*2,height*2)
   const c=canvas.getContext('2d')
   c.scale(2,2)
@@ -73,11 +111,11 @@ async function capture() {
   const done=movie && once(movie,'close')
   try {
     for (const [i,{id}] of stages.entries()) {
-      const engine=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
+      const engine=new Game({routeMark:600,random:seeded(seeds[i])})
       engine.setViewport(width,0,height)
       assert.ok(engine.startRoute(id))
       const selectedSkin=['classic','sunset','sailor','bolt','snow'][i]
-      let start, monster, captured=false
+      let start, monster, captured=false, passed=false
       for(let frame=0;frame<10800;frame++) {
         if (frame%4===0) pilot(engine,0)
         engine.update(1/60)
@@ -92,18 +130,25 @@ async function capture() {
           sheet.getContext('2d').drawImage(canvas,width*i,0,width,height)
           captured=true
         }
+        if (!passed && monster.x<=engine.bird.x+4) {
+          assert.ok(Math.abs(monster.x-engine.bird.x)<=5 && !monster.spent)
+          intercept.getContext('2d').drawImage(canvas,width*i,0,width,height)
+          passed=true
+        }
         if (movie && !movie.stdin.write(canvas.data())) await once(movie.stdin,'drain')
       }
-      assert.ok(captured && !monster.spent && monster.x<-48 && !engine.monsters.includes(monster),id)
+      assert.ok(captured && passed && !monster.spent && monster.x<-48 && !engine.monsters.includes(monster),id)
       assert.equal(engine.lives,3,id)
     }
     fs.writeFileSync('output/review/monsters.png',sheet.toBuffer('image/png'))
+    fs.writeFileSync('output/review/monster-intercept.png',intercept.toBuffer('image/png'))
   } finally {
     if (movie) movie.stdin.end()
   }
   if (movie) {
     assert.equal((await done)[0],0)
     preview()
+    compareDodge(renderer,canvas,width,height)
   }
 }
 capture().catch(error=>{console.error(error);process.exitCode=1})

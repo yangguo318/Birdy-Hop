@@ -9,8 +9,9 @@ const { getDifficulty } = require('../game/difficulty')
 const { advanceGates } = require('../game/space')
 const { advancePickups } = require('../game/pickups')
 const { tryMonster, advanceMonsters, monsterCollision } = require('../game/monsters')
-const { seeded, pilot } = require('../tools/balance')
+const { seeded, pilot, benchmarkRoutes } = require('../tools/balance')
 const tick=1/60
+const encounterSeeds=[2,11,14,4,1]
 
 function flying(score=60) {
   const e=new Game({random:seeded(73)})
@@ -70,16 +71,34 @@ test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldow
   assert.equal(channel(e,{},{channelPlan:{forceCoins:true}}),undefined)
   assert.equal(channel(e,{},{x:620}),undefined)
   assert.equal(channel(e,{},{},[{type:'portal'}]),undefined)
-  const m=channel(e,{},{},[{type:'coin'}])
+  const coin={type:'coin',x:649}
+  const m=channel(e,{},{},[coin])
+  assert.equal(coin.y,m.dodgeY)
   assert.ok(m.x>e.width && m.warning && m.intro)
-  for(let i=0;i<8;i++) channel(e)
+  for(let i=1;i<getDifficulty(60).monsterInterval;i++) channel(e)
   assert.equal(e.monsters.length,1)
   channel(e)
   assert.equal(e.monsters.length,2)
   assert.equal(e.monsters[1].intro,false)
 })
 
-test('four screen sizes keep monsters on one side, clear of the HUD, route and gate edges',()=>{
+test('on bends the arrow and coin trail lead past the attack toward the next opening',()=>{
+  for (const shift of [-82,82]) {
+    const e=flying()
+    const coins=[586,617.5,649,680.5,712].map(x=>({type:'coin',x}))
+    const m=channel(e,{},{gapY:400+shift},coins)
+    assert.equal(m.side,-Math.sign(shift))
+    assert.equal(m.exitY,400+shift)
+    assert.equal(coins[2].y,m.dodgeY)
+    for (const coin of coins) {
+      const center=400+shift*(coin.x-548)/202
+      assert.ok((coin.y-center)*m.side<0)
+      assert.ok(Math.hypot(coin.x-m.x,coin.y-(m.laneY+m.side*m.offset))>e.bird.radius+m.radius)
+    }
+  }
+})
+
+test('on four screens each monster blocks the flight line, leaves the marked escape clear and avoids gate edges',()=>{
   for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]) {
     for(const {id,mark} of stages) {
       const e=new Game({routeMark:mark,random:seeded(w+mark)})
@@ -88,7 +107,7 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
       e.score=mark+(id==='ice'?330:110)
       const tracks=new Map()
       let completed=0
-      for(let frame=0;frame<3600;frame++) {
+      for(let frame=0;frame<7200;frame++) {
         const distance=e.getSpeed()*tick
         e.elapsedSeconds+=tick
         advancePickups(e.pickups,distance,tick,e.config)
@@ -108,7 +127,8 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
           }
           assert.ok(m.y>=152 && m.y+m.radius<h)
           assert.ok((m.y-m.laneY)*m.side>=m.offset-0.001)
-          assert.ok(m.offset-m.radius-e.bird.radius>=38)
+          assert.ok(m.offset<m.radius+e.bird.radius)
+          assert.ok(m.dodgeY>=152 && m.dodgeY+e.bird.radius<h)
           for(const p of e.obstacles) assert.ok(p.x>m.x+32 || p.x+p.width<m.x-32)
           for(const gate of e.meteorGates) {
             for(const r of gate.meteors) assert.ok(Math.abs(r.x-m.x)>r.radius+m.radius)
@@ -116,13 +136,19 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
           // A second encounter can be queued off screen at high scores.
           // Follow only the corridor currently crossing the bird's x position.
           if (Math.abs(m.x-e.bird.x)<=e.bird.radius+m.radius) {
-            e.bird.y=m.laneY
+            e.bird.y=m.dodgeY
             assert.equal(monsterCollision(e),null)
+            if (Math.abs(m.x-e.bird.x)<=8) {
+              e.bird.y=m.laneY
+              assert.equal(monsterCollision(e).monster,m)
+              tracks.get(m).intercepted=true
+            }
           }
         }
       }
       for (const [m,track] of tracks) {
         if (e.monsters.includes(m)) continue
+        assert.ok(track.intercepted,id+' '+w+' missed the flight line')
         assert.ok(m.x < -48 && track.travel>m.travel*1.5,id+' '+w+' stopped mid-flight')
         completed++
       }
@@ -133,7 +159,7 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
 
 test('each first encounter moves from entry through the dive and pulls away before leaving the screen',()=>{
   for (const [i,{id}] of stages.entries()) {
-    const e=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
+    const e=new Game({routeMark:600,random:seeded(encounterSeeds[i])})
     e.setViewport(390,0,844)
     e.startRoute(id)
     let m, last
@@ -160,8 +186,7 @@ test('each first encounter moves from entry through the dive and pulls away befo
       if (Math.abs(dx)<=33) {
         passed=true
         assert.equal(m.drift,0)
-        const bob=4*(1+Math.sin(e.elapsedSeconds*4+m.phase))
-        assert.equal(m.y,m.laneY+m.side*(m.offset+bob))
+        assert.equal(m.y,m.laneY+m.side*m.offset)
       }
       last={x:m.x,y:m.y}
     }
@@ -192,10 +217,10 @@ test('approach follows distance in slow motion and stays still on pause',()=>{
       advanceMonsters(e,e.getSpeed()*tick)
     }
   }
-  const removeBob=(m,e)=>m.y-m.side*4*(1+Math.sin(e.elapsedSeconds*4+m.phase))
+  const height=(m,e)=>((m.y-m.laneY)*m.side-m.offset)/(m.travel+4*(1+Math.sin(e.elapsedSeconds*4+m.phase)))
   assert.ok(a.x>fast.bird.x+33 && a.x<fast.width)
   assert.ok(Math.abs(a.x-b.x)<1e-8)
-  assert.ok(Math.abs(removeBob(a,fast)-removeBob(b,slow))<1e-8)
+  assert.ok(Math.abs(height(a,fast)-height(b,slow))<1e-8)
   slow.pause()
   const frozen={...b}
   for (let i=0;i<60;i++) slow.update(tick)
@@ -280,15 +305,21 @@ test('a lethal monster settles the run once',()=>{
   assert.equal(e.settleRunCoins().addedCoins,0)
 })
 
-test('all five first encounters can be dodged using taps alone with a visible warning',()=>{
+test('all five first encounters hit a gate-following bird but allow a tap-only escape after a visible warning',()=>{
   for(const [i,{id}] of stages.entries()) {
-    const e=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
+    const e=new Game({routeMark:600,random:seeded(encounterSeeds[i])})
+    const damage=[]
+    const control=new Game({routeMark:600,random:seeded(encounterSeeds[i]),onDamage:ev=>damage.push(ev.cause)})
+    control.setViewport(320,0,568)
+    assert.ok(control.startRoute(id))
     e.setViewport(320,0,568)
     assert.ok(e.startRoute(id))
     let warning=0, first
     for(let frame=0;frame<10800;frame++) {
       if(frame%4===0) pilot(e,0)
+      if(frame%4===0) pilot(control,0,false)
       e.update(tick)
+      control.update(tick)
       if (!first) first=e.monsters[0]
       if (!first) continue
       if (first.warning && first.x<=e.width) warning+=tick
@@ -297,5 +328,19 @@ test('all five first encounters can be dodged using taps alone with a visible wa
     assert.ok(first && first.x<e.bird.x-40 && !first.spent,id)
     assert.ok(warning>0.5,id)
     assert.equal(e.lives,3,id)
+    assert.deepEqual(damage,['monster'],id)
+    assert.equal(control.bird.y,first.exitY+24,id)
+  }
+})
+
+test('over ten seeds per stage, following the arrow reduces monster damage and improves distance',()=>{
+  const direct=benchmarkRoutes(20261219,10,'regular',false)
+  const dodging=benchmarkRoutes(20261219,10,'regular',true)
+  for (const [i,a] of direct.results.entries()) {
+    const b=dodging.results[i]
+    assert.ok(a.seen>0 && b.seen>0,a.id)
+    assert.ok(a.hits/a.seen>0.2,a.id+' rarely threatens the normal path')
+    assert.ok(b.hits/b.seen<a.hits/a.seen/2,a.id+' arrow does not lead to safety')
+    assert.ok(b.meanScore>a.meanScore,a.id+' dodge does not help')
   }
 })

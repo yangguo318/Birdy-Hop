@@ -122,10 +122,12 @@ function drawMonster(c,m,t,atlas) {
   }
   c.restore()
   if (m.warning) {
-    // A yellow chevron points away from the attack and toward the clear lane.
+    // Mark the escape height even while the sprite winds up far from it.
+    // Leave the tip just short of the coin trail.
+    const distance=m.dodgeY==null ? 43 : (m.y-m.dodgeY)*m.side
     c.save()
     c.scale(1,-m.side)
-    c.translate(0,43+2*beat)
+    c.translate(0,distance-(m.coinRoute?21:0)+2*beat)
     path(c,[-10,-5,0,0,10,-5,10,1,0,7,-10,1],'#ffe553',ink,1.9)
     path(c,[-8,-3,0,1,8,-3],null,'#fffcd4',1.4)
     c.restore()
