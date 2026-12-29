@@ -40,6 +40,16 @@ function pilot(engine, error, dodge = true) {
 const countByType = defs => Object.fromEntries(Object.keys(defs).map(k => [k, 0]))
 const increment = (table, name) => { table[name] = (table[name] || 0) + 1 }
 
+function summarizeOpening(samples) {
+  if (!samples.length) return { runs: 0 }
+  function median(key) {
+    const values = samples.map(s => s[key]).sort((a, b) => a - b)
+    const mid = Math.floor(values.length / 2)
+    return (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2
+  }
+  return { runs: samples.length, medianScore: median('score'), medianSeconds: +(median('tick') / 60).toFixed(2) }
+}
+
 const PROFILES = {
   novice: { interval: 7, miss: 0.12, jitter: 44 },
   regular: { interval: 5, miss: 0.06, jitter: 28 },
@@ -52,6 +62,7 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
   const hits = {}, deaths = {}, items = countByType(ITEM_DEFINITIONS)
   const traps = countByType(TRAP_DEFINITIONS)
   const encounters = Object.fromEntries(Object.keys(reached).map(level=>[level,{seen:0,hits:0,deaths:0}]))
+  const firstTraps = [], firstMonsters = []
   const collected = countByType(ITEM_DEFINITIONS)
   const peak = { obstacles: 0, meteorGates: 0, traps: 0, pickups: 0, monsters:0 }
   let cause, revives = 0, cloudGates = 0, spaceGates = 0, coinsSeen = 0, flags = 0
@@ -90,6 +101,7 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
     cause = null
     const visited = new Set([engine.level])
     let ticks = 0
+    let sawTrap = false, sawMonster = false
     while (engine.state !== GAME_STATE.GAME_OVER && ticks < 60 * limit) {
       if (engine.state === GAME_STATE.PLAYING && ticks % interval === 0 && controls() > miss) pilot(engine, (controls() - 0.5) * jitter)
       engine.update(1 / 60)
@@ -101,8 +113,16 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
         if (p.styleVariant === 'flagged') flags++
       }
       for (const g of engine.meteorGates) if (visible(g)) spaceGates++
-      for (const enemy of engine.monsters) if (visible(enemy)) encounters[enemy.level].seen++
-      for (const trap of engine.traps) if (visible(trap)) increment(traps, trap.type)
+      for (const enemy of engine.monsters) if (visible(enemy)) {
+        encounters[enemy.level].seen++
+        if (!sawMonster && enemy.level === 'cloud') firstMonsters.push({score: engine.score, tick: ticks})
+        sawMonster = true
+      }
+      for (const trap of engine.traps) if (visible(trap)) {
+        increment(traps, trap.type)
+        if (!sawTrap) firstTraps.push({score: engine.score, tick: ticks})
+        sawTrap = true
+      }
       for (const p of engine.pickups) {
         if (!visible(p)) continue
         if (p.type === 'coin') coinsSeen++
@@ -119,6 +139,7 @@ function runSeries(seed = 20261219, count = 50, profile = 'regular', limit = 120
   const mean = key => runs.reduce((sum, run) => sum + run[key], 0) / count
   return {
     seed, count, profile, limit, reached, timedOut: runs.filter(r => !r.cause).length,
+    opening: { trap: summarizeOpening(firstTraps), monster: summarizeOpening(firstMonsters) },
     cloudGates, spaceGates, coinsSeen, flags, hits, deaths, revives,
     meanScore: mean('score'), medianScore: (scores[Math.floor(count/2)] + scores[Math.floor((count-1)/2)]) / 2,
     maxScore: scores[count - 1], meanCoins: mean('coins'), totalCoins: engine.totalCoins,

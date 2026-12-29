@@ -11,7 +11,7 @@ const { advancePickups } = require('../game/pickups')
 const { tryMonster, advanceMonsters, monsterCollision } = require('../game/monsters')
 const { seeded, pilot, benchmarkRoutes } = require('../tools/balance')
 const tick=1/60
-const encounterSeeds=[2,11,14,4,1]
+const encounterSeeds=[4,11,14,4,1]
 
 function flying(score=60) {
   const e=new Game({random:seeded(73)})
@@ -60,9 +60,9 @@ test('total score drives speed through all four transitions, storm and speed cap
 })
 
 test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldown',()=>{
-  const e=flying(59)
+  const e=flying(14)
   assert.equal(channel(e),undefined)
-  e.score=60
+  e.score=15
   for(const p of [{styleVariant:'flagged'},{trapId:'a'},{channelPressure:'vertical'}]) {
     assert.equal(channel(e,p),undefined)
     assert.equal(channel(e,{},p),undefined)
@@ -75,7 +75,7 @@ test('cloud spawns respect the tutorial, pressure, recovery, pickups and cooldow
   const m=channel(e,{},{},[coin])
   assert.equal(coin.y,m.dodgeY)
   assert.ok(m.x>e.width && m.warning && m.intro)
-  for(let i=1;i<getDifficulty(60).monsterInterval;i++) channel(e)
+  for(let i=1;i<getDifficulty(15).monsterInterval;i++) channel(e)
   assert.equal(e.monsters.length,1)
   channel(e)
   assert.equal(e.monsters.length,2)

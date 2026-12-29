@@ -22,15 +22,17 @@ function createGate(previous, x, score, bounds, birdRadius, random, level = 'spa
   const progress = score - SPACE.threshold
   const advanced = level !== 'space'
   const finish = level !== 'ice' && progress >= 145
-  const tier = progress < 30 || index <= 2 ? 0 : progress < 60 ? 1 : 2
+  // Show the denser formation before narrowing its opening.
+  const tier = progress < 10 || index <= 2 ? 0 : progress < 30 ? 1 : 2
+  const opening = progress < 20 || index <= 2 ? 0 : progress < 45 ? 1 : 2
   const rest = finish || relief
   const heights = advanced ? [190, 172, SPACE.minHeight] : [204, 180, SPACE.minHeight]
-  const height = Math.max(heights[tier], rest ? 188 : 0, 2 * birdRadius + 132)
+  const height = Math.max(heights[opening], rest ? 188 : 0, 2 * birdRadius + 132)
   const middle = (bounds.top + bounds.bottom) / 2
   const last = previous ? previous.corridor.centerY : middle
   const margin = Math.min((bounds.bottom - bounds.top) / 2, height / 2 + 110)
   const recovery = rest || index % (advanced ? 6 : 4) === 0 || index === 1
-  const lateLimit = progress < 90 ? 72 : progress < 120 ? 78 : SPACE.maxShift
+  const lateLimit = progress < 60 ? 72 : progress < 90 ? 78 : SPACE.maxShift
   const shiftLimit = [40, 62, lateLimit][tier]
   let shift = recovery ? 0 : Math.round((2 * random() - 1) * shiftLimit)
   if (!recovery && tier > 0) {

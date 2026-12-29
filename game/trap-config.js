@@ -2,7 +2,7 @@
 
 const TRAP_DEFINITIONS = Object.freeze({
   'spike-piston': Object.freeze({
-    minimumScore: 20,
+    minimumScore: 6,
     warningSeconds: 0.5,
     activeSeconds: 0.35,
     cooldownSeconds: 0.95,
@@ -12,7 +12,7 @@ const TRAP_DEFINITIONS = Object.freeze({
     safeGap: 96
   }),
   'electric-gate': Object.freeze({
-    minimumScore: 30,
+    minimumScore: 10,
     warningSeconds: 0.72,
     activeSeconds: 0.86,
     cooldownSeconds: 0.82,
@@ -26,7 +26,7 @@ const TRAP_DEFINITIONS = Object.freeze({
     safeGap: 96
   }),
   windmill: Object.freeze({
-    minimumScore: 45,
+    minimumScore: 18,
     warningSeconds: 0.56,
     activeSeconds: Infinity,
     cooldownSeconds: 0,
@@ -35,7 +35,7 @@ const TRAP_DEFINITIONS = Object.freeze({
     safeGap: 96
   }),
   'headwind-cloud': Object.freeze({
-    minimumScore: 60,
+    minimumScore: 26,
     warningSeconds: 0.65,
     activeSeconds: 1.35,
     cooldownSeconds: 1.1,
@@ -46,7 +46,7 @@ const TRAP_DEFINITIONS = Object.freeze({
     effectOnly: true
   }),
   'falling-boulder': Object.freeze({
-    minimumScore: 75,
+    minimumScore: 34,
     warningSeconds: 0.75,
     activeSeconds: 0.7,
     cooldownSeconds: 0.85,
@@ -57,7 +57,7 @@ const TRAP_DEFINITIONS = Object.freeze({
     safeGap: 108
   }),
   'pendulum-ball': Object.freeze({
-    minimumScore: 90,
+    minimumScore: 45,
     warningSeconds: 0.65,
     activeSeconds: Infinity,
     cooldownSeconds: 0,

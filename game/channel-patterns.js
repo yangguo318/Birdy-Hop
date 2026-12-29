@@ -11,11 +11,11 @@ const CHANNEL_PATTERN = Object.freeze({
 })
 
 function getPatternChance(score) {
-  if (score < 15) return 0
-  if (score < 30) return 0.14
-  if (score < 60) return 0.22
-  if (score < 90) return 0.3
-  if (score < 120) return 0.38
+  if (score < 4) return 0
+  if (score < 10) return 0.14
+  if (score < 30) return 0.22
+  if (score < 60) return 0.3
+  if (score < 90) return 0.38
   return 0.46
 }
 
@@ -89,14 +89,14 @@ function createChannelPlan(previousObstacle, difficulty, config, random, score, 
 
   const direction = roll() < 0.5 ? -1 : 1
   const kindRoll = roll()
-  if ((score || 0) >= 60 && kindRoll < 0.2) {
+  if (score >= 20 && kindRoll < 0.2) {
     return createRoutePlan(CHANNEL_PATTERN.CADENCE, difficulty, direction, {
       spacingDelta: -(config.channelTightSpacingDelta || 18),
       gapHeightBonus: config.channelTightGapBonus || 10,
       shiftRatio: 0.18
     })
   }
-  if ((score || 0) >= 45 && kindRoll < 0.5) {
+  if (score >= 12 && kindRoll < 0.5) {
     return createRoutePlan(CHANNEL_PATTERN.S_START, difficulty, direction, {
       shiftRatio: 0.26,
       followUp: CHANNEL_PATTERN.S_RETURN

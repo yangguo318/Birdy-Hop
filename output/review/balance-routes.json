@@ -7,67 +7,67 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 144,
-        "percentage": 72,
-        "meanScore": 138.81,
-        "seen": 953,
-        "hits": 53,
+        "passed": 127,
+        "percentage": 63.5,
+        "meanScore": 133.94,
+        "seen": 1430,
+        "hits": 62,
         "deaths": {
-          "monster": 15,
-          "obstacle": 31,
-          "pendulum-ball": 6,
-          "flag": 2,
-          "falling-boulder": 1,
-          "electric-gate": 1
+          "obstacle": 38,
+          "pendulum-ball": 16,
+          "falling-boulder": 2,
+          "monster": 10,
+          "bounds": 1,
+          "windmill": 4,
+          "flag": 2
         }
       },
       {
         "id": "space",
-        "passed": 114,
-        "percentage": 57,
-        "meanScore": 130.97,
-        "seen": 2262,
-        "hits": 122,
+        "passed": 102,
+        "percentage": 51,
+        "meanScore": 125.33,
+        "seen": 2166,
+        "hits": 128,
         "deaths": {
-          "meteor": 64,
-          "monster": 21,
-          "bounds": 1
+          "monster": 33,
+          "meteor": 65
         }
       },
       {
         "id": "ocean",
-        "passed": 106,
-        "percentage": 53,
-        "meanScore": 125.64,
-        "seen": 2566,
-        "hits": 168,
+        "passed": 87,
+        "percentage": 43.5,
+        "meanScore": 116.09,
+        "seen": 2386,
+        "hits": 182,
         "deaths": {
-          "monster": 30,
-          "jellyfish": 64
+          "jellyfish": 68,
+          "monster": 45
         }
       },
       {
         "id": "lava",
-        "passed": 83,
-        "percentage": 41.5,
-        "meanScore": 116.22,
-        "seen": 2657,
-        "hits": 227,
+        "passed": 67,
+        "percentage": 33.5,
+        "meanScore": 112.93,
+        "seen": 2579,
+        "hits": 234,
         "deaths": {
-          "monster": 50,
-          "fireball": 67
+          "monster": 56,
+          "fireball": 77
         }
       },
       {
         "id": "ice",
         "passed": 24,
         "percentage": 12,
-        "meanScore": 95.06,
-        "seen": 2532,
-        "hits": 329,
+        "meanScore": 88.34,
+        "seen": 2356,
+        "hits": 310,
         "deaths": {
-          "icicle": 86,
-          "monster": 90
+          "icicle": 100,
+          "monster": 76
         }
       }
     ]
@@ -80,67 +80,67 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 143,
-        "percentage": 71.5,
-        "meanScore": 140.25,
-        "seen": 969,
-        "hits": 46,
+        "passed": 116,
+        "percentage": 58,
+        "meanScore": 129.59,
+        "seen": 1392,
+        "hits": 77,
         "deaths": {
-          "pendulum-ball": 9,
-          "obstacle": 25,
-          "monster": 16,
-          "windmill": 5,
-          "falling-boulder": 1,
-          "flag": 1
+          "windmill": 4,
+          "obstacle": 50,
+          "monster": 17,
+          "pendulum-ball": 8,
+          "electric-gate": 1,
+          "flag": 3,
+          "spike-piston": 1
         }
       },
       {
         "id": "space",
-        "passed": 120,
-        "percentage": 60,
-        "meanScore": 134.43,
-        "seen": 2321,
-        "hits": 135,
+        "passed": 112,
+        "percentage": 56,
+        "meanScore": 126.5,
+        "seen": 2175,
+        "hits": 123,
         "deaths": {
-          "meteor": 59,
-          "monster": 21
+          "meteor": 69,
+          "monster": 19
         }
       },
       {
         "id": "ocean",
-        "passed": 101,
-        "percentage": 50.5,
-        "meanScore": 121.83,
-        "seen": 2494,
-        "hits": 163,
+        "passed": 90,
+        "percentage": 45,
+        "meanScore": 116.71,
+        "seen": 2400,
+        "hits": 200,
         "deaths": {
-          "jellyfish": 61,
-          "monster": 38
+          "monster": 45,
+          "jellyfish": 65
         }
       },
       {
         "id": "lava",
-        "passed": 79,
-        "percentage": 39.5,
-        "meanScore": 118.03,
-        "seen": 2689,
-        "hits": 233,
+        "passed": 66,
+        "percentage": 33,
+        "meanScore": 109.38,
+        "seen": 2502,
+        "hits": 244,
         "deaths": {
-          "fireball": 71,
-          "monster": 49,
-          "bounds": 1
+          "fireball": 78,
+          "monster": 56
         }
       },
       {
         "id": "ice",
         "passed": 24,
         "percentage": 12,
-        "meanScore": 92.69,
-        "seen": 2470,
-        "hits": 329,
+        "meanScore": 87.96,
+        "seen": 2348,
+        "hits": 310,
         "deaths": {
-          "icicle": 84,
-          "monster": 92
+          "monster": 76,
+          "icicle": 100
         }
       }
     ]
@@ -153,66 +153,68 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 50,
-        "percentage": 25,
-        "meanScore": 115.66,
-        "seen": 734,
-        "hits": 358,
+        "passed": 14,
+        "percentage": 7,
+        "meanScore": 76.78,
+        "seen": 829,
+        "hits": 499,
         "deaths": {
-          "monster": 86,
+          "obstacle": 30,
+          "monster": 143,
           "flag": 3,
-          "pendulum-ball": 10,
-          "obstacle": 45,
-          "windmill": 4,
-          "electric-gate": 2
+          "pendulum-ball": 5,
+          "spike-piston": 2,
+          "electric-gate": 1,
+          "windmill": 2
         }
       },
       {
         "id": "space",
-        "passed": 6,
-        "percentage": 3,
-        "meanScore": 82.25,
-        "seen": 1507,
-        "hits": 674,
+        "passed": 14,
+        "percentage": 7,
+        "meanScore": 78.36,
+        "seen": 1437,
+        "hits": 573,
         "deaths": {
-          "monster": 133,
-          "meteor": 61
+          "monster": 116,
+          "meteor": 70
         }
       },
       {
         "id": "ocean",
-        "passed": 17,
-        "percentage": 8.5,
-        "meanScore": 71.27,
-        "seen": 1549,
-        "hits": 568,
+        "passed": 13,
+        "percentage": 6.5,
+        "meanScore": 67.73,
+        "seen": 1479,
+        "hits": 503,
         "deaths": {
-          "monster": 127,
-          "jellyfish": 56
+          "monster": 121,
+          "jellyfish": 66
         }
       },
       {
         "id": "lava",
-        "passed": 6,
-        "percentage": 3,
-        "meanScore": 65.2,
-        "seen": 1565,
-        "hits": 656,
+        "passed": 8,
+        "percentage": 4,
+        "meanScore": 65.56,
+        "seen": 1570,
+        "hits": 574,
         "deaths": {
-          "fireball": 36,
-          "monster": 158
+          "fireball": 49,
+          "monster": 143
         }
       },
       {
         "id": "ice",
         "passed": 0,
         "percentage": 0,
-        "meanScore": 50.78,
-        "seen": 1409,
-        "hits": 670,
+        "meanScore": 47.23,
+        "seen": 1312,
+        "hits": 588,
         "deaths": {
-          "monster": 157,
-          "icicle": 43
+          "monster": 137,
+          "icicle": 62,
+          "bounds": 1
         }
       }
     ]

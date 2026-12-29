@@ -5,10 +5,10 @@ const { getElectricGateBypass } = require('./obstacle-geometry')
 
 function getTrapChannelChance(score) {
   if (score < TRAP_DEFINITIONS['spike-piston'].minimumScore) return 0
-  if (score < 30) return 0.04
-  if (score < 60) return 0.07
-  if (score < 90) return 0.1
-  if (score < 120) return 0.12
+  if (score < 10) return 0.04
+  if (score < 30) return 0.07
+  if (score < 60) return 0.1
+  if (score < 90) return 0.12
   return 0.14
 }
 

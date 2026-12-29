@@ -287,8 +287,9 @@ test('obstacle decoration variants unlock without changing geometry', () => {
   assert.equal(selectObstacleStyle(5, 0.1, config), 'leafy')
   assert.equal(selectObstacleStyle(5, 0.9, config), 'classic')
   assert.equal(selectObstacleStyle(10, 0.3, config), 'patched')
-  assert.equal(selectObstacleStyle(30, 0.44, config), 'flagged')
-  assert.equal(selectObstacleStyle(29, 0.44, config), 'classic')
+  assert.equal(selectObstacleStyle(10, 0.44, CONFIG), 'flagged')
+  assert.equal(selectObstacleStyle(19, 0.44, config), 'classic')
+  assert.equal(selectObstacleStyle(20, 0.44, config), 'flagged')
 
   const first = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
   const second = createObstacle(400, { top: 200, bottom: 800 }, config, () => 0.5, undefined, 10)
@@ -301,8 +302,8 @@ test('obstacle decoration variants unlock without changing geometry', () => {
 test('difficulty increases through score stages and stays inside hard caps', () => {
   const checkpoints = [
     // Score, speed, opening, largest shift, monster interval.
-    [0,140,218,50,0], [30,149,210,65,0], [60,158,202,80,16],
-    [90,167,192,95,15], [120,176,180,110,14], [150,185,180,110,12]
+    [0,140,218,50,0], [10,146,212,60,0], [15,149,210,65,18],
+    [30,156,202,80,16], [60,166,192,95,15], [90,175,180,110,14], [150,185,180,110,12]
   ]
   for (const [score,speed,height,shift,interval] of checkpoints) {
     const d=getDifficulty(score,CONFIG)
@@ -366,7 +367,7 @@ test('vertical challenge gaps grow with score, reverse at bounds and never repea
   const challengeValues = [0, 1, 0]
   const challenge = createObstacle(500, bounds, CONFIG, () => challengeValues.shift(), previous, 50)
   assert.equal(challenge.verticalChallenge, true)
-  assert.equal(challenge.gapShift, 65)
+  assert.equal(challenge.gapShift, 80)
   assert.equal(challenge.gapDirection, -1)
   assert.notEqual(selectObstacleStyle(50, 0.45, CONFIG, { allowFlag: false }), 'flagged')
 
@@ -400,10 +401,12 @@ test('channel patterns add readable routes and reserve a recovery channel after 
   assert.equal(recovery.forbidTrap, true)
 
   const pattern = score => createChannelPlan({gapY:410},getDifficulty(score,CONFIG),CONFIG,()=>0,score)
-  assert.equal(pattern(44).kind, CHANNEL_PATTERN.RAMP_START)
-  assert.equal(pattern(45).kind, CHANNEL_PATTERN.S_START)
-  assert.equal(pattern(59).kind, CHANNEL_PATTERN.S_START)
-  const start = pattern(60)
+  assert.equal(pattern(3).kind, CHANNEL_PATTERN.STEADY)
+  assert.equal(pattern(4).kind, CHANNEL_PATTERN.RAMP_START)
+  assert.equal(pattern(11).kind, CHANNEL_PATTERN.RAMP_START)
+  assert.equal(pattern(12).kind, CHANNEL_PATTERN.S_START)
+  assert.equal(pattern(19).kind, CHANNEL_PATTERN.S_START)
+  const start = pattern(20)
   assert.equal(start.kind, CHANNEL_PATTERN.CADENCE)
   assert.equal(start.spacing, 232)
   assert.equal(start.gapHeightBonus, 10)

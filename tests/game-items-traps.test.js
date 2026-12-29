@@ -116,7 +116,7 @@ test('second-wave item definitions unlock in score order and refresh their effec
 })
 
 test('trap channel chance and safe-route constraints are deterministic', () => {
-  for (const [score,chance] of [[19,0],[20,0.04],[30,0.07],[60,0.1],[90,0.12],[120,0.14],[149,0.14]]) {
+  for (const [score,chance] of [[5,0],[6,0.04],[10,0.07],[30,0.1],[60,0.12],[90,0.14],[149,0.14]]) {
     assert.equal(getTrapChannelChance(score),chance)
   }
   const [previous, next] = createChannel()
@@ -128,9 +128,9 @@ test('trap channel chance and safe-route constraints are deterministic', () => {
 })
 
 test('extended traps unlock in a readable progression and keep their unique geometry', () => {
-  assert.equal(getTrapType(19, () => 0.99),null)
-  for (const [score,type] of [[20,'spike-piston'],[30,'electric-gate'],[45,'windmill'],
-    [60,'headwind-cloud'],[75,'falling-boulder'],[90,'pendulum-ball']]) {
+  assert.equal(getTrapType(5, () => 0.99),null)
+  for (const [score,type] of [[6,'spike-piston'],[10,'electric-gate'],[18,'windmill'],
+    [26,'headwind-cloud'],[34,'falling-boulder'],[45,'pendulum-ball']]) {
     assert.equal(getTrapType(score, () => 0.99),type)
     assert.notEqual(getTrapType(score-1, () => 0.99),type)
   }

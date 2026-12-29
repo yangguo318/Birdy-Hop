@@ -66,7 +66,7 @@ test('1500 gates keep a continuous clear band, shift limits and regular rests', 
     let last
     for (let i = 0; i < 500; i++) {
       const gate = createGate(last, i * SPACE.spacing, 150 + i, bounds, 16, random)
-      assert.equal(gate.meteors.length, i < 30 ? 2 : i < 60 ? 3 : 4)
+      assert.equal(gate.meteors.length, i < 10 ? 2 : i < 30 ? 3 : 4)
       assert.ok(safeCorridor(gate, bounds, 16))
       assert.ok(gate.streak <= 2)
       if (last) {
@@ -165,6 +165,10 @@ test('space scores once, keeps two gates ahead, and recycles all entities over 5
 test('fixed seed pilot produces repeatable deaths, economy and encounter counts', () => {
   const a = runSeries(20261219, 3)
   assert.deepEqual(a, runSeries(20261219, 3))
+  assert.equal(a.opening.trap.runs,3)
+  assert.equal(a.opening.monster.runs,3)
+  assert.ok(a.opening.trap.medianScore>=6 && a.opening.trap.medianSeconds<20)
+  assert.ok(a.opening.monster.medianScore>=15 && a.opening.monster.medianSeconds<35)
   const finishes = a.runs.filter(run => run.cause)
   assert.ok(finishes.length > 0)
   assert.equal(Object.values(a.deaths).reduce((n,m) => n+m, 0), finishes.length)
@@ -174,6 +178,7 @@ test('fixed seed pilot produces repeatable deaths, economy and encounter counts'
   }
   const capped = runSeries(20261219,3,'regular',1)
   assert.deepEqual(capped.deaths,{})
+  assert.deepEqual(capped.opening,{trap:{runs:0},monster:{runs:0}})
   assert.equal(capped.timedOut,3)
   assert.equal(a.runs.reduce((n,r) => n+r.coins, 0), a.totalCoins)
 })

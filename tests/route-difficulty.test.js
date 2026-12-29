@@ -10,6 +10,50 @@ const { getDifficulty } = require('../game/difficulty')
 const { tryMonster } = require('../game/monsters')
 const { seeded } = require('../tools/balance')
 
+test('the first spike waits for a safe channel and only skips the probability roll once per run', () => {
+  const game = new Game({random: () => 0.99})
+  game.setViewport(390,0,844)
+  const channel = (score, extra={}) => {
+    game.score=score
+    const p={x:500, width:48, gapHeight:210, gapY:380}
+    game.createChannelContent(p,{...p,x:750,...extra})
+  }
+  for (let run=0;run<2;run++) {
+    game.reset()
+    game.start()
+    channel(5)
+    channel(6,{verticalChallenge:true})
+    channel(7,{channelPlan:{forbidTrap:true,forceCoins:true}})
+    channel(8,{styleVariant:'flagged'})
+    assert.equal(game.traps.length,0)
+    channel(9)
+    assert.equal(game.traps[0].type,'spike-piston')
+    channel(10)
+    assert.equal(game.traps.length,1)
+  }
+})
+
+test('later routes introduce denser formations before narrowing the flight corridor',()=>{
+  const previous={index:2,scoreX:480,corridor:{centerY:422}}
+  for (const level of ['space','ocean','lava','ice']) {
+    const gate=points=>createGate(previous,750,150+points,{top:0,bottom:844},16,()=>0.999,level)
+    const entry=level==='space'?204:190
+    const middle=level==='space'?180:172
+    for (const [points,count,height,shift] of [
+      [9,2,entry,40],[10,3,entry,62],[19,3,entry,62],[20,3,middle,62],
+      [29,3,middle,62],[30,4,middle,72],[44,4,middle,72],[45,4,164,72],
+      [59,4,164,72],[60,4,164,78],[89,4,164,78],[90,4,164,82]
+    ]) {
+      const g=gate(points)
+      assert.equal(g.meteors.length,count)
+      assert.equal(g.corridor.height,height)
+      const offset=Math.abs(g.corridor.centerY-422)
+      assert.ok(offset<=shift)
+      if (level!=='space') assert.equal(offset,shift)
+    }
+  }
+})
+
 function hitAndHatch(game) {
   game.bird.y = game.bounds.bottom
   game.bird.velocityY = 0

@@ -9,6 +9,7 @@ const { flap, updateBird } = require('./physics')
 const { getCollision } = require('./collision')
 const { advanceObstacles, seedObstacles } = require('./spawner')
 const { createTrapForChannel } = require('./trap-spawner')
+const { TRAP_DEFINITIONS } = require('./trap-config')
 const { advanceTraps, getHeadwindGravityMultiplier } = require('./trap-motion')
 const {
   applyItemEffect,
@@ -121,21 +122,26 @@ class GameEngine {
     this.obstacles = seedObstacles(this.width, this.bounds, this.config, this.random, this.score)
     this.pickups = []
     this.traps = []
+    this.introducedTrap = false
     for (let index = 1; index < this.obstacles.length; index += 1) {
       this.createChannelContent(this.obstacles[index - 1], this.obstacles[index])
     }
   }
 
   createChannelContent(previousObstacle, obstacle) {
+    // Skip only the first probability roll. Unsafe channels postpone the spike.
+    const firstSpike = !this.introducedTrap && this.score >= TRAP_DEFINITIONS['spike-piston'].minimumScore
     const trap = createTrapForChannel(
       previousObstacle,
       obstacle,
       this.bounds,
       this.config,
       this.random,
-      this.score
+      this.score,
+      firstSpike ? { force: true, type: 'spike-piston' } : undefined
     )
     if (trap) {
+      this.introducedTrap = true
       this.traps.push(trap)
       return
     }

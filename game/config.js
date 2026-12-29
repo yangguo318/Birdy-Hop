@@ -78,7 +78,7 @@ const CONFIG = Object.freeze({
   reviveDuration: 1.55,
   leafObstacleScore: 5,
   patchObstacleScore: 10,
-  flagObstacleScore: 30,
+  flagObstacleScore: 10,
   maxDeltaSeconds: 0.034
 })
 

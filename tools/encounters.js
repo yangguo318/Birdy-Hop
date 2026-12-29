@@ -16,7 +16,7 @@ const { sky } = require('../game/scenery')
 const { ink, label, box } = require('../game/ui-kit')
 const Game = require('../game/engine')
 const clipSeconds=3
-const seeds=[2,11,14,4,1]
+const seeds=[4,11,14,4,1]
 
 // Replay the same uncut takes side by side at their original speed.
 function preview() {
