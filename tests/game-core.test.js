@@ -304,7 +304,8 @@ test('difficulty increases through score stages and stays inside hard caps', () 
     // Score, speed, opening, largest shift, pillar spacing, monster interval.
     [0,140,218,62,250,0], [10,146,212,76,244,0], [15,149,210,88,240,18],
     [30,156,202,108,234,16], [60,166,192,128,228,15], [90,175,180,142,222,14],
-    [120,180,180,150,216,14], [150,185,180,150,216,12]
+    [120,180,180,150,216,14], [150,185,180,150,216,10], [240,206,180,150,216,9],
+    [300,220,180,150,216,9], [450,228,180,150,216,8], [600,235,180,150,216,8]
   ]
   for (const [score,speed,height,shift,spacing,interval] of checkpoints) {
     const d=getDifficulty(score,CONFIG)

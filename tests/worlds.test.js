@@ -73,16 +73,23 @@ test('each checkpoint requires clearing the preceding stage and survives replays
 test('a tap-only pilot can unlock all routes across separate runs without a high score',()=>{
   let saved=0
   for (const [i,{id}] of stages.entries()) {
-    const e=new Game({random:seeded(0),routeMark:saved,onUnlock:mark=>{saved=mark}})
-    e.setViewport(390,0,844)
-    assert.ok(e.startRoute(id))
-    assert.equal(e.runScore,0)
     const next=stages[i+1]
-    if (!next) break
-    assert.equal(e.canStartRoute(next.id),false)
-    for (let tick=0;tick<24000 && e.lives>0 && e.level===id;tick++) {
-      if (tick%4===0) pilot(e,0)
-      e.update(1/60)
+    let e
+    for (const seed of [0,1]) {
+      e=new Game({random:seeded(seed),routeMark:saved,onUnlock:mark=>{saved=mark}})
+      e.setViewport(390,0,844)
+      assert.ok(e.startRoute(id))
+      assert.equal(e.runScore,0)
+      if (!next) return
+      assert.equal(e.canStartRoute(next.id),false)
+      for (let tick=0;tick<24000 && e.lives>0 && e.level===id;tick++) {
+        if (tick%4===0) pilot(e,0)
+        e.update(1/60)
+      }
+      if (e.level===next.id) break
+      assert.equal(e.lives,0)
+      assert.equal(saved,stages[i].mark)
+      assert.equal(e.canStartRoute(next.id),false)
     }
     assert.equal(e.level,next.id)
     assert.equal(saved,next.mark)

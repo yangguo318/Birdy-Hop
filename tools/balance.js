@@ -209,6 +209,18 @@ if (require.main === module && process.argv.includes('--routes')) {
   }
   fs.mkdirSync('output/review', { recursive: true })
   fs.writeFileSync('output/review/balance-routes.json', JSON.stringify(reports, null, 2) + '\n')
+  // Compare equal starts, pooling both seed batches to reduce sampling noise.
+  const dodging = reports.filter(report => report.dodge)
+  const progression = stages.map(({ id }, i) => ({
+    id,
+    passed: dodging.reduce((sum, report) => sum + report.results[i].passed, 0),
+    meanScore: dodging.reduce((sum, report) => sum + report.results[i].meanScore, 0) / dodging.length
+  }))
+  for (let i = 1; i < progression.length; i++) {
+    const prev = progression[i - 1], next = progression[i]
+    assert.ok(next.passed < prev.passed && next.meanScore < prev.meanScore,
+      next.id + ' should be harder than ' + prev.id + ' across both seed batches')
+  }
 } else if (require.main === module) {
   const report = simulate()
   fs.mkdirSync('output/review', { recursive: true })

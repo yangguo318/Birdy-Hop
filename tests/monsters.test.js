@@ -11,7 +11,7 @@ const { advancePickups } = require('../game/pickups')
 const { tryMonster, advanceMonsters, monsterCollision } = require('../game/monsters')
 const { seeded, pilot, benchmarkRoutes } = require('../tools/balance')
 const tick=1/60
-const encounterSeeds=[4,11,14,4,1]
+const encounterSeeds=[4,11,7,4,1]
 
 function flying(score=60) {
   const e=new Game({random:seeded(73)})

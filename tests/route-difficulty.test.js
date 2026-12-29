@@ -4,7 +4,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const Game = require('../game/engine')
 const { GAME_STATE, CONFIG } = require('../game/config')
-const { createGate, safeCorridor } = require('../game/space')
+const { advanceGates, createGate, gateSpacing, safeCorridor } = require('../game/space')
+const { stages } = require('../game/worlds')
 const { createChannelPlan, CHANNEL_PATTERN } = require('../game/channel-patterns')
 const { getDifficulty } = require('../game/difficulty')
 const { advanceObstacles, createObstacle } = require('../game/spawner')
@@ -68,6 +69,65 @@ test('the first spike waits for a safe channel and only skips the probability ro
     assert.equal(game.traps[0].type,'spike-piston')
     channel(10)
     assert.equal(game.traps.length,1)
+  }
+})
+
+test('later routes progressively shorten the time between gates and cap the squeeze in endless ice',()=>{
+  for (let points=0;points<=150;points++) {
+    let previousSpacing=Infinity
+    let previousTime=Infinity
+    for (const {id,mark} of stages.slice(1)) {
+      const spacing=gateSpacing(id,points)
+      const time=spacing/getDifficulty(mark+points).speed
+      assert.ok(spacing<previousSpacing && time<previousTime,id)
+      assert.ok(spacing<=gateSpacing(id,points-1))
+      previousSpacing=spacing
+      previousTime=time
+    }
+  }
+  assert.equal(gateSpacing('ice',10000),gateSpacing('ice',120))
+})
+
+test('only newly generated gates tighten as the local score rises',()=>{
+  for (const {id,mark} of stages.slice(1)) {
+    const game=new Game({routeMark:mark,random:seeded(23)})
+    game.setViewport(390,0,844)
+    assert.ok(game.startRoute(id))
+    const [first,second]=game.meteorGates
+    const entry=gateSpacing(id,0)
+    assert.equal(second.scoreX-first.scoreX,entry)
+    assert.ok(game.meteorGates.length===2 && !game.monsters.length)
+    game.score=mark+120
+    for (let n=0;n<30 && game.meteorGates.length===2;n++) advanceGates(game,10)
+    const third=game.meteorGates[2]
+    assert.equal(second.scoreX-first.scoreX,entry)
+    assert.equal(third.scoreX-second.scoreX,gateSpacing(id,120))
+    assert.ok(third.scoreX-second.scoreX<entry)
+  }
+})
+
+test('later routes ask for steeper turns but keep regular level gates free of intercepts',()=>{
+  let lastShift=0
+  for (const {id,mark} of stages.slice(1)) {
+    const game=new Game({routeMark:mark})
+    game.setViewport(390,0,844)
+    game.startRoute(id)
+    game.score=mark+45
+    const previous={index:2,scoreX:500,corridor:{centerY:422}}
+    const gate=(points=45)=>createGate(previous,750,150+points,game.bounds,16,()=>0.5,id)
+    const shift=gate().corridor.centerY-previous.corridor.centerY
+    assert.ok(shift>lastShift,id)
+    if (id==='space') assert.ok(gate(60).corridor.centerY>gate(59).corridor.centerY)
+    lastShift=shift
+    previous.index=(id==='space'?4:6)-1
+    const calm=gate()
+    assert.ok(calm.recovery && !calm.rest)
+    assert.equal(calm.corridor.centerY,previous.corridor.centerY)
+    tryMonster(game,previous,calm)
+    assert.equal(game.monsters.length,0)
+    previous.index++
+    tryMonster(game,previous,gate())
+    assert.equal(game.monsters.length,1)
   }
 })
 

@@ -43,9 +43,13 @@ async function review() {
 async function capture() {
   const w=320, h=568
   const {renderer,canvas}=await renderDevice(w,h,20,103)
-  const strip=createCanvas(w*4,h)
-  const games=stages.slice(1).map(({id,mark})=>{
-    const game=new Game({routeMark:mark,random:seeded(0)})
+  const header=36
+  const strip=createCanvas(w*4,h+header)
+  const context=strip.getContext('2d')
+  const games=stages.slice(1).map(({id,mark,title,accent},i)=>{
+    box(context,i*w,0,w,header,0,accent)
+    label(context,title,(i+0.5)*w,header/2,18,'#fff')
+    const game=new Game({routeMark:mark,random:seeded(id==='space'?2:0)})
     game.setViewport(w,0,h)
     assert.ok(game.startRoute(id))
     let tick=0
@@ -58,7 +62,7 @@ async function capture() {
     return {game,step}
   })
   const video=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba',
-    '-s','1280x568','-r','30','-i','pipe:0','-c:v','libx264','-crf','18','-preset','veryfast',
+    '-s',strip.width+'x'+strip.height,'-r','30','-i','pipe:0','-c:v','libx264','-crf','18','-preset','veryfast',
     '-pix_fmt','yuv420p','-movflags','+faststart','output/review/world-hazards.mp4'],
     {stdio:['pipe','ignore','inherit'],windowsHide:true})
   const done=once(video,'close')
@@ -69,7 +73,7 @@ async function capture() {
         step()
         assert.equal(game.lives,3,game.level)
         renderer.render(game,{selectedSkin:['sunset','sailor','bolt','snow'][i],soundEnabled:false})
-        strip.getContext('2d').drawImage(canvas,i*w,0)
+        context.drawImage(canvas,i*w,header)
       }
       if (!video.stdin.write(strip.data())) await once(video.stdin,'drain')
     }

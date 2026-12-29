@@ -71,7 +71,12 @@ test('1500 gates keep a continuous clear band, shift limits and regular rests', 
       assert.ok(gate.streak <= 2)
       if (last) {
         const shift = Math.abs(gate.corridor.centerY - last.corridor.centerY)
-        assert.ok(shift <= (gate.index % 4 ? 0.001 + SPACE.maxShift : 0.001))
+        const recovery = i >= 145 || gate.index % (i < 60 ? 4 : 5) === 0
+        assert.equal(gate.recovery, recovery)
+        assert.ok(shift <= SPACE.maxShift + 0.001)
+        // A wider finish at the screen edge can move inward by half the gain.
+        const expansion = Math.max(0, gate.corridor.height - last.corridor.height)
+        if (recovery) assert.ok(shift <= expansion / 2 + 0.001)
       }
       for (const rock of gate.meteors) {
         assert.ok(rock.y - rock.radius >= 0 && rock.y + rock.radius <= height)

@@ -43,7 +43,7 @@ function moveHazards(gate,level,t) {
     const phase = gate.index*1.7 + (side < 0 ? Math.PI : 0)
     let distance
     if (level === 'ocean') distance = 8 + 8*Math.sin(2.6*t+phase)
-    if (level === 'lava') distance = 36*Math.pow(0.5 + 0.5*Math.cos(3.3*t+phase),2)
+    if (level === 'lava') distance = 24*Math.pow(0.5 + 0.5*Math.cos(3.3*t+phase),2)
     if (level === 'ice') distance = 9 + 9*Math.sin(1.4*t+phase)
     rock.y = rock.anchorY + side*distance
   }

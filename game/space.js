@@ -5,9 +5,26 @@ const { worlds, moveHazards } = require('./worlds')
 const { circleIntersectsCircle } = require('./trap-collision')
 const { PICKUP_TYPE, createItemPickup } = require('./pickups')
 
+// Distances between gate centres, in logical pixels. Tighten only new
+// formations, keeping the two entry gates wide and the late corridor clear.
+const routes = {
+  space: { entry:256, late:234, minShift:32, restEvery:4 },
+  ocean: { entry:248, late:230, minShift:36, restEvery:6 },
+  lava:  { entry:244, late:226, minShift:48, restEvery:6 },
+  ice:   { entry:240, late:224, minShift:56, restEvery:6 }
+}
+// Introduce the next route's turns before adding the ocean current.
+const lateSpaceTurns = { minShift:routes.ocean.minShift, restEvery:5 }
+
 const SPACE = Object.freeze({
-  threshold: 150, transition: 0.8, spacing: 270, maxShift: 82, minHeight: 164
+  threshold: 150, transition: 0.8, spacing: routes.space.entry, maxShift: 82, minHeight: 164
 })
+
+function gateSpacing(level, progress) {
+  const {entry,late}=routes[level]
+  const t=Math.max(0,Math.min(1,progress/120))
+  return Math.round(entry+(late-entry)*t)
+}
 
 function safeCorridor(gate, bounds, radius) {
   const { centerY, height } = gate.corridor
@@ -31,14 +48,14 @@ function createGate(previous, x, score, bounds, birdRadius, random, level = 'spa
   const middle = (bounds.top + bounds.bottom) / 2
   const last = previous ? previous.corridor.centerY : middle
   const margin = Math.min((bounds.bottom - bounds.top) / 2, height / 2 + 110)
-  const recovery = rest || index % (advanced ? 6 : 4) === 0 || index === 1
+  const turns = level === 'space' && progress >= 60 ? lateSpaceTurns : routes[level]
+  const recovery = rest || index % turns.restEvery === 0 || index === 1
   const lateLimit = progress < 60 ? 72 : progress < 90 ? 78 : SPACE.maxShift
   const shiftLimit = [40, 62, lateLimit][tier]
   let shift = recovery ? 0 : Math.round((2 * random() - 1) * shiftLimit)
   if (!recovery && tier > 0) {
     // Avoid a flat late game, but respect the same maximum vertical step.
-    const minShift = {space:16, ocean:30, lava:46, ice:56}[level]
-    shift = (shift < 0 ? -1 : 1) * Math.min(shiftLimit, minShift + Math.floor(Math.abs(shift)*0.72))
+    shift = (shift < 0 ? -1 : 1) * Math.min(shiftLimit, turns.minShift + Math.floor(Math.abs(shift)*0.72))
   }
   if (previous && previous.streak >= 2 && Math.sign(shift) === previous.direction) shift *= -1
   const centerY = Math.max(bounds.top + margin, Math.min(bounds.bottom - margin, last + shift))
@@ -55,7 +72,7 @@ function createGate(previous, x, score, bounds, birdRadius, random, level = 'spa
     }
   }
   const gate = {
-    index, rest, scoreX: x, scored: false, corridor: { centerY, height }, meteors, direction,
+    index, rest, recovery, scoreX: x, scored: false, corridor: { centerY, height }, meteors, direction,
     streak: direction && previous && previous.direction === direction ? previous.streak + 1 : 1
   }
   if (!safeCorridor(gate, bounds, birdRadius)) throw new Error('Invalid meteor corridor')
@@ -88,11 +105,12 @@ function clearedGate(gate, x) {
 
 function advanceGates(engine, distance) {
   advanceMonsters(engine, distance)
+  const level = engine.level || 'space'
   const gates = engine.meteorGates
   for (const gate of gates) {
     gate.scoreX -= distance
     for (const rock of gate.meteors) rock.x -= distance
-    moveHazards(gate, engine.level || 'space', engine.elapsedSeconds)
+    moveHazards(gate, level, engine.elapsedSeconds)
   }
   const blocked = engine.shieldedRock
   if (blocked && !circleIntersectsCircle(engine.bird, blocked)) engine.shieldedRock = null
@@ -101,12 +119,13 @@ function advanceGates(engine, distance) {
   }
   while (gates.length && clearedGate(gates[0], -12)) gates.shift()
   let previous = gates[gates.length - 1]
-  while (!previous || previous.scoreX < engine.width + SPACE.spacing) {
-    const spacing = { ocean:258, lava:244, ice:242 }[engine.level] || SPACE.spacing
+  const progress = engine.score - worlds[level].mark
+  const spacing = gateSpacing(level, progress)
+  // Keep the next approach offscreen without buffering a full extra gate.
+  while (!previous || previous.scoreX < engine.width + spacing / 2) {
     const x = previous ? previous.scoreX + spacing : Math.max(325, engine.width * 0.93)
-    const localScore = engine.score - (worlds[engine.level] || worlds.space).mark + SPACE.threshold
-    const gate = createGate(previous, x, localScore, engine.bounds, engine.config.birdRadius, engine.random, engine.level, engine.elapsedSeconds < engine.reliefUntil)
-    moveHazards(gate, engine.level || 'space', engine.elapsedSeconds)
+    const gate = createGate(previous, x, progress + SPACE.threshold, engine.bounds, engine.config.birdRadius, engine.random, level, engine.elapsedSeconds < engine.reliefUntil)
+    moveHazards(gate, level, engine.elapsedSeconds)
     gates.push(gate)
     engine.pickups.push(...gateRewards(gate, engine.lives, engine.bounds, engine.config, engine.random))
     tryMonster(engine, previous, gate)
@@ -124,4 +143,4 @@ function meteorCollision(bird, gates, ignored, shieldedRock) {
   return null
 }
 
-module.exports = { SPACE, safeCorridor, createGate, advanceGates, meteorCollision }
+module.exports = { SPACE, gateSpacing, safeCorridor, createGate, advanceGates, meteorCollision }
