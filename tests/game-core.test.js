@@ -301,13 +301,14 @@ test('obstacle decoration variants unlock without changing geometry', () => {
 
 test('difficulty increases through score stages and stays inside hard caps', () => {
   const checkpoints = [
-    // Score, speed, opening, largest shift, monster interval.
-    [0,140,218,50,0], [10,146,212,60,0], [15,149,210,65,18],
-    [30,156,202,80,16], [60,166,192,95,15], [90,175,180,110,14], [150,185,180,110,12]
+    // Score, speed, opening, largest shift, pillar spacing, monster interval.
+    [0,140,218,62,250,0], [10,146,212,76,244,0], [15,149,210,88,240,18],
+    [30,156,202,108,234,16], [60,166,192,128,228,15], [90,175,180,142,222,14],
+    [120,180,180,150,216,14], [150,185,180,150,216,12]
   ]
-  for (const [score,speed,height,shift,interval] of checkpoints) {
+  for (const [score,speed,height,shift,spacing,interval] of checkpoints) {
     const d=getDifficulty(score,CONFIG)
-    assert.deepEqual([d.speed,d.gapHeight,d.maxGapShift,d.monsterInterval],[speed,height,shift,interval])
+    assert.deepEqual([d.speed,d.gapHeight,d.maxGapShift,d.obstacleSpacing,d.monsterInterval],[speed,height,shift,spacing,interval])
   }
 
   let previous = getDifficulty(0, CONFIG)
@@ -315,7 +316,8 @@ test('difficulty increases through score stages and stays inside hard caps', () 
     const current = getDifficulty(score, CONFIG)
     assert.ok(current.speed >= previous.speed)
     assert.ok(current.gapHeight <= previous.gapHeight)
-    assert.equal(current.obstacleSpacing, previous.obstacleSpacing)
+    assert.ok(current.obstacleSpacing <= previous.obstacleSpacing)
+    assert.ok(previous.obstacleSpacing - current.obstacleSpacing <= 1)
     assert.ok(current.maxGapShift >= previous.maxGapShift)
     assert.ok(current.largeShiftChance >= previous.largeShiftChance)
     assert.ok(current.flagChance >= previous.flagChance)
@@ -323,7 +325,7 @@ test('difficulty increases through score stages and stays inside hard caps', () 
   }
   assert.ok(previous.speed > 184 && previous.speed < 185)
   assert.equal(previous.gapHeight, 180)
-  assert.equal(previous.obstacleSpacing, 250)
+  assert.equal(previous.obstacleSpacing, 216)
 })
 
 test('high-score spawns keep readable spacing while flagged gaps stay fair and never repeat', () => {
@@ -338,7 +340,7 @@ test('high-score spawns keep readable spacing while flagged gaps stay fair and n
   }]
   advanceObstacles(obstacles, 0, 390, bounds, CONFIG, () => 0.5, 50)
   assert.equal(obstacles.length, 2)
-  assert.equal(obstacles[1].x - obstacles[0].x, 250)
+  assert.equal(obstacles[1].x - obstacles[0].x, 230)
 
   let flagged = null
   for (let x = 200; x < 1200 && !flagged; x += 1) {
@@ -367,7 +369,7 @@ test('vertical challenge gaps grow with score, reverse at bounds and never repea
   const challengeValues = [0, 1, 0]
   const challenge = createObstacle(500, bounds, CONFIG, () => challengeValues.shift(), previous, 50)
   assert.equal(challenge.verticalChallenge, true)
-  assert.equal(challenge.gapShift, 80)
+  assert.equal(challenge.gapShift, 108)
   assert.equal(challenge.gapDirection, -1)
   assert.notEqual(selectObstacleStyle(50, 0.45, CONFIG, { allowFlag: false }), 'flagged')
 
@@ -395,7 +397,7 @@ test('channel patterns add readable routes and reserve a recovery channel after 
   }
   const recovery = createChannelPlan(pressured, difficulty, CONFIG, () => 0, 40)
   assert.equal(recovery.kind, CHANNEL_PATTERN.RECOVERY)
-  assert.equal(recovery.spacing, 280)
+  assert.equal(recovery.spacing, 262)
   assert.equal(recovery.forceCoins, true)
   assert.equal(recovery.forbidFlag, true)
   assert.equal(recovery.forbidTrap, true)
@@ -408,7 +410,7 @@ test('channel patterns add readable routes and reserve a recovery channel after 
   assert.equal(pattern(19).kind, CHANNEL_PATTERN.S_START)
   const start = pattern(20)
   assert.equal(start.kind, CHANNEL_PATTERN.CADENCE)
-  assert.equal(start.spacing, 232)
+  assert.equal(start.spacing, 220)
   assert.equal(start.gapHeightBonus, 10)
   assert.equal(start.forbidTrap, true)
 })
@@ -427,7 +429,7 @@ test('recovery channels are wide, level, and receive a forced coin route', () =>
   const spawned = advanceObstacles(obstacles, 0, 390, bounds, CONFIG, () => 0, 40)
   assert.equal(spawned.length, 1)
   assert.equal(spawned[0].channelPlan.kind, CHANNEL_PATTERN.RECOVERY)
-  assert.equal(spawned[0].x - obstacles[0].x, 280)
+  assert.equal(spawned[0].x - obstacles[0].x, 262)
   assert.equal(spawned[0].gapY, obstacles[0].gapY)
   assert.notEqual(spawned[0].styleVariant, 'flagged')
 

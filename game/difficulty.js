@@ -1,16 +1,17 @@
 'use strict'
 
-// Speed interpolates between checkpoints. Geometry and encounters only
-// change when new obstacles are generated, never under a flying bird.
-const lateGeometry = { gapHeight: 180, maxGapShift: 110, largeShiftChance: 0.28, flagChance: 0.08 }
+// Interpolate speed and pillar spacing. Only newly generated pillars
+// take the new spacing, so visible obstacles never move closer together.
+const lateGeometry = { gapHeight: 180, maxGapShift: 150, largeShiftChance: 0.3, flagChance: 0.08, spacingDrop: 34 }
 const DIFFICULTY_STAGES = Object.freeze([
-  { score: 0, speed: 140, gapHeight: 218, maxGapShift: 50, largeShiftChance: 0, flagChance: 0 },
-  { score: 10, speed: 146, gapHeight: 212, maxGapShift: 60, largeShiftChance: 0.04, flagChance: 0.03 },
+  { score: 0, speed: 140, spacingDrop: 0, gapHeight: 218, maxGapShift: 62, largeShiftChance: 0, flagChance: 0 },
+  { score: 10, speed: 146, spacingDrop: 6, gapHeight: 212, maxGapShift: 76, largeShiftChance: 0.06, flagChance: 0.03 },
   // Introduce a single intercept before the faster, narrower sections.
-  { score: 15, speed: 149, gapHeight: 210, maxGapShift: 65, largeShiftChance: 0.06, flagChance: 0.03, interval: 18, offset: 28 },
-  { score: 30, speed: 156, gapHeight: 202, maxGapShift: 80, largeShiftChance: 0.12, flagChance: 0.04, interval: 16, offset: 28 },
-  { score: 60, speed: 166, gapHeight: 192, maxGapShift: 95, largeShiftChance: 0.2, flagChance: 0.06, interval: 15, offset: 27 },
-  { score: 90, speed: 175, interval: 14, offset: 26 },
+  { score: 15, speed: 149, spacingDrop: 10, gapHeight: 210, maxGapShift: 88, largeShiftChance: 0.09, flagChance: 0.03, interval: 18, offset: 28 },
+  { score: 30, speed: 156, spacingDrop: 16, gapHeight: 202, maxGapShift: 108, largeShiftChance: 0.16, flagChance: 0.04, interval: 16, offset: 28 },
+  { score: 60, speed: 166, spacingDrop: 22, gapHeight: 192, maxGapShift: 128, largeShiftChance: 0.24, flagChance: 0.06, interval: 15, offset: 27 },
+  { score: 90, speed: 175, spacingDrop: 28, maxGapShift: 142, interval: 14, offset: 26 },
+  { score: 120, speed: 180, interval: 14, offset: 26 },
   { score: 150, speed: 185, interval: 12, offset: 25 },
   { score: 300, speed: 220, interval: 10, offset: 24 },
   { score: 450, speed: 228, interval: 9, offset: 23 },
@@ -29,8 +30,11 @@ function getDifficulty(score, config) {
   const stage = DIFFICULTY_STAGES[index]
   const next = DIFFICULTY_STAGES[index + 1]
   let speed = stage.speed
+  let spacingDrop = stage.spacingDrop
   if (next) {
-    speed += (next.speed - stage.speed) * (safeScore - stage.score) / (next.score - stage.score)
+    const progress = (safeScore - stage.score) / (next.score - stage.score)
+    speed += (next.speed - stage.speed) * progress
+    spacingDrop += (next.spacingDrop - stage.spacingDrop) * progress
   }
   const baseSpeed = settings.obstacleSpeed || DIFFICULTY_STAGES[0].speed
   const maximumSpeed = settings.maximumObstacleSpeed || lastStage.speed
@@ -44,7 +48,7 @@ function getDifficulty(score, config) {
     monsterOffset: stage.offset || 0,
     speed: Math.min(maximumSpeed, baseSpeed + speed - DIFFICULTY_STAGES[0].speed),
     gapHeight: Math.max(minimumGapHeight, baseGapHeight - (DIFFICULTY_STAGES[0].gapHeight - stage.gapHeight)),
-    obstacleSpacing: baseSpacing,
+    obstacleSpacing: Math.max(settings.minimumObstacleSpacing || 200, baseSpacing - Math.round(spacingDrop)),
     maxGapShift: stage.maxGapShift,
     largeShiftChance: stage.largeShiftChance,
     flagChance: safeScore >= (settings.flagObstacleScore || 10) ? stage.flagChance : 0

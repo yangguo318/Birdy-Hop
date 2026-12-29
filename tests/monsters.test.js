@@ -104,7 +104,7 @@ test('on four screens each monster blocks the flight line, leaves the marked esc
       const e=new Game({routeMark:mark,random:seeded(w+mark)})
       e.setViewport(w,0,h)
       assert.ok(e.startRoute(id))
-      e.score=mark+(id==='ice'?330:110)
+      e.score=mark+(id==='ice'?330:120)
       const tracks=new Map()
       let completed=0
       for(let frame=0;frame<7200;frame++) {

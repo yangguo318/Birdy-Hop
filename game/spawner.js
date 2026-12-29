@@ -59,7 +59,7 @@ function getNextGap(previousObstacle, minimum, maximum, difficulty, random, plan
 
   const previousWasChallenge = Boolean(previousObstacle && previousObstacle.verticalChallenge)
   const verticalChallenge = !previousWasChallenge && random() < difficulty.largeShiftChance
-  const minimumRatio = verticalChallenge ? 0.75 : 0.15
+  const minimumRatio = verticalChallenge ? 0.75 : 0.2
   const maximumRatio = verticalChallenge ? 1 : 0.55
   const magnitude = difficulty.maxGapShift * (minimumRatio + random() * (maximumRatio - minimumRatio))
   const preferredDirection = random() < 0.5 ? -1 : 1
@@ -94,7 +94,7 @@ function createObstacle(x, bounds, config, random, previousObstacle, score, chan
     (!previousObstacle || previousObstacle.styleVariant !== 'flagged') && isSafeFlagPosition && isSafeFlagShift
   const styleVariant = selectObstacleStyle(score || 0, decorationSeed, config, { allowFlag, difficulty })
   // Leave room for a full wing beat when turning into a steep opening.
-  const turnBonus = Math.min(34, Math.max(0, nextGap.gapShift - 70) * 0.54)
+  const turnBonus = Math.min(34, Math.max(0, nextGap.gapShift - 50) * 0.5)
   const gapHeight = baseGapHeight + turnBonus + (styleVariant === 'flagged' ? (config.flagGapBonus || 8) : 0)
   const finalHalfGap = gapHeight / 2
   const finalGapY = Math.max(

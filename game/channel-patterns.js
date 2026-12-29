@@ -50,7 +50,7 @@ function createRoutePlan(kind, difficulty, direction, options) {
   const settings = options || {}
   return {
     kind,
-    spacing: getBaseSpacing(difficulty) + (settings.spacingDelta || 0),
+    spacing: settings.spacing || getBaseSpacing(difficulty),
     gapHeightBonus: settings.gapHeightBonus || 0,
     controlledRoute: true,
     shiftRatio: settings.shiftRatio,
@@ -67,10 +67,10 @@ function getFollowUpPlan(previousObstacle, difficulty) {
   if (!previousPlan || !previousPlan.followUp) return null
   const direction = previousPlan.direction || 1
   if (previousPlan.followUp === CHANNEL_PATTERN.RAMP_FOLLOW) {
-    return createRoutePlan(CHANNEL_PATTERN.RAMP_FOLLOW, difficulty, direction, { shiftRatio: 0.3 })
+    return createRoutePlan(CHANNEL_PATTERN.RAMP_FOLLOW, difficulty, direction, { shiftRatio: previousPlan.shiftRatio })
   }
   if (previousPlan.followUp === CHANNEL_PATTERN.S_RETURN) {
-    return createRoutePlan(CHANNEL_PATTERN.S_RETURN, difficulty, -direction, { shiftRatio: 0.26 })
+    return createRoutePlan(CHANNEL_PATTERN.S_RETURN, difficulty, -direction, { shiftRatio: previousPlan.shiftRatio })
   }
   return null
 }
@@ -91,19 +91,20 @@ function createChannelPlan(previousObstacle, difficulty, config, random, score, 
   const kindRoll = roll()
   if (score >= 20 && kindRoll < 0.2) {
     return createRoutePlan(CHANNEL_PATTERN.CADENCE, difficulty, direction, {
-      spacingDelta: -(config.channelTightSpacingDelta || 18),
+      // Keep room for the pillar, two coin margins and a five-coin arc.
+      spacing: Math.max(config.minimumObstacleSpacing || 200, getBaseSpacing(difficulty) - (config.channelTightSpacingDelta || 18)),
       gapHeightBonus: config.channelTightGapBonus || 10,
-      shiftRatio: 0.18
+      shiftRatio: 0.28
     })
   }
   if (score >= 12 && kindRoll < 0.5) {
     return createRoutePlan(CHANNEL_PATTERN.S_START, difficulty, direction, {
-      shiftRatio: 0.26,
+      shiftRatio: 0.46,
       followUp: CHANNEL_PATTERN.S_RETURN
     })
   }
   return createRoutePlan(CHANNEL_PATTERN.RAMP_START, difficulty, direction, {
-    shiftRatio: 0.3,
+    shiftRatio: 0.4,
     followUp: CHANNEL_PATTERN.RAMP_FOLLOW
   })
 }

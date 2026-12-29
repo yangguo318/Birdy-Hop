@@ -21,8 +21,8 @@
       "profile": "novice",
       "runs": 150,
       "median": 37,
-      "meanCoins": 131.35,
-      "pillars": 119,
+      "meanCoins": 133.1,
+      "pillars": 118,
       "cloud": 150,
       "space": 1,
       "ocean": 0,
@@ -33,27 +33,27 @@
     {
       "profile": "regular",
       "runs": 200,
-      "median": 224,
-      "meanCoins": 911.97,
-      "pillars": 38,
+      "median": 132,
+      "meanCoins": 697.23,
+      "pillars": 62,
       "cloud": 200,
-      "space": 127,
-      "ocean": 58,
-      "lava": 26,
-      "ice": 8,
+      "space": 77,
+      "ocean": 34,
+      "lava": 10,
+      "ice": 6,
       "timedOut": 0
     },
     {
       "profile": "expert",
       "runs": 150,
-      "median": 449,
-      "meanCoins": 1474.09,
-      "pillars": 17,
+      "median": 284,
+      "meanCoins": 1216.19,
+      "pillars": 23,
       "cloud": 150,
-      "space": 110,
-      "ocean": 101,
-      "lava": 75,
-      "ice": 48,
+      "space": 88,
+      "ocean": 72,
+      "lava": 57,
+      "ice": 36,
       "timedOut": 0
     }
   ],
@@ -73,100 +73,99 @@
       "timedOut": 0,
       "opening": {
         "trap": {
-          "runs": 147,
+          "runs": 148,
           "medianScore": 8,
-          "medianSeconds": 16.13
+          "medianSeconds": 16.05
         },
         "monster": {
-          "runs": 126,
+          "runs": 135,
           "medianScore": 17,
-          "medianSeconds": 31.82
+          "medianSeconds": 31.33
         }
       },
-      "cloudGates": 6976,
-      "spaceGates": 47,
-      "coinsSeen": 14700,
-      "flags": 90,
+      "cloudGates": 7073,
+      "spaceGates": 3,
+      "coinsSeen": 14805,
+      "flags": 85,
       "hits": {
-        "obstacle": 456,
-        "meteor": 3,
-        "monster": 32,
-        "pendulum-ball": 1,
-        "electric-gate": 14,
-        "flag": 3,
-        "bounds": 4,
-        "windmill": 10,
-        "spike-piston": 2
+        "obstacle": 440,
+        "monster": 47,
+        "bounds": 9,
+        "flag": 10,
+        "pendulum-ball": 3,
+        "windmill": 8,
+        "electric-gate": 4,
+        "spike-piston": 5
       },
       "deaths": {
-        "meteor": 1,
-        "obstacle": 119,
-        "monster": 16,
-        "pendulum-ball": 1,
-        "electric-gate": 6,
+        "obstacle": 118,
+        "monster": 19,
+        "pendulum-ball": 2,
+        "bounds": 3,
         "flag": 2,
-        "bounds": 1,
-        "windmill": 4
+        "spike-piston": 2,
+        "electric-gate": 1,
+        "windmill": 3
       },
-      "revives": 375,
-      "meanScore": 45.21333333333333,
+      "revives": 376,
+      "meanScore": 45.5,
       "medianScore": 37,
-      "maxScore": 196,
-      "meanCoins": 131.35333333333332,
-      "totalCoins": 19703,
+      "maxScore": 152,
+      "meanCoins": 133.1,
+      "totalCoins": 19965,
       "spaceRuns": 1,
       "items": {
-        "shield-bubble": 85,
-        "light-feather": 77,
-        "hourglass": 61,
-        "goldenEgg": 84,
-        "magnet": 82,
-        "ghost-mask": 45,
-        "shrink-moon": 57,
-        "updraft": 48,
-        "lightning": 41,
-        "spring-shoe": 27,
-        "double-star": 24,
+        "shield-bubble": 61,
+        "light-feather": 82,
+        "hourglass": 63,
+        "goldenEgg": 88,
+        "magnet": 94,
+        "ghost-mask": 65,
+        "shrink-moon": 48,
+        "updraft": 50,
+        "lightning": 33,
+        "spring-shoe": 25,
+        "double-star": 16,
         "portal": 24,
-        "rainbow-ring": 25,
-        "lucky-chest": 8,
-        "victory-crown": 6
+        "rainbow-ring": 11,
+        "lucky-chest": 10,
+        "victory-crown": 3
       },
       "collected": {
-        "shield-bubble": 73,
-        "light-feather": 69,
+        "shield-bubble": 56,
+        "light-feather": 72,
         "hourglass": 56,
-        "goldenEgg": 74,
-        "magnet": 73,
-        "ghost-mask": 42,
-        "shrink-moon": 52,
-        "updraft": 43,
-        "lightning": 34,
-        "spring-shoe": 24,
-        "double-star": 21,
-        "portal": 21,
-        "rainbow-ring": 21,
+        "goldenEgg": 75,
+        "magnet": 91,
+        "ghost-mask": 57,
+        "shrink-moon": 44,
+        "updraft": 42,
+        "lightning": 30,
+        "spring-shoe": 22,
+        "double-star": 12,
+        "portal": 22,
+        "rainbow-ring": 9,
         "lucky-chest": 8,
-        "victory-crown": 5
+        "victory-crown": 2
       },
       "traps": {
-        "spike-piston": 215,
-        "electric-gate": 55,
-        "windmill": 36,
-        "headwind-cloud": 32,
-        "falling-boulder": 13,
-        "pendulum-ball": 6
+        "spike-piston": 209,
+        "electric-gate": 59,
+        "windmill": 38,
+        "headwind-cloud": 26,
+        "falling-boulder": 17,
+        "pendulum-ball": 7
       },
       "encounters": {
         "cloud": {
-          "seen": 302,
-          "hits": 32,
-          "deaths": 16
+          "seen": 313,
+          "hits": 46,
+          "deaths": 18
         },
         "space": {
-          "seen": 4,
-          "hits": 0,
-          "deaths": 0
+          "seen": 1,
+          "hits": 1,
+          "deaths": 1
         },
         "ocean": {
           "seen": 0,
@@ -185,1210 +184,1210 @@
         }
       },
       "peak": {
-        "obstacles": 4,
+        "obstacles": 5,
         "meteorGates": 4,
         "traps": 2,
-        "pickups": 19,
+        "pickups": 20,
         "monsters": 1
       },
       "runs": [
         {
           "seed": 20261219,
-          "score": 196,
-          "coins": 704,
-          "seconds": 309.77,
-          "level": "space",
-          "cause": "meteor"
+          "score": 103,
+          "coins": 472,
+          "seconds": 159.58,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261220,
-          "score": 35,
-          "coins": 76,
-          "seconds": 63.5,
+          "score": 80,
+          "coins": 247,
+          "seconds": 128.8,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261221,
-          "score": 27,
-          "coins": 64,
-          "seconds": 52.48,
+          "score": 20,
+          "coins": 33,
+          "seconds": 38.45,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261222,
-          "score": 51,
-          "coins": 127,
-          "seconds": 90.97,
+          "score": 64,
+          "coins": 187,
+          "seconds": 105.58,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261223,
-          "score": 53,
-          "coins": 127,
-          "seconds": 92.27,
+          "score": 41,
+          "coins": 100,
+          "seconds": 70.82,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261224,
-          "score": 108,
-          "coins": 449,
-          "seconds": 177.32,
+          "score": 51,
+          "coins": 168,
+          "seconds": 86.3,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261225,
-          "score": 71,
-          "coins": 264,
-          "seconds": 120.15,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261226,
-          "score": 48,
-          "coins": 119,
-          "seconds": 85.45,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261227,
-          "score": 17,
-          "coins": 18,
-          "seconds": 34.83,
-          "level": "cloud",
-          "cause": "electric-gate"
-        },
-        {
-          "seed": 20261228,
-          "score": 41,
-          "coins": 82,
-          "seconds": 71.83,
+          "score": 67,
+          "coins": 210,
+          "seconds": 109.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261229,
-          "score": 107,
-          "coins": 316,
-          "seconds": 169.58,
+          "seed": 20261226,
+          "score": 109,
+          "coins": 404,
+          "seconds": 166.1,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261227,
+          "score": 35,
+          "coins": 109,
+          "seconds": 64.17,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261228,
+          "score": 18,
+          "coins": 17,
+          "seconds": 34.67,
           "level": "cloud",
           "cause": "monster"
         },
         {
+          "seed": 20261229,
+          "score": 23,
+          "coins": 48,
+          "seconds": 43.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261230,
-          "score": 28,
-          "coins": 61,
-          "seconds": 54.55,
+          "score": 29,
+          "coins": 50,
+          "seconds": 54.48,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261231,
-          "score": 98,
-          "coins": 415,
-          "seconds": 160.88,
+          "score": 18,
+          "coins": 8,
+          "seconds": 34.52,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261232,
-          "score": 63,
-          "coins": 259,
-          "seconds": 107.08,
+          "score": 24,
+          "coins": 28,
+          "seconds": 43.72,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261233,
-          "score": 19,
-          "coins": 35,
-          "seconds": 36.78,
+          "score": 53,
+          "coins": 172,
+          "seconds": 86.88,
           "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261234,
           "score": 31,
-          "coins": 62,
-          "seconds": 57.63,
+          "coins": 49,
+          "seconds": 57.17,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261235,
-          "score": 30,
-          "coins": 57,
-          "seconds": 57.08,
+          "score": 31,
+          "coins": 85,
+          "seconds": 57.33,
           "level": "cloud",
-          "cause": "flag"
+          "cause": "obstacle"
         },
         {
           "seed": 20261236,
-          "score": 59,
-          "coins": 164,
-          "seconds": 101.18,
+          "score": 18,
+          "coins": 27,
+          "seconds": 34.78,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261237,
-          "score": 19,
-          "coins": 17,
-          "seconds": 37.57,
+          "score": 97,
+          "coins": 327,
+          "seconds": 152.1,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261238,
+          "score": 36,
+          "coins": 117,
+          "seconds": 63.22,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261238,
-          "score": 37,
-          "coins": 68,
-          "seconds": 66.85,
-          "level": "cloud",
-          "cause": "flag"
-        },
-        {
           "seed": 20261239,
-          "score": 26,
-          "coins": 52,
-          "seconds": 48.03,
+          "score": 23,
+          "coins": 41,
+          "seconds": 43.45,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261240,
-          "score": 66,
-          "coins": 156,
-          "seconds": 113.35,
+          "score": 29,
+          "coins": 56,
+          "seconds": 52.77,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261241,
-          "score": 41,
-          "coins": 101,
-          "seconds": 77.67,
+          "score": 91,
+          "coins": 269,
+          "seconds": 144.03,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261242,
-          "score": 71,
-          "coins": 258,
-          "seconds": 124.85,
+          "score": 18,
+          "coins": 17,
+          "seconds": 34.5,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261243,
-          "score": 11,
-          "coins": 4,
-          "seconds": 24.25,
+          "score": 10,
+          "coins": 6,
+          "seconds": 22.35,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261244,
-          "score": 17,
-          "coins": 19,
-          "seconds": 34.43,
+          "score": 50,
+          "coins": 140,
+          "seconds": 84.23,
           "level": "cloud",
-          "cause": "electric-gate"
+          "cause": "obstacle"
         },
         {
           "seed": 20261245,
-          "score": 47,
-          "coins": 135,
-          "seconds": 82.93,
+          "score": 35,
+          "coins": 75,
+          "seconds": 61.83,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261246,
-          "score": 35,
-          "coins": 81,
-          "seconds": 65.75,
+          "score": 26,
+          "coins": 72,
+          "seconds": 48.38,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261247,
-          "score": 63,
-          "coins": 160,
-          "seconds": 112.18,
+          "score": 64,
+          "coins": 189,
+          "seconds": 110.12,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261248,
-          "score": 55,
-          "coins": 221,
-          "seconds": 96.68,
+          "score": 42,
+          "coins": 142,
+          "seconds": 73.83,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261249,
-          "score": 109,
-          "coins": 431,
-          "seconds": 180.23,
+          "score": 23,
+          "coins": 38,
+          "seconds": 42.15,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261250,
-          "score": 13,
-          "coins": 8,
-          "seconds": 27.53,
+          "score": 45,
+          "coins": 116,
+          "seconds": 79.98,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261251,
-          "score": 47,
-          "coins": 107,
-          "seconds": 86.05,
+          "score": 16,
+          "coins": 18,
+          "seconds": 34.07,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261252,
-          "score": 101,
-          "coins": 292,
-          "seconds": 167.62,
+          "score": 65,
+          "coins": 127,
+          "seconds": 106.83,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261253,
           "score": 63,
-          "coins": 134,
-          "seconds": 111.97,
+          "coins": 115,
+          "seconds": 103.65,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261254,
-          "score": 36,
-          "coins": 82,
-          "seconds": 66.47,
+          "score": 85,
+          "coins": 355,
+          "seconds": 135.17,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261255,
-          "score": 32,
-          "coins": 93,
-          "seconds": 58.75,
+          "score": 28,
+          "coins": 59,
+          "seconds": 50.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261256,
-          "score": 46,
-          "coins": 126,
-          "seconds": 81.18,
+          "score": 92,
+          "coins": 253,
+          "seconds": 142.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261257,
           "score": 9,
-          "coins": 6,
-          "seconds": 20.57,
+          "coins": 8,
+          "seconds": 20.55,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261258,
-          "score": 15,
-          "coins": 25,
-          "seconds": 31.45,
-          "level": "cloud",
-          "cause": "electric-gate"
-        },
-        {
-          "seed": 20261259,
-          "score": 62,
-          "coins": 237,
-          "seconds": 108.37,
+          "score": 46,
+          "coins": 66,
+          "seconds": 78.23,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261260,
-          "score": 37,
-          "coins": 88,
-          "seconds": 66.38,
+          "seed": 20261259,
+          "score": 28,
+          "coins": 38,
+          "seconds": 52.05,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "bounds"
+        },
+        {
+          "seed": 20261260,
+          "score": 70,
+          "coins": 273,
+          "seconds": 112.4,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261261,
-          "score": 51,
-          "coins": 147,
-          "seconds": 89.05,
+          "score": 67,
+          "coins": 214,
+          "seconds": 109.32,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261262,
-          "score": 70,
-          "coins": 261,
-          "seconds": 119.47,
+          "score": 37,
+          "coins": 93,
+          "seconds": 64.23,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261263,
-          "score": 106,
-          "coins": 456,
-          "seconds": 171.93,
+          "score": 69,
+          "coins": 332,
+          "seconds": 113.13,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261264,
           "score": 17,
-          "coins": 11,
-          "seconds": 33.72,
+          "coins": 13,
+          "seconds": 33.7,
           "level": "cloud",
           "cause": "bounds"
         },
         {
           "seed": 20261265,
-          "score": 33,
-          "coins": 82,
-          "seconds": 61.25,
+          "score": 21,
+          "coins": 31,
+          "seconds": 40.35,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261266,
-          "score": 62,
-          "coins": 229,
-          "seconds": 106.98,
+          "score": 64,
+          "coins": 171,
+          "seconds": 103.83,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "bounds"
         },
         {
           "seed": 20261267,
-          "score": 18,
-          "coins": 20,
-          "seconds": 35.3,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261268,
           "score": 38,
-          "coins": 98,
-          "seconds": 71.57,
+          "coins": 60,
+          "seconds": 68.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261268,
+          "score": 84,
+          "coins": 236,
+          "seconds": 138.32,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
           "seed": 20261269,
-          "score": 21,
-          "coins": 45,
-          "seconds": 41.45,
+          "score": 36,
+          "coins": 72,
+          "seconds": 66.77,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261270,
-          "score": 57,
-          "coins": 181,
-          "seconds": 98.45,
+          "score": 73,
+          "coins": 191,
+          "seconds": 119.67,
           "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261271,
-          "score": 31,
-          "coins": 93,
-          "seconds": 57.13,
+          "score": 32,
+          "coins": 123,
+          "seconds": 59.13,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261272,
-          "score": 87,
-          "coins": 342,
-          "seconds": 144.38,
+          "score": 73,
+          "coins": 235,
+          "seconds": 117.38,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261273,
-          "score": 42,
-          "coins": 105,
-          "seconds": 74.33,
+          "score": 43,
+          "coins": 111,
+          "seconds": 73.48,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261274,
-          "score": 87,
-          "coins": 315,
-          "seconds": 144.78,
+          "score": 15,
+          "coins": 14,
+          "seconds": 30.52,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261275,
-          "score": 35,
-          "coins": 83,
-          "seconds": 65.8,
+          "score": 73,
+          "coins": 256,
+          "seconds": 122.75,
           "level": "cloud",
-          "cause": "electric-gate"
+          "cause": "obstacle"
         },
         {
           "seed": 20261276,
-          "score": 12,
-          "coins": 6,
-          "seconds": 26.02,
+          "score": 33,
+          "coins": 61,
+          "seconds": 60.2,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261277,
-          "score": 52,
-          "coins": 181,
-          "seconds": 90.28,
+          "score": 64,
+          "coins": 248,
+          "seconds": 103.32,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261278,
-          "score": 72,
-          "coins": 185,
-          "seconds": 122.57,
+          "score": 41,
+          "coins": 76,
+          "seconds": 70.23,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261279,
-          "score": 16,
-          "coins": 23,
-          "seconds": 32.37,
+          "score": 23,
+          "coins": 44,
+          "seconds": 43.17,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261280,
-          "score": 27,
-          "coins": 66,
-          "seconds": 51.22,
+          "score": 22,
+          "coins": 37,
+          "seconds": 40.8,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "spike-piston"
         },
         {
           "seed": 20261281,
-          "score": 18,
-          "coins": 18,
-          "seconds": 35.9,
+          "score": 44,
+          "coins": 154,
+          "seconds": 76.18,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261282,
-          "score": 42,
-          "coins": 110,
-          "seconds": 76.58,
+          "score": 32,
+          "coins": 57,
+          "seconds": 58.5,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261283,
-          "score": 83,
-          "coins": 320,
-          "seconds": 143.47,
+          "score": 30,
+          "coins": 49,
+          "seconds": 53.52,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261284,
-          "score": 57,
-          "coins": 175,
-          "seconds": 100.57,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261285,
-          "score": 70,
-          "coins": 179,
-          "seconds": 118.87,
+          "score": 13,
+          "coins": 14,
+          "seconds": 27.3,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261285,
+          "score": 32,
+          "coins": 80,
+          "seconds": 58.87,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
           "seed": 20261286,
-          "score": 19,
-          "coins": 27,
-          "seconds": 37.68,
+          "score": 44,
+          "coins": 96,
+          "seconds": 74.73,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261287,
-          "score": 31,
-          "coins": 77,
-          "seconds": 58.85,
+          "score": 125,
+          "coins": 490,
+          "seconds": 185.07,
           "level": "cloud",
-          "cause": "windmill"
+          "cause": "obstacle"
         },
         {
           "seed": 20261288,
           "score": 19,
-          "coins": 25,
-          "seconds": 36.95,
+          "coins": 27,
+          "seconds": 36.43,
           "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261289,
-          "score": 23,
-          "coins": 26,
-          "seconds": 45.72,
+          "score": 37,
+          "coins": 115,
+          "seconds": 65.45,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261290,
-          "score": 59,
-          "coins": 150,
-          "seconds": 104.75,
+          "score": 10,
+          "coins": 8,
+          "seconds": 22.08,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261291,
-          "score": 25,
-          "coins": 45,
-          "seconds": 48.05,
+          "score": 24,
+          "coins": 38,
+          "seconds": 46.27,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261292,
-          "score": 84,
-          "coins": 245,
-          "seconds": 134.85,
+          "score": 51,
+          "coins": 115,
+          "seconds": 85.23,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261293,
-          "score": 90,
-          "coins": 286,
-          "seconds": 150.18,
+          "score": 124,
+          "coins": 523,
+          "seconds": 186.45,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261294,
-          "score": 18,
-          "coins": 15,
-          "seconds": 35.23,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261295,
-          "score": 62,
-          "coins": 299,
-          "seconds": 107.07,
+          "score": 23,
+          "coins": 26,
+          "seconds": 43.27,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261295,
+          "score": 64,
+          "coins": 340,
+          "seconds": 104.17,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
           "seed": 20261296,
-          "score": 35,
-          "coins": 76,
-          "seconds": 65.73,
+          "score": 81,
+          "coins": 316,
+          "seconds": 131.32,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261297,
-          "score": 110,
-          "coins": 435,
-          "seconds": 178.4,
+          "score": 122,
+          "coins": 485,
+          "seconds": 180.22,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261298,
-          "score": 37,
-          "coins": 89,
-          "seconds": 71.28,
+          "score": 56,
+          "coins": 173,
+          "seconds": 94.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261299,
-          "score": 18,
-          "coins": 24,
-          "seconds": 35.77,
+          "score": 13,
+          "coins": 14,
+          "seconds": 27.23,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261300,
-          "score": 10,
-          "coins": 17,
-          "seconds": 22.25,
+          "score": 17,
+          "coins": 25,
+          "seconds": 33.98,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261301,
-          "score": 84,
-          "coins": 265,
-          "seconds": 139.93,
+          "score": 105,
+          "coins": 375,
+          "seconds": 159.35,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261302,
-          "score": 53,
-          "coins": 255,
-          "seconds": 93.38,
+          "score": 39,
+          "coins": 142,
+          "seconds": 67.85,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261303,
-          "score": 73,
-          "coins": 236,
-          "seconds": 126.43,
+          "score": 34,
+          "coins": 66,
+          "seconds": 60.15,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261304,
-          "score": 10,
-          "coins": 6,
-          "seconds": 21,
+          "score": 30,
+          "coins": 97,
+          "seconds": 54.27,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261305,
-          "score": 13,
-          "coins": 25,
-          "seconds": 27.85,
+          "score": 18,
+          "coins": 39,
+          "seconds": 35.4,
           "level": "cloud",
-          "cause": "electric-gate"
+          "cause": "obstacle"
         },
         {
           "seed": 20261306,
           "score": 32,
-          "coins": 99,
-          "seconds": 57.47,
+          "coins": 103,
+          "seconds": 57.37,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261307,
-          "score": 26,
-          "coins": 51,
-          "seconds": 49.22,
+          "score": 54,
+          "coins": 190,
+          "seconds": 91.67,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261308,
-          "score": 22,
-          "coins": 29,
-          "seconds": 42.78,
+          "score": 12,
+          "coins": 11,
+          "seconds": 25.55,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261309,
-          "score": 138,
-          "coins": 483,
-          "seconds": 218.43,
+          "score": 102,
+          "coins": 422,
+          "seconds": 153.8,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261310,
-          "score": 43,
-          "coins": 83,
-          "seconds": 79.97,
+          "score": 27,
+          "coins": 56,
+          "seconds": 50.15,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261311,
-          "score": 87,
-          "coins": 390,
-          "seconds": 143.53,
+          "score": 51,
+          "coins": 209,
+          "seconds": 84.93,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261312,
-          "score": 18,
-          "coins": 34,
-          "seconds": 35.8,
+          "score": 34,
+          "coins": 74,
+          "seconds": 60.7,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261313,
-          "score": 45,
-          "coins": 104,
-          "seconds": 81.27,
+          "score": 19,
+          "coins": 22,
+          "seconds": 37.33,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261314,
-          "score": 11,
-          "coins": 12,
-          "seconds": 24.02,
+          "score": 68,
+          "coins": 155,
+          "seconds": 112.47,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261315,
-          "score": 24,
-          "coins": 43,
-          "seconds": 47.42,
+          "score": 41,
+          "coins": 123,
+          "seconds": 74.65,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261316,
-          "score": 82,
-          "coins": 276,
-          "seconds": 137.43,
+          "score": 9,
+          "coins": 10,
+          "seconds": 20.43,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261317,
-          "score": 16,
-          "coins": 16,
-          "seconds": 32.55,
+          "score": 85,
+          "coins": 199,
+          "seconds": 133.52,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261318,
-          "score": 14,
-          "coins": 16,
-          "seconds": 29.42,
+          "score": 18,
+          "coins": 24,
+          "seconds": 34.68,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261319,
-          "score": 115,
-          "coins": 399,
-          "seconds": 185.45,
+          "score": 54,
+          "coins": 183,
+          "seconds": 92.5,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261320,
-          "score": 64,
-          "coins": 136,
-          "seconds": 108.83,
+          "score": 69,
+          "coins": 192,
+          "seconds": 111.05,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261321,
-          "score": 46,
-          "coins": 118,
-          "seconds": 81.25,
+          "score": 38,
+          "coins": 92,
+          "seconds": 68.2,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261322,
-          "score": 52,
-          "coins": 147,
-          "seconds": 88.88,
+          "score": 48,
+          "coins": 160,
+          "seconds": 83.37,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261323,
-          "score": 37,
-          "coins": 113,
-          "seconds": 66.82,
+          "score": 74,
+          "coins": 175,
+          "seconds": 117.4,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261324,
-          "score": 25,
-          "coins": 45,
-          "seconds": 47.6,
+          "score": 12,
+          "coins": 19,
+          "seconds": 25.6,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261325,
-          "score": 15,
-          "coins": 18,
-          "seconds": 31.12,
+          "score": 37,
+          "coins": 109,
+          "seconds": 67.93,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261326,
-          "score": 9,
-          "coins": 10,
-          "seconds": 20.33,
+          "score": 16,
+          "coins": 18,
+          "seconds": 30.78,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261327,
-          "score": 33,
-          "coins": 105,
-          "seconds": 63.68,
+          "score": 39,
+          "coins": 78,
+          "seconds": 70.08,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261328,
-          "score": 22,
-          "coins": 33,
-          "seconds": 42.63,
+          "score": 34,
+          "coins": 119,
+          "seconds": 60.68,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261329,
-          "score": 62,
-          "coins": 192,
-          "seconds": 106.35,
+          "score": 64,
+          "coins": 178,
+          "seconds": 107.12,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261330,
-          "score": 32,
-          "coins": 66,
-          "seconds": 59.52,
+          "score": 82,
+          "coins": 293,
+          "seconds": 131.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261331,
-          "score": 31,
-          "coins": 49,
-          "seconds": 57.23,
+          "score": 21,
+          "coins": 35,
+          "seconds": 41.87,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261332,
-          "score": 80,
-          "coins": 268,
-          "seconds": 138.33,
+          "score": 35,
+          "coins": 109,
+          "seconds": 62.73,
           "level": "cloud",
           "cause": "windmill"
         },
         {
           "seed": 20261333,
-          "score": 20,
-          "coins": 34,
-          "seconds": 39.75,
+          "score": 27,
+          "coins": 55,
+          "seconds": 51.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261334,
-          "score": 8,
-          "coins": 3,
-          "seconds": 18.58,
+          "score": 72,
+          "coins": 275,
+          "seconds": 116.02,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261335,
-          "score": 26,
-          "coins": 30,
-          "seconds": 49.42,
+          "score": 62,
+          "coins": 170,
+          "seconds": 102.57,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261336,
-          "score": 20,
-          "coins": 32,
-          "seconds": 38.83,
+          "score": 29,
+          "coins": 60,
+          "seconds": 53.3,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261337,
-          "score": 44,
-          "coins": 170,
-          "seconds": 78.15,
+          "score": 60,
+          "coins": 210,
+          "seconds": 100.08,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261338,
           "score": 37,
-          "coins": 108,
-          "seconds": 66.98,
+          "coins": 65,
+          "seconds": 63.95,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261339,
-          "score": 32,
-          "coins": 59,
-          "seconds": 59.08,
+          "score": 27,
+          "coins": 67,
+          "seconds": 49.58,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261340,
-          "score": 74,
-          "coins": 218,
-          "seconds": 123.75,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261341,
-          "score": 54,
-          "coins": 134,
-          "seconds": 94.45,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261342,
-          "score": 37,
-          "coins": 85,
-          "seconds": 66.15,
+          "score": 36,
+          "coins": 53,
+          "seconds": 62.43,
           "level": "cloud",
           "cause": "monster"
         },
         {
+          "seed": 20261341,
+          "score": 39,
+          "coins": 88,
+          "seconds": 67.28,
+          "level": "cloud",
+          "cause": "spike-piston"
+        },
+        {
+          "seed": 20261342,
+          "score": 24,
+          "coins": 48,
+          "seconds": 45.1,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261343,
-          "score": 21,
-          "coins": 31,
-          "seconds": 39.65,
+          "score": 28,
+          "coins": 39,
+          "seconds": 50.95,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261344,
-          "score": 57,
-          "coins": 151,
-          "seconds": 104.2,
+          "score": 21,
+          "coins": 36,
+          "seconds": 39.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261345,
-          "score": 30,
-          "coins": 94,
-          "seconds": 56.05,
+          "score": 22,
+          "coins": 20,
+          "seconds": 41.02,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "windmill"
         },
         {
           "seed": 20261346,
-          "score": 4,
-          "coins": 12,
-          "seconds": 11.65,
+          "score": 7,
+          "coins": 14,
+          "seconds": 17.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261347,
-          "score": 125,
-          "coins": 449,
-          "seconds": 204.52,
-          "level": "cloud",
-          "cause": "obstacle"
+          "score": 152,
+          "coins": 637,
+          "seconds": 223.52,
+          "level": "space",
+          "cause": "monster"
         },
         {
           "seed": 20261348,
-          "score": 42,
-          "coins": 126,
-          "seconds": 74.73,
+          "score": 36,
+          "coins": 82,
+          "seconds": 62.15,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261349,
-          "score": 131,
-          "coins": 543,
-          "seconds": 205.57,
+          "score": 61,
+          "coins": 269,
+          "seconds": 102.2,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261350,
-          "score": 26,
-          "coins": 41,
-          "seconds": 49.22,
+          "score": 31,
+          "coins": 55,
+          "seconds": 56,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "flag"
         },
         {
           "seed": 20261351,
-          "score": 24,
-          "coins": 23,
-          "seconds": 45.78,
+          "score": 53,
+          "coins": 166,
+          "seconds": 91.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261352,
-          "score": 29,
-          "coins": 76,
-          "seconds": 55.32,
+          "score": 51,
+          "coins": 139,
+          "seconds": 85.48,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261353,
-          "score": 16,
-          "coins": 17,
-          "seconds": 32.95,
+          "score": 39,
+          "coins": 91,
+          "seconds": 67.45,
           "level": "cloud",
-          "cause": "electric-gate"
+          "cause": "monster"
         },
         {
           "seed": 20261354,
-          "score": 30,
-          "coins": 42,
-          "seconds": 55.88,
+          "score": 20,
+          "coins": 27,
+          "seconds": 38.5,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261355,
-          "score": 29,
-          "coins": 73,
-          "seconds": 55.65,
+          "score": 27,
+          "coins": 60,
+          "seconds": 48.12,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261356,
-          "score": 12,
-          "coins": 6,
-          "seconds": 25.63,
+          "score": 33,
+          "coins": 47,
+          "seconds": 58.57,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261357,
-          "score": 94,
-          "coins": 335,
-          "seconds": 153.78,
+          "score": 53,
+          "coins": 160,
+          "seconds": 88.23,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261358,
-          "score": 7,
-          "coins": 12,
-          "seconds": 17.15,
+          "score": 48,
+          "coins": 225,
+          "seconds": 84.2,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261359,
-          "score": 38,
-          "coins": 123,
-          "seconds": 69.42,
+          "score": 77,
+          "coins": 299,
+          "seconds": 127.82,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261360,
           "score": 15,
-          "coins": 22,
-          "seconds": 30.9,
+          "coins": 12,
+          "seconds": 30.87,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261361,
-          "score": 37,
-          "coins": 67,
-          "seconds": 69.4,
+          "score": 30,
+          "coins": 53,
+          "seconds": 54.3,
           "level": "cloud",
-          "cause": "windmill"
+          "cause": "obstacle"
         },
         {
           "seed": 20261362,
-          "score": 21,
-          "coins": 32,
-          "seconds": 40.27,
+          "score": 65,
+          "coins": 156,
+          "seconds": 109.08,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261363,
           "score": 67,
-          "coins": 144,
-          "seconds": 114.73,
+          "coins": 226,
+          "seconds": 113.05,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261364,
-          "score": 31,
-          "coins": 84,
-          "seconds": 57.93,
+          "score": 96,
+          "coins": 391,
+          "seconds": 148.92,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261365,
-          "score": 77,
-          "coins": 228,
-          "seconds": 128.88,
+          "score": 11,
+          "coins": 11,
+          "seconds": 24.23,
           "level": "cloud",
-          "cause": "windmill"
+          "cause": "obstacle"
         },
         {
           "seed": 20261366,
-          "score": 18,
-          "coins": 37,
-          "seconds": 35.23,
+          "score": 95,
+          "coins": 340,
+          "seconds": 148.63,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261367,
-          "score": 14,
-          "coins": 7,
-          "seconds": 29.22,
+          "score": 42,
+          "coins": 63,
+          "seconds": 73.63,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261368,
-          "score": 37,
-          "coins": 66,
-          "seconds": 66.88,
+          "score": 39,
+          "coins": 85,
+          "seconds": 68.07,
           "level": "cloud",
           "cause": "obstacle"
         }
@@ -1401,1739 +1400,1738 @@
       "limit": 1200,
       "reached": {
         "cloud": 200,
-        "space": 127,
-        "ocean": 58,
-        "lava": 26,
-        "ice": 8
+        "space": 77,
+        "ocean": 34,
+        "lava": 10,
+        "ice": 6
       },
       "timedOut": 0,
       "opening": {
         "trap": {
           "runs": 200,
           "medianScore": 8,
-          "medianSeconds": 14.57
+          "medianSeconds": 14.48
         },
         "monster": {
           "runs": 200,
           "medianScore": 17,
-          "medianSeconds": 30.25
+          "medianSeconds": 29.77
         }
       },
-      "cloudGates": 26573,
-      "spaceGates": 24003,
-      "coinsSeen": 106782,
-      "flags": 487,
+      "cloudGates": 23506,
+      "spaceGates": 14253,
+      "coinsSeen": 81971,
+      "flags": 359,
       "hits": {
-        "obstacle": 308,
-        "meteor": 182,
-        "monster": 201,
-        "jellyfish": 62,
-        "spike-piston": 3,
-        "flag": 27,
-        "pendulum-ball": 57,
-        "electric-gate": 24,
-        "windmill": 30,
-        "falling-boulder": 9,
-        "bounds": 4,
-        "fireball": 27,
-        "icicle": 9
+        "obstacle": 359,
+        "monster": 195,
+        "meteor": 133,
+        "jellyfish": 34,
+        "falling-boulder": 12,
+        "electric-gate": 20,
+        "pendulum-ball": 43,
+        "fireball": 12,
+        "icicle": 5,
+        "flag": 17,
+        "windmill": 31,
+        "spike-piston": 1
       },
       "deaths": {
-        "jellyfish": 24,
-        "meteor": 46,
-        "obstacle": 38,
-        "monster": 52,
-        "pendulum-ball": 16,
-        "falling-boulder": 2,
-        "bounds": 1,
-        "fireball": 10,
-        "icicle": 5,
-        "windmill": 4,
-        "flag": 2
+        "jellyfish": 15,
+        "obstacle": 62,
+        "pendulum-ball": 11,
+        "icicle": 1,
+        "monster": 67,
+        "meteor": 26,
+        "flag": 1,
+        "falling-boulder": 3,
+        "fireball": 4,
+        "electric-gate": 6,
+        "windmill": 4
       },
-      "revives": 743,
-      "meanScore": 252.565,
-      "medianScore": 224,
-      "maxScore": 720,
-      "meanCoins": 911.97,
-      "totalCoins": 182394,
-      "spaceRuns": 127,
+      "revives": 662,
+      "meanScore": 188.21,
+      "medianScore": 132,
+      "maxScore": 741,
+      "meanCoins": 697.23,
+      "totalCoins": 139446,
+      "spaceRuns": 77,
       "items": {
-        "shield-bubble": 1490,
-        "light-feather": 1454,
-        "hourglass": 1472,
-        "goldenEgg": 358,
-        "magnet": 1450,
-        "ghost-mask": 302,
-        "shrink-moon": 289,
-        "updraft": 269,
-        "lightning": 242,
-        "spring-shoe": 237,
-        "double-star": 236,
-        "portal": 214,
-        "rainbow-ring": 192,
-        "lucky-chest": 171,
-        "victory-crown": 156
+        "shield-bubble": 1007,
+        "light-feather": 978,
+        "hourglass": 976,
+        "goldenEgg": 281,
+        "magnet": 1005,
+        "ghost-mask": 282,
+        "shrink-moon": 262,
+        "updraft": 231,
+        "lightning": 215,
+        "spring-shoe": 207,
+        "double-star": 185,
+        "portal": 174,
+        "rainbow-ring": 158,
+        "lucky-chest": 124,
+        "victory-crown": 117
       },
       "collected": {
-        "shield-bubble": 1405,
-        "light-feather": 1322,
-        "hourglass": 1342,
-        "goldenEgg": 325,
-        "magnet": 1350,
-        "ghost-mask": 291,
-        "shrink-moon": 269,
-        "updraft": 254,
-        "lightning": 229,
-        "spring-shoe": 225,
-        "double-star": 222,
-        "portal": 205,
-        "rainbow-ring": 178,
-        "lucky-chest": 164,
-        "victory-crown": 149
+        "shield-bubble": 941,
+        "light-feather": 882,
+        "hourglass": 890,
+        "goldenEgg": 251,
+        "magnet": 939,
+        "ghost-mask": 262,
+        "shrink-moon": 243,
+        "updraft": 210,
+        "lightning": 197,
+        "spring-shoe": 194,
+        "double-star": 173,
+        "portal": 162,
+        "rainbow-ring": 151,
+        "lucky-chest": 112,
+        "victory-crown": 104
       },
       "traps": {
-        "spike-piston": 406,
-        "electric-gate": 200,
-        "windmill": 159,
-        "headwind-cloud": 140,
-        "falling-boulder": 103,
-        "pendulum-ball": 82
+        "spike-piston": 364,
+        "electric-gate": 185,
+        "windmill": 125,
+        "headwind-cloud": 112,
+        "falling-boulder": 80,
+        "pendulum-ball": 78
       },
       "encounters": {
         "cloud": {
-          "seen": 1430,
-          "hits": 62,
-          "deaths": 10
+          "seen": 1250,
+          "hits": 109,
+          "deaths": 36
         },
         "space": {
-          "seen": 1253,
-          "hits": 72,
-          "deaths": 23
+          "seen": 776,
+          "hits": 44,
+          "deaths": 17
         },
         "ocean": {
-          "seen": 674,
-          "hits": 38,
-          "deaths": 8
+          "seen": 359,
+          "hits": 25,
+          "deaths": 9
         },
         "lava": {
-          "seen": 267,
-          "hits": 19,
-          "deaths": 8
+          "seen": 153,
+          "hits": 9,
+          "deaths": 0
         },
         "ice": {
-          "seen": 71,
-          "hits": 10,
-          "deaths": 3
+          "seen": 53,
+          "hits": 8,
+          "deaths": 5
         }
       },
       "peak": {
-        "obstacles": 4,
+        "obstacles": 5,
         "meteorGates": 5,
         "traps": 2,
-        "pickups": 19,
+        "pickups": 20,
         "monsters": 1
       },
       "runs": [
         {
           "seed": 20261219,
-          "score": 396,
-          "coins": 1460,
-          "seconds": 568.97,
+          "score": 402,
+          "coins": 1440,
+          "seconds": 556.93,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
           "seed": 20261220,
-          "score": 264,
-          "coins": 1180,
-          "seconds": 396.28,
-          "level": "space",
-          "cause": "meteor"
+          "score": 101,
+          "coins": 474,
+          "seconds": 154.67,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261221,
-          "score": 122,
-          "coins": 595,
-          "seconds": 195.32,
+          "score": 133,
+          "coins": 587,
+          "seconds": 195.45,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261222,
-          "score": 272,
-          "coins": 981,
-          "seconds": 412.07,
-          "level": "space",
-          "cause": "monster"
+          "score": 115,
+          "coins": 521,
+          "seconds": 174.83,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261223,
-          "score": 224,
-          "coins": 802,
-          "seconds": 334.93,
-          "level": "space",
-          "cause": "monster"
+          "score": 37,
+          "coins": 105,
+          "seconds": 63.73,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261224,
-          "score": 260,
-          "coins": 950,
-          "seconds": 388.72,
-          "level": "space",
-          "cause": "meteor"
+          "score": 124,
+          "coins": 631,
+          "seconds": 181.4,
+          "level": "cloud",
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261225,
-          "score": 272,
-          "coins": 1022,
-          "seconds": 404.57,
-          "level": "space",
-          "cause": "meteor"
+          "score": 657,
+          "coins": 2455,
+          "seconds": 827.6,
+          "level": "ice",
+          "cause": "icicle"
         },
         {
           "seed": 20261226,
-          "score": 95,
-          "coins": 377,
-          "seconds": 156.05,
+          "score": 84,
+          "coins": 311,
+          "seconds": 129.57,
           "level": "cloud",
-          "cause": "pendulum-ball"
+          "cause": "obstacle"
         },
         {
           "seed": 20261227,
-          "score": 261,
-          "coins": 962,
-          "seconds": 397.97,
-          "level": "space",
-          "cause": "meteor"
+          "score": 146,
+          "coins": 636,
+          "seconds": 208.15,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261228,
-          "score": 119,
-          "coins": 487,
-          "seconds": 193.07,
+          "score": 142,
+          "coins": 643,
+          "seconds": 204.92,
           "level": "cloud",
-          "cause": "falling-boulder"
+          "cause": "monster"
         },
         {
           "seed": 20261229,
-          "score": 96,
-          "coins": 319,
-          "seconds": 154.93,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261230,
-          "score": 274,
-          "coins": 1103,
-          "seconds": 415.83,
+          "score": 224,
+          "coins": 931,
+          "seconds": 324.3,
           "level": "space",
           "cause": "monster"
         },
         {
+          "seed": 20261230,
+          "score": 72,
+          "coins": 237,
+          "seconds": 115.32,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261231,
-          "score": 191,
-          "coins": 907,
-          "seconds": 299.48,
-          "level": "space",
-          "cause": "meteor"
+          "score": 413,
+          "coins": 1267,
+          "seconds": 577.58,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261232,
-          "score": 268,
-          "coins": 1161,
-          "seconds": 406.68,
-          "level": "space",
-          "cause": "meteor"
+          "score": 103,
+          "coins": 555,
+          "seconds": 158.13,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261233,
-          "score": 279,
-          "coins": 1019,
-          "seconds": 407.6,
+          "score": 209,
+          "coins": 763,
+          "seconds": 302.45,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261234,
-          "score": 272,
-          "coins": 1102,
-          "seconds": 415.92,
-          "level": "space",
-          "cause": "meteor"
+          "score": 133,
+          "coins": 636,
+          "seconds": 198.17,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261235,
-          "score": 51,
-          "coins": 241,
-          "seconds": 88.62,
+          "score": 108,
+          "coins": 416,
+          "seconds": 163.58,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
           "seed": 20261236,
-          "score": 212,
-          "coins": 936,
-          "seconds": 322.05,
-          "level": "space",
+          "score": 92,
+          "coins": 386,
+          "seconds": 140.55,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261237,
-          "score": 127,
-          "coins": 617,
-          "seconds": 195.85,
+          "score": 53,
+          "coins": 146,
+          "seconds": 87.28,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
           "seed": 20261238,
-          "score": 303,
-          "coins": 1017,
-          "seconds": 455.58,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 269,
+          "coins": 1044,
+          "seconds": 383.63,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261239,
-          "score": 79,
-          "coins": 276,
-          "seconds": 135.67,
+          "score": 75,
+          "coins": 220,
+          "seconds": 120.08,
           "level": "cloud",
-          "cause": "pendulum-ball"
+          "cause": "flag"
         },
         {
           "seed": 20261240,
-          "score": 78,
-          "coins": 246,
-          "seconds": 128.22,
+          "score": 136,
+          "coins": 593,
+          "seconds": 200.17,
           "level": "cloud",
-          "cause": "monster"
+          "cause": "obstacle"
         },
         {
           "seed": 20261241,
-          "score": 71,
-          "coins": 239,
-          "seconds": 120.17,
-          "level": "cloud",
-          "cause": "bounds"
+          "score": 343,
+          "coins": 1114,
+          "seconds": 477.37,
+          "level": "ocean",
+          "cause": "monster"
         },
         {
           "seed": 20261242,
           "score": 81,
-          "coins": 387,
-          "seconds": 138.27,
+          "coins": 432,
+          "seconds": 131.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261243,
-          "score": 127,
-          "coins": 521,
-          "seconds": 198.32,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261244,
-          "score": 353,
-          "coins": 1196,
-          "seconds": 520.5,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261245,
-          "score": 240,
-          "coins": 912,
-          "seconds": 367.35,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261246,
-          "score": 118,
-          "coins": 588,
-          "seconds": 191.45,
+          "score": 49,
+          "coins": 156,
+          "seconds": 84.65,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261244,
+          "score": 263,
+          "coins": 845,
+          "seconds": 373.92,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261245,
+          "score": 71,
+          "coins": 258,
+          "seconds": 114.15,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261246,
+          "score": 437,
+          "coins": 1490,
+          "seconds": 586.82,
+          "level": "ocean",
+          "cause": "jellyfish"
+        },
+        {
           "seed": 20261247,
           "score": 137,
-          "coins": 517,
-          "seconds": 217,
+          "coins": 676,
+          "seconds": 199,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261248,
-          "score": 107,
-          "coins": 564,
-          "seconds": 173.15,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261249,
-          "score": 407,
-          "coins": 1358,
-          "seconds": 573.4,
+          "score": 402,
+          "coins": 1589,
+          "seconds": 552.02,
           "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261250,
-          "score": 226,
-          "coins": 806,
-          "seconds": 340.5,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261251,
-          "score": 492,
-          "coins": 1628,
-          "seconds": 691.73,
-          "level": "lava",
           "cause": "monster"
         },
         {
-          "seed": 20261252,
-          "score": 418,
-          "coins": 1551,
-          "seconds": 591.13,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261253,
-          "score": 100,
-          "coins": 310,
-          "seconds": 166.63,
+          "seed": 20261249,
+          "score": 101,
+          "coins": 401,
+          "seconds": 157.13,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261250,
+          "score": 104,
+          "coins": 451,
+          "seconds": 160.67,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261251,
+          "score": 104,
+          "coins": 479,
+          "seconds": 156.13,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261252,
+          "score": 126,
+          "coins": 468,
+          "seconds": 186.15,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261253,
+          "score": 295,
+          "coins": 980,
+          "seconds": 426.83,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
           "seed": 20261254,
-          "score": 353,
-          "coins": 1269,
-          "seconds": 526.58,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 552,
+          "coins": 1793,
+          "seconds": 744.57,
+          "level": "lava",
+          "cause": "fireball"
         },
         {
           "seed": 20261255,
-          "score": 156,
-          "coins": 707,
-          "seconds": 245.58,
-          "level": "space",
-          "cause": "meteor"
+          "score": 119,
+          "coins": 585,
+          "seconds": 172.52,
+          "level": "cloud",
+          "cause": "falling-boulder"
         },
         {
           "seed": 20261256,
-          "score": 134,
-          "coins": 562,
-          "seconds": 211.67,
+          "score": 101,
+          "coins": 376,
+          "seconds": 151.73,
           "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261257,
-          "score": 101,
-          "coins": 413,
-          "seconds": 161.07,
+          "score": 41,
+          "coins": 119,
+          "seconds": 69.75,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261258,
-          "score": 141,
-          "coins": 466,
-          "seconds": 214.5,
-          "level": "cloud",
-          "cause": "obstacle"
+          "score": 259,
+          "coins": 969,
+          "seconds": 378.43,
+          "level": "space",
+          "cause": "monster"
         },
         {
           "seed": 20261259,
-          "score": 602,
-          "coins": 2056,
-          "seconds": 805.15,
-          "level": "ice",
+          "score": 152,
+          "coins": 658,
+          "seconds": 214.72,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261260,
-          "score": 187,
-          "coins": 740,
-          "seconds": 290.85,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261261,
-          "score": 357,
-          "coins": 1240,
-          "seconds": 521.35,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261262,
-          "score": 235,
-          "coins": 930,
-          "seconds": 354.77,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261263,
-          "score": 141,
-          "coins": 675,
-          "seconds": 219.6,
+          "score": 92,
+          "coins": 343,
+          "seconds": 142.88,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261264,
-          "score": 370,
-          "coins": 1213,
-          "seconds": 540.58,
+          "seed": 20261261,
+          "score": 111,
+          "coins": 400,
+          "seconds": 163.63,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261262,
+          "score": 344,
+          "coins": 1165,
+          "seconds": 481.57,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
+          "seed": 20261263,
+          "score": 602,
+          "coins": 2190,
+          "seconds": 794.02,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261264,
+          "score": 71,
+          "coins": 271,
+          "seconds": 112.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261265,
-          "score": 101,
-          "coins": 518,
-          "seconds": 164.9,
+          "score": 134,
+          "coins": 515,
+          "seconds": 194.13,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261266,
-          "score": 71,
-          "coins": 260,
-          "seconds": 119.87,
+          "score": 118,
+          "coins": 435,
+          "seconds": 175.75,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261267,
-          "score": 284,
-          "coins": 881,
-          "seconds": 428.8,
-          "level": "space",
-          "cause": "monster"
+          "score": 101,
+          "coins": 439,
+          "seconds": 158.98,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261268,
-          "score": 532,
-          "coins": 1614,
-          "seconds": 719.65,
+          "score": 590,
+          "coins": 1911,
+          "seconds": 773.8,
           "level": "lava",
           "cause": "fireball"
         },
         {
           "seed": 20261269,
-          "score": 720,
-          "coins": 2284,
-          "seconds": 929.5,
-          "level": "ice",
-          "cause": "monster"
+          "score": 141,
+          "coins": 552,
+          "seconds": 202.9,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261270,
-          "score": 424,
-          "coins": 1420,
-          "seconds": 609.4,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 230,
+          "coins": 786,
+          "seconds": 331.95,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261271,
-          "score": 258,
-          "coins": 860,
-          "seconds": 383.55,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261272,
-          "score": 177,
-          "coins": 755,
-          "seconds": 276.07,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261273,
-          "score": 424,
-          "coins": 1465,
-          "seconds": 594.08,
+          "score": 412,
+          "coins": 1342,
+          "seconds": 563.65,
           "level": "ocean",
           "cause": "monster"
         },
         {
+          "seed": 20261272,
+          "score": 122,
+          "coins": 589,
+          "seconds": 184.33,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261273,
+          "score": 275,
+          "coins": 990,
+          "seconds": 376.73,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
           "seed": 20261274,
+          "score": 220,
+          "coins": 896,
+          "seconds": 320.32,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261275,
+          "score": 37,
+          "coins": 112,
+          "seconds": 67.23,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261276,
           "score": 342,
-          "coins": 1331,
-          "seconds": 508.3,
+          "coins": 1150,
+          "seconds": 479.83,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261277,
+          "score": 362,
+          "coins": 1344,
+          "seconds": 502.65,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
-          "seed": 20261275,
-          "score": 108,
-          "coins": 486,
-          "seconds": 175.52,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261276,
-          "score": 126,
-          "coins": 555,
-          "seconds": 199.23,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261277,
-          "score": 164,
-          "coins": 630,
-          "seconds": 253.07,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
           "seed": 20261278,
-          "score": 147,
-          "coins": 615,
-          "seconds": 232.9,
+          "score": 65,
+          "coins": 182,
+          "seconds": 106.83,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261279,
-          "score": 237,
-          "coins": 959,
-          "seconds": 352.17,
-          "level": "space",
-          "cause": "meteor"
+          "score": 68,
+          "coins": 292,
+          "seconds": 108.28,
+          "level": "cloud",
+          "cause": "monster"
         },
         {
           "seed": 20261280,
-          "score": 291,
-          "coins": 1133,
-          "seconds": 434.98,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261281,
-          "score": 372,
-          "coins": 1227,
-          "seconds": 532.97,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261282,
-          "score": 284,
-          "coins": 905,
-          "seconds": 422.6,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261283,
-          "score": 152,
-          "coins": 631,
-          "seconds": 235.5,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261284,
-          "score": 147,
-          "coins": 760,
-          "seconds": 223.02,
+          "score": 105,
+          "coins": 505,
+          "seconds": 160.98,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261285,
-          "score": 139,
-          "coins": 542,
-          "seconds": 212.82,
+          "seed": 20261281,
+          "score": 133,
+          "coins": 493,
+          "seconds": 190.73,
           "level": "cloud",
           "cause": "monster"
         },
         {
+          "seed": 20261282,
+          "score": 42,
+          "coins": 112,
+          "seconds": 74.55,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261283,
+          "score": 302,
+          "coins": 1167,
+          "seconds": 434.78,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261284,
+          "score": 424,
+          "coins": 1366,
+          "seconds": 582.92,
+          "level": "ocean",
+          "cause": "jellyfish"
+        },
+        {
+          "seed": 20261285,
+          "score": 105,
+          "coins": 398,
+          "seconds": 157.92,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261286,
-          "score": 588,
-          "coins": 2133,
-          "seconds": 788.18,
-          "level": "lava",
+          "score": 164,
+          "coins": 731,
+          "seconds": 238.55,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261287,
-          "score": 130,
-          "coins": 484,
-          "seconds": 201.95,
+          "score": 114,
+          "coins": 404,
+          "seconds": 160.75,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261288,
-          "score": 109,
-          "coins": 475,
-          "seconds": 178.85,
+          "score": 104,
+          "coins": 434,
+          "seconds": 159.78,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261289,
-          "score": 98,
-          "coins": 330,
-          "seconds": 156.1,
+          "score": 101,
+          "coins": 403,
+          "seconds": 146.33,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261290,
-          "score": 264,
-          "coins": 1091,
-          "seconds": 400.5,
+          "score": 272,
+          "coins": 980,
+          "seconds": 383.83,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261291,
-          "score": 87,
-          "coins": 271,
-          "seconds": 146.38,
+          "score": 89,
+          "coins": 440,
+          "seconds": 138.82,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
           "seed": 20261292,
-          "score": 471,
-          "coins": 1489,
-          "seconds": 658.93,
-          "level": "lava",
+          "score": 40,
+          "coins": 78,
+          "seconds": 68.3,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261293,
-          "score": 658,
-          "coins": 2245,
-          "seconds": 846.98,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261294,
-          "score": 284,
-          "coins": 1108,
-          "seconds": 424.87,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261295,
-          "score": 212,
-          "coins": 930,
-          "seconds": 333.08,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261296,
-          "score": 247,
-          "coins": 938,
-          "seconds": 377.23,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261297,
-          "score": 504,
-          "coins": 1585,
-          "seconds": 688.12,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261298,
-          "score": 98,
-          "coins": 396,
-          "seconds": 165.7,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261299,
-          "score": 356,
-          "coins": 1280,
-          "seconds": 514.62,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261300,
-          "score": 105,
-          "coins": 422,
-          "seconds": 174.63,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261301,
-          "score": 50,
-          "coins": 139,
-          "seconds": 86.7,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261302,
-          "score": 273,
-          "coins": 1025,
-          "seconds": 412.25,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261303,
-          "score": 164,
-          "coins": 689,
-          "seconds": 244.67,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261304,
-          "score": 284,
-          "coins": 1042,
-          "seconds": 419.77,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261305,
-          "score": 392,
-          "coins": 1349,
-          "seconds": 562.57,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261306,
-          "score": 429,
-          "coins": 1264,
-          "seconds": 604.73,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261307,
-          "score": 221,
-          "coins": 964,
-          "seconds": 336.82,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261308,
-          "score": 224,
-          "coins": 862,
-          "seconds": 342.63,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261309,
-          "score": 408,
-          "coins": 1283,
-          "seconds": 563.28,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261310,
-          "score": 117,
-          "coins": 441,
-          "seconds": 178.42,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261311,
-          "score": 108,
-          "coins": 488,
-          "seconds": 175.7,
+          "score": 132,
+          "coins": 636,
+          "seconds": 194.72,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261312,
-          "score": 426,
-          "coins": 1379,
-          "seconds": 608.47,
+          "seed": 20261294,
+          "score": 129,
+          "coins": 560,
+          "seconds": 191.07,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261295,
+          "score": 253,
+          "coins": 938,
+          "seconds": 358.95,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261296,
+          "score": 377,
+          "coins": 1208,
+          "seconds": 531.43,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
+          "seed": 20261297,
+          "score": 145,
+          "coins": 710,
+          "seconds": 205.58,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261298,
+          "score": 85,
+          "coins": 378,
+          "seconds": 134.77,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261299,
+          "score": 19,
+          "coins": 31,
+          "seconds": 37.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261300,
+          "score": 53,
+          "coins": 138,
+          "seconds": 87.47,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261301,
+          "score": 71,
+          "coins": 243,
+          "seconds": 113.93,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261302,
+          "score": 284,
+          "coins": 1046,
+          "seconds": 395.63,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261303,
+          "score": 38,
+          "coins": 99,
+          "seconds": 65.8,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261304,
+          "score": 235,
+          "coins": 941,
+          "seconds": 338.58,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261305,
+          "score": 88,
+          "coins": 241,
+          "seconds": 136.45,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261306,
+          "score": 108,
+          "coins": 375,
+          "seconds": 158.15,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261307,
+          "score": 142,
+          "coins": 708,
+          "seconds": 201.42,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261308,
+          "score": 119,
+          "coins": 382,
+          "seconds": 177.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261309,
+          "score": 146,
+          "coins": 572,
+          "seconds": 210.25,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261310,
+          "score": 133,
+          "coins": 458,
+          "seconds": 196.5,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261311,
+          "score": 142,
+          "coins": 757,
+          "seconds": 205.75,
+          "level": "cloud",
+          "cause": "electric-gate"
+        },
+        {
+          "seed": 20261312,
+          "score": 220,
+          "coins": 844,
+          "seconds": 320.4,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
           "seed": 20261313,
-          "score": 109,
-          "coins": 495,
-          "seconds": 167.72,
+          "score": 108,
+          "coins": 461,
+          "seconds": 152.4,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261314,
-          "score": 452,
-          "coins": 1474,
-          "seconds": 646.5,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261315,
-          "score": 76,
-          "coins": 372,
-          "seconds": 128.58,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261316,
-          "score": 132,
-          "coins": 461,
-          "seconds": 202.83,
+          "score": 81,
+          "coins": 286,
+          "seconds": 129.6,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261315,
+          "score": 78,
+          "coins": 265,
+          "seconds": 124.83,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261316,
+          "score": 107,
+          "coins": 473,
+          "seconds": 159.38,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
           "seed": 20261317,
-          "score": 88,
-          "coins": 255,
-          "seconds": 145.17,
+          "score": 122,
+          "coins": 398,
+          "seconds": 185.95,
           "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261318,
-          "score": 141,
-          "coins": 712,
-          "seconds": 213.08,
-          "level": "cloud",
-          "cause": "obstacle"
+          "score": 230,
+          "coins": 911,
+          "seconds": 337.75,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261319,
-          "score": 720,
-          "coins": 2437,
-          "seconds": 925.92,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 421,
+          "coins": 1465,
+          "seconds": 576.17,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261320,
-          "score": 146,
-          "coins": 547,
-          "seconds": 228.37,
+          "score": 104,
+          "coins": 403,
+          "seconds": 155.25,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261321,
+          "score": 80,
+          "coins": 269,
+          "seconds": 127.58,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261321,
-          "score": 122,
-          "coins": 515,
-          "seconds": 198.63,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
           "seed": 20261322,
-          "score": 650,
-          "coins": 2212,
-          "seconds": 836.6,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 275,
+          "coins": 1147,
+          "seconds": 393.92,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261323,
-          "score": 489,
-          "coins": 1361,
-          "seconds": 673.37,
-          "level": "lava",
+          "score": 248,
+          "coins": 840,
+          "seconds": 357.28,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261324,
-          "score": 352,
-          "coins": 1305,
-          "seconds": 512.63,
+          "score": 556,
+          "coins": 1881,
+          "seconds": 740.23,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
+          "seed": 20261325,
+          "score": 402,
+          "coins": 1390,
+          "seconds": 557.83,
           "level": "ocean",
           "cause": "monster"
         },
         {
-          "seed": 20261325,
-          "score": 57,
-          "coins": 232,
-          "seconds": 99.12,
+          "seed": 20261326,
+          "score": 95,
+          "coins": 420,
+          "seconds": 147.75,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261326,
-          "score": 72,
-          "coins": 246,
-          "seconds": 122.67,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
           "seed": 20261327,
-          "score": 125,
-          "coins": 556,
-          "seconds": 206.08,
+          "score": 86,
+          "coins": 430,
+          "seconds": 136.23,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261328,
-          "score": 246,
-          "coins": 946,
-          "seconds": 365.63,
+          "score": 176,
+          "coins": 649,
+          "seconds": 250.08,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261329,
-          "score": 224,
-          "coins": 873,
-          "seconds": 336.67,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261330,
-          "score": 114,
-          "coins": 461,
-          "seconds": 177.35,
+          "score": 106,
+          "coins": 396,
+          "seconds": 158.3,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261330,
+          "score": 164,
+          "coins": 710,
+          "seconds": 235.37,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
           "seed": 20261331,
-          "score": 520,
-          "coins": 1631,
-          "seconds": 705.7,
-          "level": "lava",
-          "cause": "fireball"
+          "score": 296,
+          "coins": 969,
+          "seconds": 422.65,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261332,
-          "score": 244,
-          "coins": 893,
-          "seconds": 371.77,
+          "score": 224,
+          "coins": 885,
+          "seconds": 320.92,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261333,
-          "score": 452,
-          "coins": 1495,
-          "seconds": 637.02,
-          "level": "lava",
+          "score": 200,
+          "coins": 737,
+          "seconds": 290.42,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261334,
-          "score": 422,
-          "coins": 1338,
-          "seconds": 593.9,
-          "level": "ocean",
+          "score": 132,
+          "coins": 630,
+          "seconds": 193.28,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261335,
-          "score": 284,
-          "coins": 1035,
-          "seconds": 419.53,
+          "score": 271,
+          "coins": 1052,
+          "seconds": 396.33,
           "level": "space",
-          "cause": "meteor"
+          "cause": "monster"
         },
         {
           "seed": 20261336,
-          "score": 152,
-          "coins": 483,
-          "seconds": 240.48,
-          "level": "space",
-          "cause": "monster"
+          "score": 393,
+          "coins": 1185,
+          "seconds": 533.78,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261337,
-          "score": 134,
-          "coins": 559,
-          "seconds": 210.6,
+          "score": 57,
+          "coins": 214,
+          "seconds": 93.18,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261338,
-          "score": 54,
-          "coins": 140,
-          "seconds": 95.58,
+          "score": 89,
+          "coins": 297,
+          "seconds": 134.53,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261339,
-          "score": 261,
-          "coins": 901,
-          "seconds": 389.53,
-          "level": "space",
-          "cause": "meteor"
+          "score": 393,
+          "coins": 1350,
+          "seconds": 540.05,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261340,
-          "score": 489,
-          "coins": 1585,
-          "seconds": 677.77,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261341,
-          "score": 260,
-          "coins": 868,
-          "seconds": 384.42,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261342,
-          "score": 96,
-          "coins": 348,
-          "seconds": 156.9,
-          "level": "cloud",
-          "cause": "windmill"
-        },
-        {
-          "seed": 20261343,
-          "score": 516,
-          "coins": 1607,
-          "seconds": 708.85,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261344,
-          "score": 372,
-          "coins": 1248,
-          "seconds": 543.87,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261345,
-          "score": 139,
-          "coins": 665,
-          "seconds": 219.75,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261346,
-          "score": 152,
-          "coins": 654,
-          "seconds": 235.9,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261347,
-          "score": 350,
-          "coins": 1088,
-          "seconds": 507.63,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261348,
-          "score": 72,
-          "coins": 309,
-          "seconds": 124.08,
-          "level": "cloud",
-          "cause": "windmill"
-        },
-        {
-          "seed": 20261349,
-          "score": 429,
-          "coins": 1432,
-          "seconds": 608.47,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261350,
-          "score": 140,
-          "coins": 637,
-          "seconds": 212.92,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261351,
-          "score": 105,
-          "coins": 404,
-          "seconds": 168.37,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261352,
-          "score": 523,
-          "coins": 1804,
-          "seconds": 717.33,
+          "score": 569,
+          "coins": 1818,
+          "seconds": 760.3,
           "level": "lava",
           "cause": "fireball"
         },
         {
-          "seed": 20261353,
-          "score": 66,
-          "coins": 189,
-          "seconds": 114.77,
+          "seed": 20261341,
+          "score": 259,
+          "coins": 862,
+          "seconds": 376.53,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261342,
+          "score": 235,
+          "coins": 771,
+          "seconds": 341.03,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261343,
+          "score": 228,
+          "coins": 919,
+          "seconds": 327.08,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261344,
+          "score": 273,
+          "coins": 1047,
+          "seconds": 389.73,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261345,
+          "score": 126,
+          "coins": 658,
+          "seconds": 184.43,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
-          "seed": 20261354,
-          "score": 230,
-          "coins": 820,
-          "seconds": 357.33,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261355,
-          "score": 224,
-          "coins": 932,
-          "seconds": 342.57,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261356,
-          "score": 217,
-          "coins": 806,
-          "seconds": 331.92,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261357,
-          "score": 322,
-          "coins": 1238,
-          "seconds": 465.57,
+          "seed": 20261346,
+          "score": 364,
+          "coins": 1129,
+          "seconds": 509.67,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
-          "seed": 20261358,
-          "score": 708,
-          "coins": 2532,
-          "seconds": 926.47,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261359,
-          "score": 200,
-          "coins": 745,
-          "seconds": 306,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261360,
-          "score": 75,
-          "coins": 263,
-          "seconds": 125.33,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261361,
-          "score": 393,
-          "coins": 1147,
-          "seconds": 558.17,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261362,
-          "score": 271,
-          "coins": 1041,
-          "seconds": 407.15,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261363,
-          "score": 248,
-          "coins": 877,
-          "seconds": 372.3,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261364,
-          "score": 58,
-          "coins": 200,
-          "seconds": 98.77,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261365,
-          "score": 271,
-          "coins": 922,
-          "seconds": 413.33,
+          "seed": 20261347,
+          "score": 262,
+          "coins": 903,
+          "seconds": 382.33,
           "level": "space",
           "cause": "meteor"
         },
         {
-          "seed": 20261366,
-          "score": 92,
-          "coins": 352,
-          "seconds": 147.98,
+          "seed": 20261348,
+          "score": 54,
+          "coins": 196,
+          "seconds": 92.32,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261349,
+          "score": 81,
+          "coins": 396,
+          "seconds": 127.8,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261367,
-          "score": 176,
-          "coins": 685,
-          "seconds": 272.38,
+          "seed": 20261350,
+          "score": 221,
+          "coins": 919,
+          "seconds": 313.58,
           "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261351,
+          "score": 73,
+          "coins": 268,
+          "seconds": 117.28,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261352,
+          "score": 618,
+          "coins": 2093,
+          "seconds": 797.4,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261353,
+          "score": 96,
+          "coins": 383,
+          "seconds": 148.98,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261354,
+          "score": 741,
+          "coins": 2551,
+          "seconds": 934.8,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261355,
+          "score": 122,
+          "coins": 474,
+          "seconds": 180.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261356,
+          "score": 101,
+          "coins": 421,
+          "seconds": 154.53,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261357,
+          "score": 76,
+          "coins": 305,
+          "seconds": 121.1,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261358,
+          "score": 96,
+          "coins": 452,
+          "seconds": 149.82,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261359,
+          "score": 79,
+          "coins": 366,
+          "seconds": 125.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261360,
+          "score": 54,
+          "coins": 227,
+          "seconds": 90.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261361,
+          "score": 224,
+          "coins": 801,
+          "seconds": 330.4,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261362,
+          "score": 280,
+          "coins": 1079,
+          "seconds": 405.92,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261363,
+          "score": 98,
+          "coins": 408,
+          "seconds": 152.33,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261364,
+          "score": 342,
+          "coins": 1280,
+          "seconds": 481.55,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261365,
+          "score": 64,
+          "coins": 200,
+          "seconds": 103.75,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261366,
+          "score": 138,
+          "coins": 577,
+          "seconds": 196.92,
+          "level": "cloud",
+          "cause": "falling-boulder"
+        },
+        {
+          "seed": 20261367,
+          "score": 39,
+          "coins": 51,
+          "seconds": 68.65,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261368,
-          "score": 112,
-          "coins": 444,
-          "seconds": 183.32,
+          "score": 110,
+          "coins": 452,
+          "seconds": 168.32,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
           "seed": 20261369,
-          "score": 352,
-          "coins": 1257,
-          "seconds": 514.77,
-          "level": "ocean",
-          "cause": "monster"
+          "score": 135,
+          "coins": 670,
+          "seconds": 192.57,
+          "level": "cloud",
+          "cause": "electric-gate"
         },
         {
           "seed": 20261370,
-          "score": 290,
-          "coins": 1032,
-          "seconds": 422.25,
-          "level": "space",
-          "cause": "meteor"
+          "score": 131,
+          "coins": 623,
+          "seconds": 191.3,
+          "level": "cloud",
+          "cause": "electric-gate"
         },
         {
           "seed": 20261371,
-          "score": 95,
-          "coins": 409,
-          "seconds": 153.75,
-          "level": "cloud",
-          "cause": "flag"
+          "score": 379,
+          "coins": 1327,
+          "seconds": 521,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261372,
-          "score": 173,
-          "coins": 818,
-          "seconds": 267.78,
+          "score": 229,
+          "coins": 869,
+          "seconds": 332.25,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261373,
-          "score": 618,
-          "coins": 2004,
-          "seconds": 827.47,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 134,
+          "coins": 492,
+          "seconds": 185.33,
+          "level": "cloud",
+          "cause": "monster"
         },
         {
           "seed": 20261374,
-          "score": 127,
-          "coins": 429,
-          "seconds": 193.08,
+          "score": 121,
+          "coins": 396,
+          "seconds": 175.85,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "electric-gate"
         },
         {
           "seed": 20261375,
-          "score": 212,
-          "coins": 832,
-          "seconds": 336.92,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261376,
-          "score": 176,
-          "coins": 737,
-          "seconds": 267.9,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261377,
-          "score": 646,
-          "coins": 2100,
-          "seconds": 856.77,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261378,
-          "score": 236,
-          "coins": 926,
-          "seconds": 348.23,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261379,
-          "score": 143,
-          "coins": 581,
-          "seconds": 220.88,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261380,
-          "score": 571,
-          "coins": 2044,
-          "seconds": 767.33,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261381,
-          "score": 96,
-          "coins": 411,
-          "seconds": 158.83,
+          "score": 93,
+          "coins": 386,
+          "seconds": 142.6,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261382,
-          "score": 382,
-          "coins": 1469,
-          "seconds": 549.92,
-          "level": "ocean",
+          "seed": 20261376,
+          "score": 247,
+          "coins": 964,
+          "seconds": 353.63,
+          "level": "space",
           "cause": "monster"
         },
         {
-          "seed": 20261383,
-          "score": 378,
-          "coins": 1425,
-          "seconds": 549.92,
+          "seed": 20261377,
+          "score": 103,
+          "coins": 379,
+          "seconds": 155,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261378,
+          "score": 39,
+          "coins": 86,
+          "seconds": 67.62,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261379,
+          "score": 352,
+          "coins": 1145,
+          "seconds": 491.67,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
+          "seed": 20261380,
+          "score": 214,
+          "coins": 831,
+          "seconds": 314.48,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261381,
+          "score": 55,
+          "coins": 173,
+          "seconds": 95.03,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261382,
+          "score": 75,
+          "coins": 305,
+          "seconds": 119.67,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261383,
+          "score": 190,
+          "coins": 949,
+          "seconds": 277.6,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
           "seed": 20261384,
-          "score": 91,
-          "coins": 336,
-          "seconds": 149.75,
+          "score": 133,
+          "coins": 554,
+          "seconds": 195.65,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261385,
-          "score": 177,
-          "coins": 821,
-          "seconds": 271.2,
+          "score": 282,
+          "coins": 940,
+          "seconds": 400.05,
           "level": "space",
           "cause": "meteor"
         },
         {
           "seed": 20261386,
-          "score": 537,
-          "coins": 1744,
-          "seconds": 721.65,
-          "level": "lava",
-          "cause": "fireball"
+          "score": 650,
+          "coins": 2049,
+          "seconds": 843.15,
+          "level": "ice",
+          "cause": "monster"
         },
         {
           "seed": 20261387,
-          "score": 424,
-          "coins": 1266,
-          "seconds": 610.77,
-          "level": "ocean",
+          "score": 72,
+          "coins": 210,
+          "seconds": 115.05,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261388,
-          "score": 152,
-          "coins": 710,
-          "seconds": 229,
-          "level": "space",
-          "cause": "monster"
+          "score": 53,
+          "coins": 129,
+          "seconds": 86.72,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261389,
-          "score": 561,
-          "coins": 1730,
-          "seconds": 756.97,
-          "level": "lava",
-          "cause": "fireball"
+          "score": 350,
+          "coins": 1127,
+          "seconds": 471.58,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261390,
-          "score": 239,
-          "coins": 793,
-          "seconds": 373.73,
-          "level": "space",
-          "cause": "meteor"
+          "score": 92,
+          "coins": 270,
+          "seconds": 142.67,
+          "level": "cloud",
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261391,
-          "score": 210,
-          "coins": 855,
-          "seconds": 314.48,
-          "level": "space",
-          "cause": "meteor"
+          "score": 132,
+          "coins": 583,
+          "seconds": 188.05,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261392,
-          "score": 107,
-          "coins": 417,
-          "seconds": 178.05,
+          "score": 108,
+          "coins": 395,
+          "seconds": 169.22,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261393,
-          "score": 247,
-          "coins": 1004,
-          "seconds": 371.87,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261394,
           "score": 224,
-          "coins": 823,
-          "seconds": 342.68,
+          "coins": 929,
+          "seconds": 319.57,
           "level": "space",
           "cause": "monster"
         },
         {
+          "seed": 20261394,
+          "score": 124,
+          "coins": 455,
+          "seconds": 181.35,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
           "seed": 20261395,
-          "score": 117,
-          "coins": 440,
-          "seconds": 191.13,
+          "score": 100,
+          "coins": 359,
+          "seconds": 157.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261396,
-          "score": 272,
-          "coins": 917,
-          "seconds": 405.8,
-          "level": "space",
+          "score": 73,
+          "coins": 229,
+          "seconds": 119.48,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261397,
-          "score": 359,
-          "coins": 1218,
-          "seconds": 507.05,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 152,
+          "coins": 562,
+          "seconds": 217.33,
+          "level": "space",
+          "cause": "monster"
         },
         {
           "seed": 20261398,
-          "score": 274,
-          "coins": 1027,
-          "seconds": 413.85,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261399,
-          "score": 402,
-          "coins": 1296,
-          "seconds": 567.9,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261400,
-          "score": 111,
-          "coins": 538,
-          "seconds": 172.98,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261401,
-          "score": 158,
-          "coins": 684,
-          "seconds": 247.9,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261402,
-          "score": 121,
-          "coins": 459,
-          "seconds": 191.22,
-          "level": "cloud",
-          "cause": "windmill"
-        },
-        {
-          "seed": 20261403,
-          "score": 138,
-          "coins": 618,
-          "seconds": 223.98,
-          "level": "cloud",
-          "cause": "falling-boulder"
-        },
-        {
-          "seed": 20261404,
-          "score": 501,
-          "coins": 1619,
-          "seconds": 703.32,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261405,
-          "score": 500,
-          "coins": 1641,
-          "seconds": 690.17,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261406,
-          "score": 290,
-          "coins": 984,
-          "seconds": 435.83,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261407,
-          "score": 362,
-          "coins": 1221,
-          "seconds": 518.4,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261408,
-          "score": 152,
-          "coins": 618,
-          "seconds": 228.58,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261409,
-          "score": 112,
-          "coins": 455,
-          "seconds": 168.47,
-          "level": "cloud",
-          "cause": "flag"
-        },
-        {
-          "seed": 20261410,
-          "score": 72,
-          "coins": 225,
-          "seconds": 124.88,
-          "level": "cloud",
-          "cause": "windmill"
-        },
-        {
-          "seed": 20261411,
-          "score": 176,
-          "coins": 678,
-          "seconds": 278.75,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261412,
-          "score": 449,
-          "coins": 1649,
-          "seconds": 629.33,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261413,
-          "score": 265,
-          "coins": 1091,
-          "seconds": 397.2,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261414,
-          "score": 520,
-          "coins": 1598,
-          "seconds": 711.82,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261415,
-          "score": 145,
-          "coins": 726,
-          "seconds": 228.47,
+          "score": 92,
+          "coins": 231,
+          "seconds": 137.92,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261399,
+          "score": 260,
+          "coins": 966,
+          "seconds": 371.58,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261400,
+          "score": 264,
+          "coins": 922,
+          "seconds": 373.38,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261401,
+          "score": 90,
+          "coins": 419,
+          "seconds": 141.4,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261402,
+          "score": 102,
+          "coins": 359,
+          "seconds": 155.47,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261403,
+          "score": 444,
+          "coins": 1713,
+          "seconds": 604.2,
+          "level": "ocean",
+          "cause": "jellyfish"
+        },
+        {
+          "seed": 20261404,
+          "score": 145,
+          "coins": 673,
+          "seconds": 209.23,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261405,
+          "score": 142,
+          "coins": 591,
+          "seconds": 205.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261406,
+          "score": 296,
+          "coins": 1101,
+          "seconds": 420.6,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261407,
+          "score": 134,
+          "coins": 527,
+          "seconds": 195.73,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261408,
+          "score": 120,
+          "coins": 511,
+          "seconds": 176.15,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261409,
+          "score": 117,
+          "coins": 495,
+          "seconds": 173.47,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261410,
+          "score": 412,
+          "coins": 1505,
+          "seconds": 565.13,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261411,
+          "score": 93,
+          "coins": 439,
+          "seconds": 147.55,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261412,
+          "score": 118,
+          "coins": 564,
+          "seconds": 172,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261413,
+          "score": 41,
+          "coins": 87,
+          "seconds": 69.95,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261414,
+          "score": 126,
+          "coins": 471,
+          "seconds": 183.88,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261415,
+          "score": 38,
+          "coins": 74,
+          "seconds": 65.83,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
           "seed": 20261416,
-          "score": 85,
-          "coins": 280,
-          "seconds": 139.32,
+          "score": 89,
+          "coins": 267,
+          "seconds": 138.2,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261417,
-          "score": 260,
-          "coins": 777,
-          "seconds": 386.3,
-          "level": "space",
+          "score": 332,
+          "coins": 1013,
+          "seconds": 473.17,
+          "level": "ocean",
           "cause": "monster"
         },
         {
           "seed": 20261418,
-          "score": 88,
-          "coins": 344,
-          "seconds": 144.93,
-          "level": "cloud",
-          "cause": "pendulum-ball"
+          "score": 712,
+          "coins": 2497,
+          "seconds": 898.08,
+          "level": "ice",
+          "cause": "monster"
         }
       ]
     },
@@ -3144,130 +3142,132 @@
       "limit": 1200,
       "reached": {
         "cloud": 150,
-        "space": 110,
-        "ocean": 101,
-        "lava": 75,
-        "ice": 48
+        "space": 88,
+        "ocean": 72,
+        "lava": 57,
+        "ice": 36
       },
       "timedOut": 0,
       "opening": {
         "trap": {
           "runs": 150,
           "medianScore": 8,
-          "medianSeconds": 14.57
+          "medianSeconds": 14.48
         },
         "monster": {
           "runs": 150,
           "medianScore": 17,
-          "medianSeconds": 30.25
+          "medianSeconds": 29.77
         }
       },
-      "cloudGates": 20730,
-      "spaceGates": 45093,
-      "coinsSeen": 130866,
-      "flags": 362,
+      "cloudGates": 19687,
+      "spaceGates": 33362,
+      "coinsSeen": 107994,
+      "flags": 321,
       "hits": {
-        "monster": 278,
-        "jellyfish": 59,
-        "obstacle": 131,
-        "meteor": 36,
-        "icicle": 57,
-        "pendulum-ball": 51,
-        "fireball": 48,
-        "electric-gate": 13,
-        "flag": 10,
+        "obstacle": 186,
+        "meteor": 50,
+        "jellyfish": 38,
+        "monster": 262,
+        "icicle": 34,
+        "fireball": 41,
+        "flag": 11,
+        "pendulum-ball": 40,
+        "windmill": 24,
+        "electric-gate": 8,
         "falling-boulder": 5,
-        "windmill": 31,
-        "spike-piston": 3
+        "spike-piston": 1
       },
       "deaths": {
-        "jellyfish": 9,
-        "meteor": 5,
-        "monster": 79,
-        "pendulum-ball": 11,
-        "obstacle": 17,
+        "jellyfish": 10,
+        "icicle": 9,
+        "monster": 78,
+        "obstacle": 23,
+        "fireball": 8,
+        "pendulum-ball": 9,
+        "flag": 2,
         "windmill": 3,
-        "icicle": 18,
-        "fireball": 8
+        "meteor": 7,
+        "electric-gate": 1
       },
-      "revives": 572,
-      "meanScore": 437.48,
-      "medianScore": 449,
-      "maxScore": 855,
-      "meanCoins": 1474.0866666666666,
-      "totalCoins": 221113,
-      "spaceRuns": 110,
+      "revives": 550,
+      "meanScore": 352.53333333333336,
+      "medianScore": 284,
+      "maxScore": 884,
+      "meanCoins": 1216.1866666666667,
+      "totalCoins": 182428,
+      "spaceRuns": 88,
       "items": {
-        "shield-bubble": 2393,
-        "light-feather": 2463,
-        "hourglass": 2404,
-        "goldenEgg": 288,
-        "magnet": 2507,
-        "ghost-mask": 252,
-        "shrink-moon": 236,
-        "updraft": 237,
-        "lightning": 220,
-        "spring-shoe": 184,
-        "double-star": 194,
-        "portal": 167,
-        "rainbow-ring": 144,
-        "lucky-chest": 143,
-        "victory-crown": 110
+        "shield-bubble": 1838,
+        "light-feather": 1875,
+        "hourglass": 1763,
+        "goldenEgg": 267,
+        "magnet": 1886,
+        "ghost-mask": 214,
+        "shrink-moon": 226,
+        "updraft": 197,
+        "lightning": 185,
+        "spring-shoe": 187,
+        "double-star": 176,
+        "portal": 141,
+        "rainbow-ring": 133,
+        "lucky-chest": 120,
+        "victory-crown": 98
       },
       "collected": {
-        "shield-bubble": 2217,
-        "light-feather": 2161,
-        "hourglass": 2098,
-        "goldenEgg": 256,
-        "magnet": 2298,
-        "ghost-mask": 236,
-        "shrink-moon": 228,
-        "updraft": 226,
-        "lightning": 206,
-        "spring-shoe": 173,
-        "double-star": 185,
-        "portal": 157,
-        "rainbow-ring": 136,
-        "lucky-chest": 139,
-        "victory-crown": 107
+        "shield-bubble": 1705,
+        "light-feather": 1691,
+        "hourglass": 1574,
+        "goldenEgg": 240,
+        "magnet": 1721,
+        "ghost-mask": 196,
+        "shrink-moon": 210,
+        "updraft": 186,
+        "lightning": 173,
+        "spring-shoe": 176,
+        "double-star": 154,
+        "portal": 134,
+        "rainbow-ring": 119,
+        "lucky-chest": 113,
+        "victory-crown": 94
       },
       "traps": {
-        "spike-piston": 293,
-        "electric-gate": 156,
-        "windmill": 123,
-        "headwind-cloud": 117,
-        "falling-boulder": 75,
+        "spike-piston": 281,
+        "electric-gate": 149,
+        "windmill": 106,
+        "headwind-cloud": 101,
+        "falling-boulder": 68,
         "pendulum-ball": 69
       },
       "encounters": {
         "cloud": {
-          "seen": 1118,
-          "hits": 41,
-          "deaths": 9
+          "seen": 1054,
+          "hits": 90,
+          "deaths": 24
         },
         "space": {
-          "seen": 1343,
-          "hits": 35,
-          "deaths": 4
+          "seen": 1050,
+          "hits": 34,
+          "deaths": 9
         },
         "ocean": {
-          "seen": 1398,
-          "hits": 76,
-          "deaths": 17
+          "seen": 992,
+          "hits": 34,
+          "deaths": 5
         },
         "lava": {
-          "seen": 1098,
-          "hits": 57,
-          "deaths": 19
+          "seen": 800,
+          "hits": 49,
+          "deaths": 13
         },
         "ice": {
-          "seen": 740,
-          "hits": 69,
-          "deaths": 30
+          "seen": 528,
+          "hits": 55,
+          "deaths": 27
         }
       },
       "peak": {
-        "obstacles": 4,
+        "obstacles": 5,
         "meteorGates": 5,
         "traps": 2,
         "pickups": 20,
@@ -3276,1201 +3276,1201 @@
       "runs": [
         {
           "seed": 20261219,
-          "score": 446,
-          "coins": 1545,
-          "seconds": 625.32,
+          "score": 392,
+          "coins": 1431,
+          "seconds": 546.27,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
           "seed": 20261220,
-          "score": 362,
-          "coins": 1465,
-          "seconds": 519.18,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 650,
+          "coins": 2205,
+          "seconds": 809.87,
+          "level": "ice",
+          "cause": "icicle"
         },
         {
           "seed": 20261221,
-          "score": 274,
-          "coins": 1043,
-          "seconds": 406.85,
-          "level": "space",
-          "cause": "meteor"
+          "score": 516,
+          "coins": 1878,
+          "seconds": 678.87,
+          "level": "lava",
+          "cause": "monster"
         },
         {
           "seed": 20261222,
-          "score": 658,
-          "coins": 2231,
-          "seconds": 861.82,
+          "score": 774,
+          "coins": 2492,
+          "seconds": 955.78,
           "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261223,
-          "score": 720,
-          "coins": 2357,
-          "seconds": 920.57,
-          "level": "ice",
+          "score": 144,
+          "coins": 527,
+          "seconds": 201.58,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261224,
-          "score": 141,
-          "coins": 674,
-          "seconds": 222.32,
-          "level": "cloud",
-          "cause": "pendulum-ball"
+          "score": 406,
+          "coins": 1324,
+          "seconds": 573.1,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261225,
-          "score": 666,
-          "coins": 2383,
-          "seconds": 851.27,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261226,
-          "score": 97,
-          "coins": 352,
-          "seconds": 154.63,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261227,
-          "score": 768,
-          "coins": 2659,
-          "seconds": 973.7,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261228,
-          "score": 18,
-          "coins": 13,
-          "seconds": 35.18,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261229,
-          "score": 96,
-          "coins": 303,
-          "seconds": 156.53,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261230,
-          "score": 138,
-          "coins": 618,
-          "seconds": 216.8,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261231,
-          "score": 855,
-          "coins": 2808,
-          "seconds": 1064.95,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261232,
-          "score": 748,
-          "coins": 2710,
-          "seconds": 956.53,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261233,
-          "score": 444,
-          "coins": 1458,
-          "seconds": 614.77,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261234,
-          "score": 118,
-          "coins": 553,
-          "seconds": 192.22,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261235,
-          "score": 577,
-          "coins": 1817,
-          "seconds": 763.67,
+          "score": 580,
+          "coins": 2062,
+          "seconds": 745.7,
           "level": "lava",
           "cause": "monster"
         },
         {
+          "seed": 20261226,
+          "score": 40,
+          "coins": 104,
+          "seconds": 71.13,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261227,
+          "score": 135,
+          "coins": 537,
+          "seconds": 198.9,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261228,
+          "score": 110,
+          "coins": 438,
+          "seconds": 160.67,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261229,
+          "score": 515,
+          "coins": 1790,
+          "seconds": 676.38,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
+          "seed": 20261230,
+          "score": 658,
+          "coins": 2052,
+          "seconds": 844.95,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261231,
+          "score": 72,
+          "coins": 228,
+          "seconds": 117.28,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261232,
+          "score": 452,
+          "coins": 1679,
+          "seconds": 617,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261233,
+          "score": 93,
+          "coins": 419,
+          "seconds": 143.15,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261234,
+          "score": 36,
+          "coins": 81,
+          "seconds": 63.95,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261235,
+          "score": 382,
+          "coins": 1341,
+          "seconds": 516.52,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
           "seed": 20261236,
-          "score": 248,
-          "coins": 1115,
-          "seconds": 370.92,
+          "score": 283,
+          "coins": 1100,
+          "seconds": 396.32,
           "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261237,
-          "score": 135,
-          "coins": 573,
-          "seconds": 208.23,
-          "level": "cloud",
-          "cause": "windmill"
+          "score": 727,
+          "coins": 2390,
+          "seconds": 913.83,
+          "level": "ice",
+          "cause": "monster"
         },
         {
           "seed": 20261238,
-          "score": 79,
-          "coins": 213,
-          "seconds": 132.12,
+          "score": 117,
+          "coins": 544,
+          "seconds": 172.73,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261239,
-          "score": 80,
-          "coins": 246,
-          "seconds": 134.43,
-          "level": "cloud",
+          "score": 352,
+          "coins": 1248,
+          "seconds": 493.98,
+          "level": "ocean",
           "cause": "monster"
         },
         {
           "seed": 20261240,
-          "score": 700,
-          "coins": 2324,
-          "seconds": 911.98,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261241,
-          "score": 382,
-          "coins": 1208,
-          "seconds": 534.45,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261242,
-          "score": 124,
-          "coins": 554,
-          "seconds": 195.45,
+          "score": 115,
+          "coins": 462,
+          "seconds": 169.9,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
+          "seed": 20261241,
+          "score": 115,
+          "coins": 425,
+          "seconds": 176.47,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261242,
+          "score": 128,
+          "coins": 601,
+          "seconds": 187.05,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
           "seed": 20261243,
-          "score": 392,
-          "coins": 1196,
-          "seconds": 562.98,
+          "score": 396,
+          "coins": 1309,
+          "seconds": 537.33,
           "level": "ocean",
-          "cause": "monster"
+          "cause": "jellyfish"
         },
         {
           "seed": 20261244,
-          "score": 711,
-          "coins": 2253,
-          "seconds": 905.13,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 130,
+          "coins": 464,
+          "seconds": 187.12,
+          "level": "cloud",
+          "cause": "monster"
         },
         {
           "seed": 20261245,
-          "score": 775,
-          "coins": 2692,
-          "seconds": 987.42,
-          "level": "ice",
+          "score": 101,
+          "coins": 458,
+          "seconds": 155.37,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261246,
-          "score": 812,
-          "coins": 2603,
-          "seconds": 1011.35,
-          "level": "ice",
+          "score": 552,
+          "coins": 1730,
+          "seconds": 726.38,
+          "level": "lava",
           "cause": "monster"
         },
         {
           "seed": 20261247,
-          "score": 146,
-          "coins": 605,
-          "seconds": 220.63,
+          "score": 133,
+          "coins": 616,
+          "seconds": 188.9,
           "level": "cloud",
-          "cause": "obstacle"
+          "cause": "monster"
         },
         {
           "seed": 20261248,
-          "score": 544,
-          "coins": 2142,
-          "seconds": 726.85,
+          "score": 498,
+          "coins": 1847,
+          "seconds": 659.28,
           "level": "lava",
-          "cause": "monster"
+          "cause": "fireball"
         },
         {
           "seed": 20261249,
-          "score": 141,
-          "coins": 711,
-          "seconds": 220.83,
+          "score": 690,
+          "coins": 2244,
+          "seconds": 869.72,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261250,
+          "score": 134,
+          "coins": 589,
+          "seconds": 198.03,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261250,
-          "score": 442,
-          "coins": 1360,
-          "seconds": 614.63,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
           "seed": 20261251,
-          "score": 312,
-          "coins": 1099,
-          "seconds": 470,
-          "level": "ocean",
-          "cause": "monster"
+          "score": 107,
+          "coins": 463,
+          "seconds": 156.18,
+          "level": "cloud",
+          "cause": "pendulum-ball"
         },
         {
           "seed": 20261252,
-          "score": 152,
-          "coins": 595,
-          "seconds": 242.58,
-          "level": "space",
-          "cause": "meteor"
+          "score": 741,
+          "coins": 2328,
+          "seconds": 940.32,
+          "level": "ice",
+          "cause": "monster"
         },
         {
           "seed": 20261253,
-          "score": 705,
-          "coins": 2194,
-          "seconds": 922.82,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 98,
+          "coins": 319,
+          "seconds": 154.68,
+          "level": "cloud",
+          "cause": "monster"
         },
         {
           "seed": 20261254,
-          "score": 534,
-          "coins": 1777,
-          "seconds": 730.33,
-          "level": "lava",
+          "score": 884,
+          "coins": 2910,
+          "seconds": 1085.75,
+          "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261255,
-          "score": 690,
-          "coins": 2391,
-          "seconds": 892.68,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261256,
-          "score": 422,
-          "coins": 1324,
-          "seconds": 598.53,
+          "score": 364,
+          "coins": 1301,
+          "seconds": 508.32,
           "level": "ocean",
           "cause": "jellyfish"
         },
         {
+          "seed": 20261256,
+          "score": 523,
+          "coins": 1807,
+          "seconds": 700.55,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
           "seed": 20261257,
-          "score": 147,
-          "coins": 598,
-          "seconds": 229.18,
-          "level": "cloud",
-          "cause": "obstacle"
+          "score": 739,
+          "coins": 2424,
+          "seconds": 915.95,
+          "level": "ice",
+          "cause": "icicle"
         },
         {
           "seed": 20261258,
-          "score": 741,
-          "coins": 2525,
-          "seconds": 934.55,
+          "score": 758,
+          "coins": 2586,
+          "seconds": 934.25,
           "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261259,
-          "score": 137,
-          "coins": 521,
-          "seconds": 220.53,
-          "level": "cloud",
-          "cause": "windmill"
+          "score": 682,
+          "coins": 2218,
+          "seconds": 875.95,
+          "level": "ice",
+          "cause": "monster"
         },
         {
           "seed": 20261260,
-          "score": 432,
-          "coins": 1290,
-          "seconds": 600.4,
-          "level": "ocean",
+          "score": 108,
+          "coins": 381,
+          "seconds": 164.63,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261261,
-          "score": 674,
-          "coins": 2303,
-          "seconds": 869.82,
-          "level": "ice",
-          "cause": "monster"
+          "score": 128,
+          "coins": 478,
+          "seconds": 179.37,
+          "level": "cloud",
+          "cause": "flag"
         },
         {
           "seed": 20261262,
-          "score": 700,
-          "coins": 2337,
-          "seconds": 902.45,
-          "level": "ice",
-          "cause": "monster"
+          "score": 137,
+          "coins": 598,
+          "seconds": 188.18,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261263,
-          "score": 392,
-          "coins": 1351,
-          "seconds": 559.03,
-          "level": "ocean",
+          "score": 618,
+          "coins": 2203,
+          "seconds": 795.3,
+          "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261264,
           "score": 692,
-          "coins": 2272,
-          "seconds": 894.72,
+          "coins": 2237,
+          "seconds": 878.9,
           "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261265,
-          "score": 402,
-          "coins": 1459,
-          "seconds": 563.13,
-          "level": "ocean",
-          "cause": "jellyfish"
+          "score": 498,
+          "coins": 1671,
+          "seconds": 666.17,
+          "level": "lava",
+          "cause": "fireball"
         },
         {
           "seed": 20261266,
-          "score": 716,
-          "coins": 2381,
-          "seconds": 927.72,
-          "level": "ice",
+          "score": 152,
+          "coins": 585,
+          "seconds": 219.47,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261267,
-          "score": 714,
-          "coins": 2363,
-          "seconds": 916.22,
-          "level": "ice",
-          "cause": "monster"
+          "score": 372,
+          "coins": 1280,
+          "seconds": 515.78,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261268,
-          "score": 561,
-          "coins": 1742,
-          "seconds": 733.15,
-          "level": "lava",
+          "score": 116,
+          "coins": 423,
+          "seconds": 174.73,
+          "level": "cloud",
           "cause": "monster"
         },
         {
           "seed": 20261269,
-          "score": 462,
-          "coins": 1688,
-          "seconds": 645.8,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261270,
-          "score": 82,
-          "coins": 223,
-          "seconds": 138,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261271,
-          "score": 705,
-          "coins": 2040,
-          "seconds": 908.42,
+          "score": 674,
+          "coins": 1997,
+          "seconds": 847.97,
           "level": "ice",
           "cause": "monster"
         },
         {
+          "seed": 20261270,
+          "score": 114,
+          "coins": 395,
+          "seconds": 163.95,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261271,
+          "score": 374,
+          "coins": 1212,
+          "seconds": 517.82,
+          "level": "ocean",
+          "cause": "jellyfish"
+        },
+        {
           "seed": 20261272,
-          "score": 525,
-          "coins": 1806,
-          "seconds": 720.18,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261273,
-          "score": 589,
-          "coins": 1988,
-          "seconds": 778.87,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261274,
-          "score": 157,
-          "coins": 791,
-          "seconds": 244.6,
+          "score": 238,
+          "coins": 1070,
+          "seconds": 342.27,
           "level": "space",
           "cause": "meteor"
         },
         {
-          "seed": 20261275,
-          "score": 597,
-          "coins": 2089,
-          "seconds": 810.68,
-          "level": "lava",
-          "cause": "fireball"
+          "seed": 20261273,
+          "score": 382,
+          "coins": 1409,
+          "seconds": 512.13,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
-          "seed": 20261276,
-          "score": 588,
-          "coins": 1789,
-          "seconds": 785.67,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261277,
-          "score": 261,
-          "coins": 911,
-          "seconds": 392.12,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261278,
-          "score": 392,
-          "coins": 1397,
-          "seconds": 559.98,
+          "seed": 20261274,
+          "score": 372,
+          "coins": 1198,
+          "seconds": 528.93,
           "level": "ocean",
           "cause": "monster"
         },
         {
+          "seed": 20261275,
+          "score": 534,
+          "coins": 1811,
+          "seconds": 721.78,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261276,
+          "score": 236,
+          "coins": 964,
+          "seconds": 337.4,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261277,
+          "score": 127,
+          "coins": 575,
+          "seconds": 184.37,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261278,
+          "score": 532,
+          "coins": 1874,
+          "seconds": 707.8,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
           "seed": 20261279,
-          "score": 642,
-          "coins": 2136,
-          "seconds": 835.4,
+          "score": 756,
+          "coins": 2439,
+          "seconds": 943.82,
           "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261280,
-          "score": 302,
-          "coins": 1152,
-          "seconds": 438.83,
-          "level": "ocean",
-          "cause": "monster"
+          "score": 147,
+          "coins": 621,
+          "seconds": 208.67,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261281,
-          "score": 138,
-          "coins": 575,
-          "seconds": 216.1,
-          "level": "cloud",
+          "score": 526,
+          "coins": 1626,
+          "seconds": 690.75,
+          "level": "lava",
           "cause": "monster"
         },
         {
           "seed": 20261282,
-          "score": 471,
-          "coins": 1465,
-          "seconds": 643.5,
-          "level": "lava",
-          "cause": "fireball"
+          "score": 125,
+          "coins": 475,
+          "seconds": 180.77,
+          "level": "cloud",
+          "cause": "obstacle"
         },
         {
           "seed": 20261283,
-          "score": 642,
-          "coins": 2084,
-          "seconds": 840.32,
-          "level": "ice",
-          "cause": "icicle"
+          "score": 103,
+          "coins": 428,
+          "seconds": 159.83,
+          "level": "cloud",
+          "cause": "monster"
         },
         {
           "seed": 20261284,
-          "score": 412,
-          "coins": 1313,
-          "seconds": 578.77,
-          "level": "ocean",
+          "score": 642,
+          "coins": 2142,
+          "seconds": 837.47,
+          "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261285,
-          "score": 720,
-          "coins": 2360,
-          "seconds": 929.02,
-          "level": "ice",
+          "score": 284,
+          "coins": 1158,
+          "seconds": 403.17,
+          "level": "space",
           "cause": "monster"
         },
         {
           "seed": 20261286,
-          "score": 498,
-          "coins": 1682,
-          "seconds": 682.77,
-          "level": "lava",
-          "cause": "fireball"
+          "score": 432,
+          "coins": 1558,
+          "seconds": 594.42,
+          "level": "ocean",
+          "cause": "monster"
         },
         {
           "seed": 20261287,
-          "score": 137,
-          "coins": 483,
-          "seconds": 205.83,
+          "score": 97,
+          "coins": 324,
+          "seconds": 143.08,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
           "seed": 20261288,
-          "score": 87,
-          "coins": 259,
-          "seconds": 143.45,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261289,
-          "score": 698,
-          "coins": 1888,
-          "seconds": 903.3,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261290,
-          "score": 597,
-          "coins": 1966,
-          "seconds": 798.08,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261291,
-          "score": 87,
-          "coins": 282,
-          "seconds": 146.47,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261292,
-          "score": 740,
-          "coins": 2355,
-          "seconds": 949.95,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261293,
-          "score": 721,
-          "coins": 2546,
-          "seconds": 904.9,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261294,
-          "score": 200,
-          "coins": 792,
-          "seconds": 317.6,
-          "level": "space",
-          "cause": "meteor"
-        },
-        {
-          "seed": 20261295,
-          "score": 65,
-          "coins": 331,
-          "seconds": 110.83,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261296,
-          "score": 634,
-          "coins": 2037,
-          "seconds": 836.18,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261297,
-          "score": 552,
-          "coins": 1804,
-          "seconds": 739.95,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261298,
-          "score": 372,
-          "coins": 1287,
-          "seconds": 537.97,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261299,
-          "score": 516,
-          "coins": 1736,
-          "seconds": 708.12,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261300,
-          "score": 105,
-          "coins": 422,
-          "seconds": 167.58,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261301,
-          "score": 516,
-          "coins": 1714,
-          "seconds": 710.18,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261302,
-          "score": 489,
-          "coins": 1702,
-          "seconds": 680.7,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261303,
-          "score": 709,
-          "coins": 2211,
-          "seconds": 918.48,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261304,
-          "score": 543,
-          "coins": 1761,
-          "seconds": 741.22,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261305,
-          "score": 658,
-          "coins": 2056,
-          "seconds": 852.07,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261306,
-          "score": 658,
-          "coins": 1960,
-          "seconds": 871.78,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261307,
-          "score": 392,
-          "coins": 1378,
-          "seconds": 561.48,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261308,
-          "score": 498,
-          "coins": 1644,
-          "seconds": 683.05,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261309,
-          "score": 392,
-          "coins": 1222,
-          "seconds": 545.75,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261310,
-          "score": 117,
-          "coins": 430,
-          "seconds": 177,
-          "level": "cloud",
-          "cause": "pendulum-ball"
-        },
-        {
-          "seed": 20261311,
-          "score": 735,
-          "coins": 2318,
-          "seconds": 947.58,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261312,
-          "score": 779,
-          "coins": 2491,
-          "seconds": 990.52,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261313,
-          "score": 224,
-          "coins": 1004,
-          "seconds": 339.23,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261314,
-          "score": 697,
-          "coins": 2363,
-          "seconds": 902,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261315,
-          "score": 110,
-          "coins": 544,
-          "seconds": 170.4,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261316,
-          "score": 134,
-          "coins": 443,
-          "seconds": 210.77,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261317,
-          "score": 595,
-          "coins": 1833,
-          "seconds": 814.75,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261318,
-          "score": 740,
-          "coins": 2359,
-          "seconds": 942.18,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261319,
-          "score": 579,
-          "coins": 1894,
-          "seconds": 784.38,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261320,
-          "score": 122,
-          "coins": 512,
-          "seconds": 191.53,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261321,
-          "score": 402,
-          "coins": 1392,
-          "seconds": 570.68,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261322,
-          "score": 634,
-          "coins": 2424,
-          "seconds": 824.63,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261323,
-          "score": 136,
-          "coins": 481,
-          "seconds": 209.28,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261324,
-          "score": 728,
-          "coins": 2478,
-          "seconds": 940.8,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261325,
-          "score": 352,
-          "coins": 1243,
-          "seconds": 502.45,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261326,
-          "score": 79,
-          "coins": 306,
-          "seconds": 131.4,
-          "level": "cloud",
-          "cause": "windmill"
-        },
-        {
-          "seed": 20261327,
-          "score": 452,
-          "coins": 1695,
-          "seconds": 642.28,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261328,
-          "score": 720,
-          "coins": 2431,
-          "seconds": 914.15,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261329,
-          "score": 720,
-          "coins": 2458,
-          "seconds": 918.22,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261330,
-          "score": 580,
-          "coins": 1917,
-          "seconds": 775.05,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261331,
-          "score": 392,
-          "coins": 1279,
-          "seconds": 555.27,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261332,
-          "score": 95,
-          "coins": 355,
+          "score": 104,
+          "coins": 452,
           "seconds": 159.78,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
-          "seed": 20261333,
-          "score": 634,
-          "coins": 2286,
-          "seconds": 825.12,
+          "seed": 20261289,
+          "score": 784,
+          "coins": 2349,
+          "seconds": 977.48,
           "level": "ice",
-          "cause": "icicle"
+          "cause": "monster"
         },
         {
-          "seed": 20261334,
-          "score": 412,
-          "coins": 1273,
-          "seconds": 591.62,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261335,
-          "score": 682,
-          "coins": 2258,
-          "seconds": 875.45,
+          "seed": 20261290,
+          "score": 720,
+          "coins": 2412,
+          "seconds": 898.05,
           "level": "ice",
-          "cause": "icicle"
+          "cause": "monster"
         },
         {
-          "seed": 20261336,
-          "score": 133,
-          "coins": 449,
-          "seconds": 214.23,
+          "seed": 20261291,
+          "score": 74,
+          "coins": 292,
+          "seconds": 118.73,
           "level": "cloud",
           "cause": "monster"
         },
         {
-          "seed": 20261337,
-          "score": 751,
-          "coins": 2344,
-          "seconds": 946.48,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261338,
-          "score": 412,
-          "coins": 1274,
-          "seconds": 569.08,
-          "level": "ocean",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261339,
-          "score": 787,
-          "coins": 2688,
-          "seconds": 994.08,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261340,
-          "score": 73,
-          "coins": 236,
-          "seconds": 122.48,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261341,
-          "score": 442,
-          "coins": 1366,
-          "seconds": 618.93,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261342,
-          "score": 442,
-          "coins": 1453,
-          "seconds": 622.37,
-          "level": "ocean",
-          "cause": "jellyfish"
-        },
-        {
-          "seed": 20261343,
-          "score": 674,
-          "coins": 2242,
-          "seconds": 882.03,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261344,
-          "score": 580,
-          "coins": 1833,
-          "seconds": 788.9,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261345,
-          "score": 121,
-          "coins": 542,
-          "seconds": 194.38,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261346,
-          "score": 756,
-          "coins": 2368,
-          "seconds": 961.18,
-          "level": "ice",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261347,
-          "score": 99,
-          "coins": 312,
-          "seconds": 164.38,
-          "level": "cloud",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261348,
-          "score": 554,
-          "coins": 1931,
-          "seconds": 743.07,
-          "level": "lava",
-          "cause": "fireball"
-        },
-        {
-          "seed": 20261349,
-          "score": 750,
-          "coins": 2378,
-          "seconds": 971.98,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261350,
-          "score": 188,
-          "coins": 883,
-          "seconds": 288.78,
-          "level": "space",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261351,
-          "score": 762,
-          "coins": 2448,
-          "seconds": 973.27,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261352,
-          "score": 102,
-          "coins": 327,
-          "seconds": 162.08,
-          "level": "cloud",
-          "cause": "obstacle"
-        },
-        {
-          "seed": 20261353,
-          "score": 66,
-          "coins": 186,
-          "seconds": 114.82,
+          "seed": 20261292,
+          "score": 78,
+          "coins": 229,
+          "seconds": 121.93,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
-          "seed": 20261354,
-          "score": 412,
-          "coins": 1387,
-          "seconds": 589.17,
-          "level": "ocean",
+          "seed": 20261293,
+          "score": 489,
+          "coins": 1752,
+          "seconds": 650.75,
+          "level": "lava",
           "cause": "monster"
         },
         {
-          "seed": 20261355,
-          "score": 121,
-          "coins": 536,
-          "seconds": 193.77,
+          "seed": 20261294,
+          "score": 236,
+          "coins": 908,
+          "seconds": 344.4,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261295,
+          "score": 756,
+          "coins": 2378,
+          "seconds": 953.37,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261296,
+          "score": 110,
+          "coins": 429,
+          "seconds": 168.08,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261297,
+          "score": 282,
+          "coins": 1011,
+          "seconds": 402.23,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261298,
+          "score": 20,
+          "coins": 23,
+          "seconds": 37.9,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261299,
+          "score": 720,
+          "coins": 2301,
+          "seconds": 893.12,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261300,
+          "score": 110,
+          "coins": 418,
+          "seconds": 163.23,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261301,
+          "score": 135,
+          "coins": 541,
+          "seconds": 194.77,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261356,
-          "score": 126,
-          "coins": 530,
-          "seconds": 199.5,
-          "level": "cloud",
+          "seed": 20261302,
+          "score": 236,
+          "coins": 851,
+          "seconds": 336.57,
+          "level": "space",
           "cause": "monster"
         },
         {
-          "seed": 20261357,
-          "score": 567,
-          "coins": 1963,
-          "seconds": 745.67,
+          "seed": 20261303,
+          "score": 108,
+          "coins": 440,
+          "seconds": 156.78,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261304,
+          "score": 713,
+          "coins": 2548,
+          "seconds": 890.58,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261305,
+          "score": 489,
+          "coins": 1316,
+          "seconds": 659.28,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261306,
+          "score": 597,
+          "coins": 1669,
+          "seconds": 765.58,
           "level": "lava",
           "cause": "fireball"
         },
         {
+          "seed": 20261307,
+          "score": 752,
+          "coins": 2718,
+          "seconds": 945.1,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261308,
+          "score": 543,
+          "coins": 1722,
+          "seconds": 718.67,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261309,
+          "score": 642,
+          "coins": 2093,
+          "seconds": 812.53,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261310,
+          "score": 101,
+          "coins": 441,
+          "seconds": 153.43,
+          "level": "cloud",
+          "cause": "pendulum-ball"
+        },
+        {
+          "seed": 20261311,
+          "score": 288,
+          "coins": 1255,
+          "seconds": 410.22,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261312,
+          "score": 684,
+          "coins": 2103,
+          "seconds": 868.33,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261313,
+          "score": 642,
+          "coins": 2106,
+          "seconds": 833.73,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261314,
+          "score": 105,
+          "coins": 424,
+          "seconds": 160.27,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261315,
+          "score": 141,
+          "coins": 634,
+          "seconds": 205.27,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261316,
+          "score": 212,
+          "coins": 916,
+          "seconds": 306,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261317,
+          "score": 73,
+          "coins": 178,
+          "seconds": 115.33,
+          "level": "cloud",
+          "cause": "flag"
+        },
+        {
+          "seed": 20261318,
+          "score": 138,
+          "coins": 662,
+          "seconds": 195.47,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261319,
+          "score": 394,
+          "coins": 1292,
+          "seconds": 541.65,
+          "level": "ocean",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261320,
+          "score": 131,
+          "coins": 564,
+          "seconds": 189.5,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261321,
+          "score": 79,
+          "coins": 256,
+          "seconds": 125.9,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261322,
+          "score": 798,
+          "coins": 2984,
+          "seconds": 986.6,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261323,
+          "score": 96,
+          "coins": 277,
+          "seconds": 143.7,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261324,
+          "score": 582,
+          "coins": 2026,
+          "seconds": 762.7,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261325,
+          "score": 54,
+          "coins": 183,
+          "seconds": 94.6,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261326,
+          "score": 650,
+          "coins": 1989,
+          "seconds": 840.07,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261327,
+          "score": 85,
+          "coins": 327,
+          "seconds": 136.37,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261328,
+          "score": 489,
+          "coins": 1625,
+          "seconds": 639.42,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261329,
+          "score": 162,
+          "coins": 696,
+          "seconds": 234.73,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261330,
+          "score": 284,
+          "coins": 1160,
+          "seconds": 405.07,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261331,
+          "score": 145,
+          "coins": 516,
+          "seconds": 202.03,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261332,
+          "score": 95,
+          "coins": 391,
+          "seconds": 147.93,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261333,
+          "score": 145,
+          "coins": 526,
+          "seconds": 203.25,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261334,
+          "score": 101,
+          "coins": 470,
+          "seconds": 152.63,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261335,
+          "score": 561,
+          "coins": 1959,
+          "seconds": 746.23,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
+          "seed": 20261336,
+          "score": 780,
+          "coins": 2444,
+          "seconds": 960.1,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261337,
+          "score": 40,
+          "coins": 141,
+          "seconds": 68.77,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261338,
+          "score": 232,
+          "coins": 875,
+          "seconds": 327.07,
+          "level": "space",
+          "cause": "meteor"
+        },
+        {
+          "seed": 20261339,
+          "score": 125,
+          "coins": 606,
+          "seconds": 184.83,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261340,
+          "score": 561,
+          "coins": 1843,
+          "seconds": 741.8,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261341,
+          "score": 144,
+          "coins": 528,
+          "seconds": 188.9,
+          "level": "cloud",
+          "cause": "windmill"
+        },
+        {
+          "seed": 20261342,
+          "score": 61,
+          "coins": 234,
+          "seconds": 99.2,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261343,
+          "score": 93,
+          "coins": 388,
+          "seconds": 145.12,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261344,
+          "score": 658,
+          "coins": 2179,
+          "seconds": 834.3,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261345,
+          "score": 188,
+          "coins": 865,
+          "seconds": 267.88,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261346,
+          "score": 362,
+          "coins": 1244,
+          "seconds": 500.73,
+          "level": "ocean",
+          "cause": "jellyfish"
+        },
+        {
+          "seed": 20261347,
+          "score": 544,
+          "coins": 1642,
+          "seconds": 725.17,
+          "level": "lava",
+          "cause": "fireball"
+        },
+        {
+          "seed": 20261348,
+          "score": 296,
+          "coins": 1149,
+          "seconds": 416.03,
+          "level": "space",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261349,
+          "score": 137,
+          "coins": 648,
+          "seconds": 199.88,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261350,
+          "score": 91,
+          "coins": 311,
+          "seconds": 137.63,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261351,
+          "score": 666,
+          "coins": 2252,
+          "seconds": 848.28,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261352,
+          "score": 561,
+          "coins": 1928,
+          "seconds": 737.08,
+          "level": "lava",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261353,
+          "score": 97,
+          "coins": 385,
+          "seconds": 147.52,
+          "level": "cloud",
+          "cause": "obstacle"
+        },
+        {
+          "seed": 20261354,
+          "score": 666,
+          "coins": 2188,
+          "seconds": 858.48,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261355,
+          "score": 756,
+          "coins": 2346,
+          "seconds": 950.85,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261356,
+          "score": 674,
+          "coins": 2218,
+          "seconds": 865.57,
+          "level": "ice",
+          "cause": "icicle"
+        },
+        {
+          "seed": 20261357,
+          "score": 91,
+          "coins": 362,
+          "seconds": 143.28,
+          "level": "cloud",
+          "cause": "monster"
+        },
+        {
           "seed": 20261358,
-          "score": 711,
-          "coins": 2492,
-          "seconds": 923.15,
+          "score": 759,
+          "coins": 2580,
+          "seconds": 935.77,
           "level": "ice",
           "cause": "monster"
         },
         {
           "seed": 20261359,
-          "score": 236,
-          "coins": 855,
-          "seconds": 359.03,
-          "level": "space",
-          "cause": "meteor"
+          "score": 642,
+          "coins": 1990,
+          "seconds": 817.63,
+          "level": "ice",
+          "cause": "monster"
         },
         {
           "seed": 20261360,
-          "score": 75,
-          "coins": 275,
-          "seconds": 125.33,
+          "score": 128,
+          "coins": 470,
+          "seconds": 186.33,
           "level": "cloud",
           "cause": "pendulum-ball"
         },
         {
           "seed": 20261361,
-          "score": 128,
-          "coins": 465,
-          "seconds": 199.02,
-          "level": "cloud",
-          "cause": "obstacle"
+          "score": 402,
+          "coins": 1410,
+          "seconds": 538.28,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261362,
-          "score": 517,
-          "coins": 1727,
-          "seconds": 706.43,
-          "level": "lava",
-          "cause": "monster"
+          "score": 264,
+          "coins": 1016,
+          "seconds": 387.25,
+          "level": "space",
+          "cause": "meteor"
         },
         {
           "seed": 20261363,
-          "score": 392,
-          "coins": 1288,
-          "seconds": 556.65,
-          "level": "ocean",
-          "cause": "monster"
+          "score": 115,
+          "coins": 413,
+          "seconds": 175.95,
+          "level": "cloud",
+          "cause": "electric-gate"
         },
         {
           "seed": 20261364,
-          "score": 552,
-          "coins": 1730,
-          "seconds": 747.6,
-          "level": "lava",
-          "cause": "monster"
-        },
-        {
-          "seed": 20261365,
-          "score": 727,
-          "coins": 2161,
-          "seconds": 940.52,
-          "level": "ice",
-          "cause": "icicle"
-        },
-        {
-          "seed": 20261366,
-          "score": 141,
-          "coins": 595,
-          "seconds": 215.52,
+          "score": 119,
+          "coins": 493,
+          "seconds": 170.53,
           "level": "cloud",
           "cause": "obstacle"
         },
         {
-          "seed": 20261367,
-          "score": 754,
-          "coins": 2333,
-          "seconds": 958.52,
+          "seed": 20261365,
+          "score": 698,
+          "coins": 2490,
+          "seconds": 882.58,
+          "level": "ice",
+          "cause": "monster"
+        },
+        {
+          "seed": 20261366,
+          "score": 648,
+          "coins": 2235,
+          "seconds": 831.23,
           "level": "ice",
           "cause": "icicle"
+        },
+        {
+          "seed": 20261367,
+          "score": 399,
+          "coins": 1218,
+          "seconds": 557.88,
+          "level": "ocean",
+          "cause": "jellyfish"
         },
         {
           "seed": 20261368,
           "score": 112,
-          "coins": 418,
-          "seconds": 183.33,
+          "coins": 422,
+          "seconds": 169.18,
           "level": "cloud",
           "cause": "pendulum-ball"
         }

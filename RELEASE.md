@@ -14,7 +14,7 @@
 - 五关采用简洁的卡通背景，云朵、鱼群、极光随场景变化。航线列表保留独立的小风景插画，刷新纪录时会出现金星与彩纸。
 - 15 个道具、6 个陷阱换用新图。拾取时可看到效果说明和图标，限时效果配有倒计时环，陷阱用三角警示和虚线标出危险区域。
 - 首页和飞行使用两首原创循环曲。道具拾取与电门警报响起时，配乐短暂减弱。音乐和音效仍可分别关闭。
-- 云端草原 4 分起开放连续斜坡，6 分起布置首个尖刺，15 分起怪物会拦截飞行中线。红色叹号提前预警，黄色箭头提示从上方或下方绕过。后四关先增加障碍数量，再逐步缩窄开口。连续掉命后，前方新通道会短暂放宽。
+- 云端草原 4 分起开放连续斜坡，6 分起布置首个尖刺，15 分起怪物会拦截飞行中线。随分数提高，柱间起伏更大，间距更短。红色叹号提前预警，黄色箭头提示从上方或下方绕过。后四关先增加障碍数量，再逐步缩窄开口。连续掉命后，前方新通道会短暂放宽。
 - 从云端草原起飞，150、300、450、600 分依次解锁星环轨道、珊瑚深海、熔岩峡谷和极光冰原。选关起飞从 0 分计分，前四关每关 150 分，冰原可无尽挑战。
 - 每日签到、三种轮换挑战、两项固定日任务和七个成就。领取的金币可在商店兑换皮肤。
 - 好友榜按需同步，结算页可主动分享带成绩和角色的卡片。无法生成图片时回退到文字分享。
@@ -27,7 +27,7 @@
 | 首页、商店、航线和结算 | [新版界面图集](output/review/interface.png) · [本轮首页对比](output/review/detail-compare.png) |
 | 五关遇敌 | [实跑视频 15 秒](output/review/monsters.mp4) · [并排动图](output/review/monster-flight.gif) · [两种飞法对照](output/review/monster-dodge.gif) · [进场预警](output/review/monsters.png) · [交会瞬间](output/review/monster-intercept.png) · [怪物造型对比](output/review/monster-compare.png) |
 | 五关图集 | [1950 × 844](output/review/gameplay.png) |
-| 云端草原障碍柱 | [五种样式](output/review/pillars.png) · [改版对比](output/review/pillars-compare.png) |
+| 云端草原障碍柱 | [三段实跑对比](output/review/pillar-flight.gif) · [五种样式](output/review/pillars.png) · [改版对比](output/review/pillars-compare.png) |
 | 后四关主题障碍 | [12 种外观](output/review/world-hazards.png) · [8 秒后期同屏实跑，无声](output/review/world-hazards.mp4) |
 | 道具与陷阱 | [图标图鉴](output/review/icons.png) · [原画和提示词](output/icon-art/prompts.md) |
 | 视听预览 | [30 秒 · 780 × 1688 · 30 FPS](output/review/flight-mix.mp4) |

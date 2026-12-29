@@ -205,7 +205,8 @@ test('new channel content is created beyond the right edge before it becomes vis
     { id: 'obstacle-a', x: 310, width: 48, gapY: 410, gapHeight: 180, styleVariant: 'classic' },
     { id: 'obstacle-b', x: 560, width: 48, gapY: 420, gapHeight: 180, styleVariant: 'classic' }
   ]
-  const spawned = advanceObstacles(obstacles, 0, 390, bounds, CONFIG, () => 0.5, 20)
+  // Keep the new gap unflagged so a trap can be attached to it.
+  const spawned = advanceObstacles(obstacles, 0, 390, bounds, { ...CONFIG, flagObstacleScore: 30 }, () => 0.5, 20)
   assert.equal(spawned.length, 1)
   const trap = createTrapForChannel(obstacles[1], spawned[0], bounds, CONFIG, () => 0, 20, { force: true, type: 'spike-piston' })
   assert.ok(trap.x > 390)

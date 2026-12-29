@@ -14,6 +14,7 @@ const CONFIG = Object.freeze({
   obstacleSpeed: 140,
   maximumObstacleSpeed: 260,
   obstacleSpacing: 250,
+  minimumObstacleSpacing: 200,
   obstacleWidth: 48,
   gapHeight: 218,
   minimumGapHeight: 180,

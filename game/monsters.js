@@ -87,7 +87,8 @@ function tryMonster(engine,previous,next,pickups=[]) {
   const to=cloud?next.gapY:next.corridor.centerY
   const left=cloud?previous.x+previous.width:previous.scoreX
   const right=cloud?next.x:next.scoreX
-  if (Math.abs(from-to)>82 || right-left<180) return
+  // Even on late meadow routes leave 80px per side for the dive and its warning.
+  if (Math.abs(from-to)>82 || right-left<(cloud?160:180)) return
   const x=(left+right)/2, laneY=(from+to)/2, radius=17
   if (x<engine.width+32) return
   // On bends, leave the side of the next opening free. On level sections

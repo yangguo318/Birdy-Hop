@@ -14,7 +14,7 @@ const {GAME_STATE} = require('../game/config')
 
 const rate = 44100
 const fps = 30
-const menuSeconds = 6, seconds = 30, skip = 600
+const menuSeconds = 6, seconds = 30, skip = 1260
 const dir = 'output/review/'
 const mix = new Float32Array(rate*seconds*2)
 const channels = []
@@ -69,7 +69,7 @@ async function record() {
     if (live && audio.play(name)) events.push(name)
   }
   const game = new Game({
-    random:seeded(485),bestScore:213,
+    random:seeded(192),bestScore:213,
     onCoinCollect:()=>cue('coin'),
     onPowerUp:p=>cue(p.type==='shield-bubble-block' ? 'shield' : 'powerup'),
     onLifeLost:()=>cue('collision'), onRevive:()=>cue('revive'),

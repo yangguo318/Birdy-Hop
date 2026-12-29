@@ -7,8 +7,46 @@ const { GAME_STATE, CONFIG } = require('../game/config')
 const { createGate, safeCorridor } = require('../game/space')
 const { createChannelPlan, CHANNEL_PATTERN } = require('../game/channel-patterns')
 const { getDifficulty } = require('../game/difficulty')
+const { advanceObstacles, createObstacle } = require('../game/spawner')
+const { createCoinRoute } = require('../game/pickups')
 const { tryMonster } = require('../game/monsters')
 const { seeded } = require('../tools/balance')
+
+test('higher scores only compress new pillars and leave room for coins in the tightest channel',()=>{
+  const bounds={top:0,bottom:844}
+  const obstacles=[{x:90,width:48,gapY:422,gapHeight:218},{x:340,width:48,gapY:422,gapHeight:218}]
+  const [tight]=advanceObstacles(obstacles,5,390,bounds,CONFIG,()=>0,120)
+  assert.equal(obstacles[1].x-obstacles[0].x,250)
+  assert.equal(tight.x-obstacles[1].x,CONFIG.minimumObstacleSpacing)
+  assert.equal(tight.channelPlan.kind,CHANNEL_PATTERN.CADENCE)
+  const coins=createCoinRoute(obstacles[1],tight,bounds,CONFIG,()=>0.999,120,{force:true})
+  assert.equal(coins.length,5)
+  for(let i=1;i<coins.length;i++) assert.ok(coins[i].x-coins[i-1].x>2*CONFIG.coinRadius)
+  const game=new Game()
+  game.score=120
+  tryMonster(game,obstacles[1],tight,coins)
+  assert.equal(game.monsters.length,0)
+  const steady={...tight,x:obstacles[1].x+getDifficulty(120).obstacleSpacing}
+  tryMonster(game,obstacles[1],steady)
+  assert.equal(game.monsters.length,1)
+})
+
+test('steep turns respect small screens and the next pillar provides a level recovery',()=>{
+  for (const height of [568,667,844,932]) {
+    const bounds={top:0,bottom:height}
+    const previous={x:220,gapY:CONFIG.verticalMargin+90,gapHeight:180,width:48}
+    const d=getDifficulty(120)
+    const rolls=[0,0.999,0.99]
+    const steep=createObstacle(previous.x+d.obstacleSpacing,bounds,CONFIG,()=>rolls.shift(),previous,120)
+    assert.ok(steep.gapY-previous.gapY>145)
+    assert.ok(steep.gapY+steep.gapHeight/2<=height-CONFIG.verticalMargin)
+    assert.ok(steep.verticalChallenge && steep.gapHeight>d.gapHeight)
+    const [next]=advanceObstacles([previous,steep],0,390,bounds,CONFIG,()=>0,120)
+    assert.equal(next.gapY,steep.gapY)
+    assert.equal(next.x-steep.x,d.obstacleSpacing+CONFIG.channelRecoverySpacingBonus)
+    assert.ok(next.channelPlan.forbidFlag && next.channelPlan.forbidTrap && next.channelPlan.forceCoins)
+  }
+})
 
 test('the first spike waits for a safe channel and only skips the probability roll once per run', () => {
   const game = new Game({random: () => 0.99})

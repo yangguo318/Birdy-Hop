@@ -7,19 +7,19 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 127,
-        "percentage": 63.5,
-        "meanScore": 133.94,
-        "seen": 1430,
-        "hits": 62,
+        "passed": 77,
+        "percentage": 38.5,
+        "meanScore": 117.77,
+        "seen": 1250,
+        "hits": 109,
         "deaths": {
-          "obstacle": 38,
-          "pendulum-ball": 16,
-          "falling-boulder": 2,
-          "monster": 10,
-          "bounds": 1,
-          "windmill": 4,
-          "flag": 2
+          "obstacle": 62,
+          "pendulum-ball": 11,
+          "monster": 36,
+          "flag": 1,
+          "falling-boulder": 3,
+          "electric-gate": 6,
+          "windmill": 4
         }
       },
       {
@@ -80,18 +80,19 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 116,
-        "percentage": 58,
-        "meanScore": 129.59,
-        "seen": 1392,
-        "hits": 77,
+        "passed": 66,
+        "percentage": 33,
+        "meanScore": 116.28,
+        "seen": 1238,
+        "hits": 117,
         "deaths": {
-          "windmill": 4,
-          "obstacle": 50,
-          "monster": 17,
-          "pendulum-ball": 8,
-          "electric-gate": 1,
+          "obstacle": 59,
+          "monster": 44,
           "flag": 3,
+          "windmill": 7,
+          "electric-gate": 6,
+          "pendulum-ball": 13,
+          "bounds": 1,
           "spike-piston": 1
         }
       },
@@ -153,18 +154,18 @@
     "results": [
       {
         "id": "cloud",
-        "passed": 14,
-        "percentage": 7,
-        "meanScore": 76.78,
-        "seen": 829,
-        "hits": 499,
+        "passed": 20,
+        "percentage": 10,
+        "meanScore": 87.39,
+        "seen": 937,
+        "hits": 479,
         "deaths": {
-          "obstacle": 30,
-          "monster": 143,
-          "flag": 3,
-          "pendulum-ball": 5,
-          "spike-piston": 2,
-          "electric-gate": 1,
+          "obstacle": 38,
+          "monster": 120,
+          "pendulum-ball": 11,
+          "electric-gate": 2,
+          "flag": 4,
+          "falling-boulder": 3,
           "windmill": 2
         }
       },
