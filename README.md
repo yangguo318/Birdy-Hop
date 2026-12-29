@@ -59,13 +59,15 @@
 
 ### 飞行路线与怪物
 
-![五关怪物首次进场](output/review/monsters.png)
+![五关怪物从入场到离屏](output/review/monster-flight.gif)
 
-[怪物改版前后对比](output/review/monster-compare.png) · [观看五关绕行视频](output/review/monsters.mp4) · [查看模拟报告](LOCAL_REVIEW.md)
+[怪物改版前后对比](output/review/monster-compare.png) · [预警截图](output/review/monsters.png) · [观看五关绕行视频](output/review/monsters.mp4) · [查看模拟报告](LOCAL_REVIEW.md)
 
 云端草原前 20 分没有机械陷阱。60 分起，怪物会从通道上方或下方靠近，红色叹号提示危险，黄色箭头指向可绕行的一侧。每关首次遇敌还有文字提示。护盾可以挡住一次攻击，幽灵面具允许穿过怪物，闪电能清除屏内怪物。
 
-云翼蝠拍翅、独眼星兽收放触手、刺球鱼摆鳍、熔火鬼挥动岩拳、冰角兽抬爪。每只怪物都有两帧动作，只有身体中心半径 17 像素的圆形区域参与碰撞。翅尖、鱼尾和角不增加伤害范围。
+云翼蝠先压低再俯冲，独眼星兽沿长弧滑行，刺球鱼连续摆动，熔火鬼蓄力后冲刺，冰角兽两次起伏后接近小鸟。怪物从入场开始主动移动，错身后朝通道外侧拉开，直至飞出屏幕。小屏会根据预警图标、顶部状态栏和底边之间的空间限制移动幅度。
+
+怪物只从预警的一侧接近，沙漏会放慢进场和俯冲。只有身体中心半径 17 像素的圆形区域参与碰撞。翅尖、鱼尾和角不增加伤害范围。
 
 | 总分 | 关卡 | 基础速度（像素/秒） | 怪物 | 两次生成至少相隔的通道数 |
 | ---: | --- | ---: | --- | ---: |
@@ -198,7 +200,7 @@ npm run promo
 - `npm run balance:routes` 用两组不同种子分别从每关满血起飞 200 次，统计[分关达标率和死因](output/review/balance-routes.json)。冰原以新增 150 分为测试目标。
 - `npm run balance` 固定种子，分别输出[普通组前 50 局](output/review/balance-50.json)及[三组共 500 局](output/review/balance-500.json)。脚本只通过点击控制小鸟。
 - `npm run review` 用本地 Canvas 在四种屏幕尺寸渲染 80 个场景，结果在 `output/review` 下。生成拍翅动图可另运行 `npm run review -- --gif`，需安装 FFmpeg。
-- `npm run encounters` 使用固定种子录制五条已解锁航线的首次遇敌，输出新旧造型对比图、实跑图集和 12.5 秒无声视频，需安装 FFmpeg。
+- `npm run encounters` 使用固定种子录制五条已解锁航线的首次遇敌，输出新旧造型对比图、实跑图集、15 秒无声视频和五关并排动图。每个片段都检查怪物完整离屏。需安装 FFmpeg。
 - `npm run stress` 在桌面软件画布上反复运行五关，记录重开后的堆内存和耗时。
 - `npm run promo` 生成分享卡示例和 20 秒竖屏预告，需安装 FFmpeg。
 - `npm run size` 按工程排除配置统计游戏代码和素材源文件。正式包体以微信工具的打包结果为准。

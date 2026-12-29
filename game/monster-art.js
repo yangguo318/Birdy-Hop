@@ -6,8 +6,8 @@ const ink='#261635'
 // A 2x sprite centered on the collision circle, including space for extended wings.
 const MONSTER_FRAME={width:200,height:136}
 const poses={
-  cloud:{row:0,speed:20,badgeX:-41,badgeY:-29},
-  space:{row:1,speed:11,badgeX:-34,badgeY:-25},
+  cloud:{row:0,speed:20,badgeX:-45,badgeY:-29},
+  space:{row:1,speed:11,badgeX:-37,badgeY:-25},
   ocean:{row:2,speed:17,badgeX:-29,badgeY:-25},
   lava:{row:3,speed:15,badgeX:-30,badgeY:-21},
   ice:{row:4,speed:10,badgeX:-32,badgeY:-27}
@@ -109,6 +109,8 @@ function drawMonster(c,m,t,atlas) {
   const beat=Math.sin(13*t+m.phase)
   const pose=poses[m.level]
   c.save()
+  // Lean into the flight path. The warning arrow stays vertical.
+  c.rotate(m.bank || 0)
   if (atlas) {
     const frame=Math.sin(pose.speed*t+m.phase)>=0 ? 0 : 1
     c.rotate(0.045*beat)
@@ -123,7 +125,7 @@ function drawMonster(c,m,t,atlas) {
     // A yellow chevron points away from the attack and toward the clear lane.
     c.save()
     c.scale(1,-m.side)
-    c.translate(0,39+2*beat)
+    c.translate(0,43+2*beat)
     path(c,[-10,-5,0,0,10,-5,10,1,0,7,-10,1],'#ffe553',ink,1.9)
     path(c,[-8,-3,0,1,8,-3],null,'#fffcd4',1.4)
     c.restore()

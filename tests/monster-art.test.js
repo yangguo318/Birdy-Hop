@@ -80,8 +80,9 @@ test('both poses leave room for the warning and dodge arrow, and an unloaded atl
   for (const {id} of stages) {
     const m = {x:60,y:60,level:id,radius:17,phase:0}
     assert.ok(paint(m,null)[(120*240+120)*4+3]>250,id)
-    for (const phase of [-Math.PI/2,Math.PI/2]) {
+    for (const phase of [-Math.PI/2,Math.PI/2]) for (const bank of [-0.28,0,0.28]) {
       m.phase = phase
+      m.bank = bank
       const body = paint(m,atlas)
       for (const side of [-1,1]) {
         const warned = paint({...m,side,warning:true},atlas)

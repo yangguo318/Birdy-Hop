@@ -25,7 +25,7 @@
 | --- | --- |
 | 方形图标 | [晚霞红雀 512 × 512](output/review/icon-512.png) · [保留的经典黄原稿](assets/birdy-hop-icon.png) |
 | 首页、商店、航线和结算 | [新版界面图集](output/review/interface.png) · [本轮首页对比](output/review/detail-compare.png) |
-| 五关遇敌 | [实跑视频 12.5 秒](output/review/monsters.mp4) · [遇敌截图](output/review/monsters.png) · [怪物造型对比](output/review/monster-compare.png) |
+| 五关遇敌 | [实跑视频 15 秒](output/review/monsters.mp4) · [并排动图](output/review/monster-flight.gif) · [遇敌截图](output/review/monsters.png) · [怪物造型对比](output/review/monster-compare.png) |
 | 五关图集 | [1950 × 844](output/review/gameplay.png) |
 | 云端草原障碍柱 | [五种样式](output/review/pillars.png) · [改版对比](output/review/pillars-compare.png) |
 | 后四关主题障碍 | [12 种外观](output/review/world-hazards.png) · [8 秒后期同屏实跑，无声](output/review/world-hazards.mp4) |

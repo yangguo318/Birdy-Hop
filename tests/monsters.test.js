@@ -86,9 +86,9 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
       e.setViewport(w,0,h)
       assert.ok(e.startRoute(id))
       e.score=mark+(id==='ice'?330:110)
-      const seen=new WeakSet()
-      let count=0
-      for(let frame=0;frame<2400;frame++) {
+      const tracks=new Map()
+      let completed=0
+      for(let frame=0;frame<3600;frame++) {
         const distance=e.getSpeed()*tick
         e.elapsedSeconds+=tick
         advancePickups(e.pickups,distance,tick,e.config)
@@ -96,10 +96,15 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
         else advanceGates(e,distance)
         assert.ok(e.monsters.length<=3)
         for(const m of e.monsters) {
-          if(!seen.has(m)) {
+          if(!tracks.has(m)) {
             assert.ok(m.x>w && m.warning)
-            seen.add(m)
-            count++
+            tracks.set(m,{x:m.x,y:m.y,travel:0})
+          } else {
+            const track=tracks.get(m)
+            assert.ok(m.x<track.x,id+' stopped scrolling')
+            if (m.x>=0 && m.x<=w) track.travel+=Math.abs(m.y-track.y)
+            track.x=m.x
+            track.y=m.y
           }
           assert.ok(m.y>=152 && m.y+m.radius<h)
           assert.ok((m.y-m.laneY)*m.side>=m.offset-0.001)
@@ -116,9 +121,85 @@ test('four screen sizes keep monsters on one side, clear of the HUD, route and g
           }
         }
       }
-      assert.ok(count>0,id+' '+w)
+      for (const [m,track] of tracks) {
+        if (e.monsters.includes(m)) continue
+        assert.ok(m.x < -48 && track.travel>m.travel*1.5,id+' '+w+' stopped mid-flight')
+        completed++
+      }
+      assert.ok(completed>=2,id+' '+w+' needs repeat encounters')
     }
   }
+})
+
+test('each first encounter moves from entry through the dive and pulls away before leaving the screen',()=>{
+  for (const [i,{id}] of stages.entries()) {
+    const e=new Game({routeMark:600,random:seeded([3,2,0,4,7][i])})
+    e.setViewport(390,0,844)
+    e.startRoute(id)
+    let m, last
+    let entry=0, exit=0, travel=0, warned=false, passed=false
+    for (let frame=0;frame<10800;frame++) {
+      if (frame%4===0) pilot(e,0)
+      e.update(tick)
+      if (!m) m=e.monsters[0]
+      if (!m || m.x>e.width) continue
+      if (!e.monsters.includes(m)) break
+      const dx=m.x-e.bird.x
+      if (last) {
+        assert.ok(m.x<last.x,id+' must keep moving left')
+        const dy=Math.abs(m.y-last.y)
+        assert.ok(dy<12,id+' must not jump between path segments')
+        if (m.x>=0) travel+=dy
+        if (m.x>e.width-80) entry+=dy
+        if (m.x<e.bird.x-33 && m.x>=0) exit+=dy
+      }
+      if (m.warning) {
+        assert.ok(!passed)
+        warned=true
+      }
+      if (Math.abs(dx)<=33) {
+        passed=true
+        assert.equal(m.drift,0)
+        const bob=4*(1+Math.sin(e.elapsedSeconds*4+m.phase))
+        assert.equal(m.y,m.laneY+m.side*(m.offset+bob))
+      }
+      last={x:m.x,y:m.y}
+    }
+    assert.ok(warned && passed && !m.spent && last.x<-40 && !e.monsters.includes(m),id)
+    assert.ok(entry>20 && travel>170 && exit>30,id+' must move throughout the visible flight')
+  }
+})
+
+test('offscreen monsters stay finite even with no visible approach space',()=>{
+  const e=flying()
+  const m=channel(e)
+  for (const x of [e.width-33,e.width-10,e.width]) {
+    e.bird.x=x
+    advanceMonsters(e,2)
+    assert.ok(Number.isFinite(m.x) && Number.isFinite(m.y) && Number.isFinite(m.bank))
+    assert.equal(m.drift,0)
+  }
+})
+
+test('approach follows distance in slow motion and stays still on pause',()=>{
+  const fast=flying(), slow=flying()
+  const a=channel(fast), b=channel(slow)
+  slow.activeEffects.hourglassRemaining=4
+  // The wing beat follows the game clock, the dive follows the scrolling gap.
+  for (const [e,frames] of [[fast,150],[slow,250]]) {
+    for(let n=0;n<frames;n++) {
+      e.elapsedSeconds+=tick
+      advanceMonsters(e,e.getSpeed()*tick)
+    }
+  }
+  const removeBob=(m,e)=>m.y-m.side*4*(1+Math.sin(e.elapsedSeconds*4+m.phase))
+  assert.ok(a.x>fast.bird.x+33 && a.x<fast.width)
+  assert.ok(Math.abs(a.x-b.x)<1e-8)
+  assert.ok(Math.abs(removeBob(a,fast)-removeBob(b,slow))<1e-8)
+  slow.pause()
+  const frozen={...b}
+  for (let i=0;i<60;i++) slow.update(tick)
+  assert.deepEqual(b,frozen)
 })
 
 test('shield breaks the attacking monster and protects through a slowed overlap',()=>{

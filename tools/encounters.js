@@ -4,7 +4,7 @@
 // the same tap-only controller as the balance report, with zero aiming jitter.
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const { spawn } = require('node:child_process')
+const { spawn, execFileSync } = require('node:child_process')
 const { once } = require('node:events')
 const { createCanvas } = require('@napi-rs/canvas')
 const { renderDevice } = require('./review')
@@ -15,6 +15,19 @@ const { drawMonster } = require('../game/monster-art')
 const { sky } = require('../game/scenery')
 const { ink, label, box } = require('../game/ui-kit')
 const Game = require('../game/engine')
+const clipSeconds=3
+
+// Replay the same uncut takes side by side at their original speed.
+function preview() {
+  const parts=stages.map((_,i)=>'[in'+i+']trim=start='+i*clipSeconds+':duration='+clipSeconds+
+    ',setpts=PTS-STARTPTS,scale=240:-2:flags=lanczos,fps=15[out'+i+']')
+  const ports=name=>stages.map((_,i)=>'['+name+i+']').join('')
+  const filter=['split='+stages.length+ports('in'),...parts,
+    ports('out')+'hstack=inputs='+stages.length+',split[a][b]',
+    '[a]palettegen[p]','[b][p]paletteuse=dither=bayer:bayer_scale=4'].join(';')
+  execFileSync('ffmpeg',['-v','error','-y','-i','output/review/monsters.mp4',
+    '-filter_complex',filter,'-loop','0','output/review/monster-flight.gif'])
+}
 
 // Compare the original vector fallback and the shipped sprites at the
 // same in-game scale, without the warning graphics covering either pose.
@@ -64,31 +77,33 @@ async function capture() {
       engine.setViewport(width,0,height)
       assert.ok(engine.startRoute(id))
       const selectedSkin=['classic','sunset','sailor','bolt','snow'][i]
-      let shot, monster
+      let start, monster, captured=false
       for(let frame=0;frame<10800;frame++) {
         if (frame%4===0) pilot(engine,0)
         engine.update(1/60)
-        if (!monster && engine.monsters.length) {
-          monster=engine.monsters[0]
-          shot=frame+Math.floor((monster.x-240)/engine.getSpeed()*60)
-        }
-        if (!monster || frame<shot-48) continue
-        if (frame===shot+102) break
-        if ((frame-shot)%2) continue
+        if (!monster) monster=engine.monsters[0]
+        if (!monster || monster.x>width+80) continue
+        if (start===undefined) start=frame
+        if (frame-start===clipSeconds*60) break
+        if ((frame-start)%2) continue
         renderer.render(engine,{selectedSkin,soundEnabled:false})
-        if (frame===shot) {
+        if (!captured && monster.x<=width-80) {
           assert.ok(monster.warning && monster.x<width)
           sheet.getContext('2d').drawImage(canvas,width*i,0,width,height)
+          captured=true
         }
         if (movie && !movie.stdin.write(canvas.data())) await once(movie.stdin,'drain')
       }
-      assert.ok(monster && !monster.spent && monster.x<engine.bird.x-38,id)
+      assert.ok(captured && !monster.spent && monster.x<-48 && !engine.monsters.includes(monster),id)
       assert.equal(engine.lives,3,id)
     }
     fs.writeFileSync('output/review/monsters.png',sheet.toBuffer('image/png'))
   } finally {
     if (movie) movie.stdin.end()
   }
-  if (movie) assert.equal((await done)[0],0)
+  if (movie) {
+    assert.equal((await done)[0],0)
+    preview()
+  }
 }
 capture().catch(error=>{console.error(error);process.exitCode=1})
